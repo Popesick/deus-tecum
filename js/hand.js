@@ -25,7 +25,7 @@ function abstand(x, y, z) {
 }
 
 export function handBauen() {
-  const G = new Netz(16384), A = new Netz(16384), S = new Netz(4096); axt(S, G);
+  const G = new Netz(16384), A = new Netz(16384);
   const gelenke = GLIED.flatMap(g => [g.p[1], g.p[2]]);
   haut(G, abstand, [-.060, -.048, -.058], [.064, .062, .118], .0021, (p, n) => { let falte = 0; for (const q of gelenke) { const a = minus(p, q), l = Math.hypot(...a); falte = Math.max(falte, sanft(.0165, .0085, l) * sanft(-.2, .7, punkt(n, norm([q[0] + .002, 0, q[2]])))); } let rot = falte; for (const { p: [K] } of FINGER) rot = Math.max(rot, .8 * sanft(.020, .006, Math.hypot(p[0] - K[0] - .008, p[1] - K[1], p[2] - K[2]))); for (const g of GLIED) rot = Math.max(rot, .7 * sanft(.016, .005, Math.hypot(...minus(p, g.p[3])))); const innen = sanft(.030, .018, Math.hypot(p[0], p[2])) * sanft(.3, -.4, punkt(n, norm([p[0], 0, p[2]]))); return [p[1] * 9 + p[0] * 4, p[2] * 9 - p[0] * 6, falte, 1 - .75 * innen, rot, .5, 0, .5, HAUT, 0]; });
   // Nägel: gewölbte Plättchen auf der Rückseite der letzten Glieder
@@ -38,7 +38,7 @@ export function handBauen() {
   flaeche(A, 1, 84, (s, t) => amArm(.0262 + .004 * s, t * 6.28319, misch(.0340, .0385, 1 - s), 1.12), { z: () => [0, .3, 0, .3, 0, .5, SAMT, 0] }); // Umschlag nach innen
   for (const [l, r, d] of [[.0300, .0398, .0062], [.0425, .0412, .0022]]) flaeche(A, 12, 96, (s, t) => { const w = t * 6.28319, a = s * 3.14159; return amArm(l - Math.cos(a) * d, w, r + .0012 * Math.sin(a) + .0004 * Math.sin(w * 60) * Math.sin(a), 1.12); }, { um: true, uv: (s, t) => [t * .26, (s - .5) * d * 2], z: () => [.4, 1, 0, .4, 0, .5, GOLD, 0] });
   for (let i = 0; i < 11; i++) { const l = .058 + i * .021, w = 1.02 + .04 * Math.sin(i), p = amArm(l, w, weit(l) + falt(l, w) + .0022, 1.12), n = norm(minus(p, amArm(l, 0, 0))), a = norm(kreuz(ARM, n)); dreh(A, p, [[.0001, -.0030], [.0030, -.0028], [.0044, -.0008], [.0046, .0008], [.0036, .0030], [.0016, .0042], [.0001, .0045]], 12, { A: a, B: n, C: kreuz(a, n), uvs: 1, z: s => [s, .5 + .5 * s, 0, .4, 0, .5, GOLD, 0] }); } // Knopfreihe
-  return { stahl: S, gewand: G, armgewand: A };
+  return { haut: G, armgewand: A };
 }
 
 /* Einhändige Bartaxt mit Eschenstiel */

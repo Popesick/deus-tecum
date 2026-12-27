@@ -1,6 +1,6 @@
 // Was der Büchsenmeister und das Fest hinterlassen haben: das vernagelte Tor mit der Leiter daneben, der Krater in der Auffahrt, Girlanden und Banner.
 import * as P from './plan.js';
-import { gelaende } from './welt.js';
+import { gelaende, FUNDE } from './welt.js';
 import { WEHR, wehrboden } from './boeden.js';
 import { rahmen, balken, bretter } from './bauteile.js';
 import { ebene, holm } from './treppen.js';
@@ -65,10 +65,13 @@ function banner(W, F, s, y, b, h, R) {
   stab(W, F.p(s - b / 2 - .14, y + .03, .17), F.p(s + b / 2 + .14, y + .03, .17), .022, 8, 'holz'); for (const v of [-1, 1]) stab(W, F.p(s + v * b * .38, y + .03, 0), F.p(s + v * b * .38, y + .03, .18), .012, 6); const id = R(), k = R() * 6;
   flaeche(W.netz('schmuck'), 14, 22, (a, t) => { const x = (a - .5) * b, l = h * (1 - .13 * (1 - Math.abs(2 * a - 1)) * klemm(t * 3 - 2)); return F.p(s + x * (1 - .05 * t), y - l * t, .16 - .05 * t + (.018 + .030 * t) * Math.sin(a * 13 + k + t * 1.2) + .02 * Math.sin(a * 5 - k)); }, { uv: (a, t) => [a * b, t * h], z: (a, t) => [a, .7 + .3 * t, 0, id, t, klemm(h / 4), .5, t] });
 }
+const balkenSchraeg = (W, p, q, U) => holm(W, p, q, U, .026, .026, .4);
 function fest(W) {
   const R = wuerfel(1514), G = P.WEHRGANG; WEHR.forEach((l, i) => { const F = ebene(l), n = Math.round(l.L / G.joch), j = l.L / n, q = G.tief + .11, y = s => wehrboden(i, s) + G.hoch + .24; for (let k = 0; k < n; k++) { const s0 = klemm(k * j, .1, l.L - .1), s1 = klemm((k + 1) * j, .1, l.L - .1); girlande(W, F.p(s0, y(s0), q), F.p(s1, y(s1), q), .26 + R.pm(.05), R); if (k) schleife(W, F, s0, y(s0) - .02, q + .03, R); } });
   { const l = WEHR[0], y0 = wehrboden(0, 0), a = l.p(.028, 1.68), F = rahmen([a[0], 0, -a[1]], [-l.n[0], l.n[1]]), d = (s0, s1) => balken(W, F, s0, y0, s1, y0 + 1.72, .13, .09, .06, { ohne: 0 }); bretter(W, F, .42, y0 + .04, .84, 1.66, .035, { brett: .168, ton: .6 }); d(.36, .36); d(1.32, 1.32); balken(W, F, .22, y0 + 1.77, 1.46, y0 + 1.77, .14, .11, .08, { ohne: 0 }); for (const h of [.35, 1.35]) block(W.netz('laterne'), { h: [.36, .028, .006], A: F.A, c: F.p(.80, y0 + h, .040), r: .003, bruch: 0, rau: .001 }); } // Tür in den Dachboden des Torwarthauses, durch die man vom Tor her kommt
   const T = torwand(), y0 = TOR.yb + TOR.hoch + .42; girlande(W, T.p(-2.15, y0 + .2, .10), T.p(0, y0 + .35, .14), .30, R, .15); girlande(W, T.p(0, y0 + .35, .14), T.p(1.95, y0 + .2, .10), .30, R, .15); for (const s of [-2.1, 0, 1.92]) schleife(W, T, s, y0 + (s ? .2 : .35), .14, R, .6);
+  for (const f of FUNDE) if (f.art === 'essen') { const { h, tief, lang } = P.BRETT, D = [f.U, [0, 1, 0], f.N]; block(W.netz('holz'), { h: [lang / 2, .014, tief / 2], A: D, c: f.ort(0, h, tief / 2 + .035), r: .003, rau: .001, bruch: 1, ton: .5, moos: 0 }); for (const s of [-1, 1]) { block(W.netz('holz'), { h: [.018, .09, .016], A: D, c: f.ort(s * lang * .34, h - .10, .05), r: .003, bruch: 0, ton: .4, moos: 0 }); balkenSchraeg(W, f.ort(s * lang * .34, h - .18, .05), f.ort(s * lang * .34, h - .015, tief - .02), f.U); }
+    flaeche(W.netz('schmuck'), 10, 6, (a, t) => { const x = (a - .5) * lang * .8, v = t * (tief + .16), k = v < tief ? 0 : v - tief; return f.ort(x, h + .0165 + (k ? -k : 0) + .002 * Math.sin(a * 17), Math.min(v, tief) + .04 + (k ? .006 + .012 * Math.sin(a * 14) * k * 6 : 0)); }, { uv: (a, t) => [a, t * .4], z: (a, t) => [t, 1, 0, .3, 0, 0, .3, 0] }); }
   for (const [o, u, s, y, b, h] of P.BANNER) banner(W, rahmen([o[0], 0, -o[1]], u), s, y, b, h, R);
 }
 export function schauplatz(W) { if (W.grob) return; tor(W); leiter(W); krater(W); fest(W); }

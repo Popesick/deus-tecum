@@ -329,8 +329,12 @@ void stoff(){float a=vE.z;vec3 V=normalize(cameraPosition-vP);
   float w=atan(p.x,p.y+.02),bl=.235+.055*cos(w*7.);li=max(li,smoothstep(.013+px,.006,abs(length(p)-bl))*step(.17,ap));li*=smoothstep(.10,.32,k.r*.5+m.g*.7);
   float nv=klemm(dot(N0,V)),fl=pow(1.-nv,2.2);farbe=mix(vec3(.105,.007,.013),vec3(.235,.020,.030),m.r*.5+g.r*.3)*mix(.65,1.,vD.y);farbe+=vec3(.42,.055,.060)*fl*.65*mix(.6,1.3,k.g);farbe=mix(farbe,farbe*.42,smoothstep(.52,.78,g.g*.6+vE.x*.35)*uNass*.8);N=beule(N0,(m.b-.5)*.0014+(k.b-.5)*.0004+li*.0007,1.);rau=.92;
   farbe=mix(farbe,vec3(.62,.385,.115)*mix(.6,1.15,k.a),li);metall=li*.75;rau=mix(rau,.40,li);ao=mix(.40,1.,vD.y);}
+ else if(a<.67){vec4 m=R3(vP*34.),k=R3(vP*130.);if(vE.y>.7){farbe=mix(vec3(.36,.040,.022),vec3(.30,.26,.050),smoothstep(.42,.62,m.r+(vD.x-.5)*.25))*mix(.5,1.,vD.y);farbe=mix(farbe,vec3(.05,.03,.015),smoothstep(.93,1.,vD.x));rau=.26;} // Apfel, sonst Brot
+  else{farbe=mix(vec3(.36,.20,.085),vec3(.165,.070,.024),smoothstep(.2,.9,vD.x)*.75+(m.g-.5)*.5);farbe=mix(farbe,vec3(.55,.46,.33),smoothstep(.52,.70,k.r*.5+m.b*.5)*.45);farbe*=mix(.45,1.05,vD.y);N=beule(N0,m.r*.0030+k.g*.0008,1.);rau=.84;}}
  else if(a<.8){float z=sin(vU.x*900.+vU.y*700.)*sin(vU.x*900.-vU.y*700.);farbe=vec3(.68,.44,.145)*(.8+.3*z);metall=.85;rau=.34;N=beule(N0,z*.00025,1.);ao=mix(.4,1.,vD.y);}
- else if(a<.9){farbe=mix(vec3(.52,.33,.26),vec3(.62,.50,.42),smoothstep(.72,.86,vU.y));farbe=mix(farbe,vec3(.62,.44,.37),smoothstep(.20,.10,vU.y));farbe*=1.-.6*smoothstep(.93,.99,vU.y);rau=.27;}
+ else if(a<.9){farbe=mix(vec3(.52,.33,.26),vec3(.62,.50,.42),smoothstep(.72,.86,vU.y));farbe=mix(farbe,vec3(.62,.44,.37),smoothstep(.20,.10,vU.y));farbe*=1.-.6*smoothstep(.93,.99,vU.y);rau=.46;}
+ else if(a<.95){vec4 m=R3(vec3(vU*30.,.4));farbe=mix(vec3(.16,.155,.15),vec3(.09,.05,.03),smoothstep(.5,.75,m.r));metall=.8;rau=mix(.38,.7,m.g);}
+ else if(a<.985){vec4 m=R3(vec3(vU*7.,.4)),k=R3(vec3(vU*40.,.2));farbe=mix(vec3(.060,.030,.016),vec3(.135,.072,.038),m.r*.7+k.g*.3)*mix(.35,1.1,vD.y);N=beule(N0,k.r*.0006,1.);rau=.58;ao=vD.y;}
  else{vec4 g=R3(vec3(vU.x*34.,vU.y*2.2,.3)),k=R3(vec3(vU.x*110.,vU.y*5.,.7)),m=R3(vec3(vU*9.,.2));float ma=g.r*.6+k.g*.4;farbe=mix(vec3(.165,.100,.050),vec3(.345,.235,.125),smoothstep(.25,.75,ma));farbe*=mix(.75,1.1,m.r);farbe=mix(farbe,vec3(.060,.036,.022),smoothstep(.10,.0,abs(vU.y+.01))*.55+smoothstep(.6,.85,m.g)*.35);N=beule(N0,(k.r-.5)*.0005+(g.b-.5)*.0006,1.);rau=mix(.62,.42,smoothstep(.12,.0,abs(vU.y)));ao=vD.y;}
 }`,
   schmuck: `

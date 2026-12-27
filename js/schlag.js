@@ -37,6 +37,9 @@ const BAHN = {
   stoss: { treff: .085, ende: .46, frei: .34, zisch: .02, weich: [2, 1, 5], p: [
     [0], P(.085, [.120, -.070, -.60], [-.93, .30, -.22], [-.05, .35, -.93], .6), P(.17, [.120, -.080, -.585], [-.93, .30, -.22], [-.05, .35, -.93], .6), [.46]] },
 };
+export const lageAus = K;
+// Unterarm: beugt sich im Handgelenk zum Ellbogen hin, höchstens etwa 70 Grad. Ergebnis: der Winkel
+export function unterarm(o, q, ellbogen, aus) { const d = ellbogen.clone().sub(GEL.clone().applyQuaternion(q).add(o)).normalize().applyQuaternion(q.clone().invert()), b = new T.Quaternion().setFromUnitVectors(ARMR, d), w = 2 * Math.acos(klemm(Math.abs(b.w))); if (w > 1.2) b.slerp(new T.Quaternion(), 1 - 1.2 / w); aus.makeRotationFromQuaternion(b).setPosition(GEL.clone().sub(GEL.clone().applyQuaternion(b))).premultiply(new T.Matrix4().compose(o, q, EINS)); return w; }
 const WEICH = [, f => f, f => 1 - (1 - f) ** 2, f => f * f, f => 1 - (1 - f) ** 1.6, f => f * f * (3 - 2 * f)], OBEN = .262;
 export const TREFFER = BAHN.leicht.treff, LADEZEIT = .75, AB_STARK = .34;
 export class Waffe {
@@ -68,9 +71,7 @@ export class Waffe {
     const w = gang + (this.links ? 1.2 : 0), g = geh * (schlag ? .35 : 1 - .5 * this.deck) * (1 + this.renn * .9), at = Math.sin(zeit * 1.5 + (this.links ? .7 : 0)) * .0032 * (1 - geh * .6); // Achterschlag im Gehen, Atmen im Stehen
     this.o.x += Math.sin(w) * .011 * g + this.lagX * .22; this.o.y += -Math.abs(Math.cos(w)) * .012 * g + .006 * g + at + this.lagY * .18; this.o.z += Math.cos(w * 2) * .004 * g + this.stoss * .035;
     this.q.premultiply(E(this.lagY * .9 + Math.sin(w * 2) * .010 * g + at * 1.2 + this.stoss * .10 + this.prall * .22, this.lagX * 1.2 + Math.sin(w) * .012 * g, -this.lagX * .7 + Math.sin(w + .6) * .020 * g));
-    // Unterarm beugt sich im Handgelenk zum Ellbogen hin, höchstens etwa 70 Grad
-    const d = ELLBOGEN.clone().sub(GEL.clone().applyQuaternion(this.q).add(this.o)).normalize().applyQuaternion(this.q.clone().invert()), b = new T.Quaternion().setFromUnitVectors(ARMR, d), w0 = 2 * Math.acos(klemm(Math.abs(b.w))); this.beuge = w0; if (w0 > 1.2) b.slerp(new T.Quaternion(), 1 - 1.2 / w0);
-    this.ma.makeRotationFromQuaternion(b); this.ma.setPosition(GEL.clone().sub(GEL.clone().applyQuaternion(b))); this.m.compose(this.o, this.q, EINS); this.ma.premultiply(this.m); if (this.links) for (const M of [this.m, this.ma]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1; this.m.premultiply(kam.matrixWorld); this.ma.premultiply(kam.matrixWorld); return hat; }
+    this.beuge = unterarm(this.o, this.q, ELLBOGEN, this.ma); this.m.compose(this.o, this.q, EINS); if (this.links) for (const M of [this.m, this.ma]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1; this.m.premultiply(kam.matrixWorld); this.ma.premultiply(kam.matrixWorld); return hat; }
 }
 /* Gegenstück für die linke Hand: dasselbe Netz, an der Mitte gespiegelt */
 export function spiegeln(N) { for (let v = 0; v < N.v; v++) { N.o[v * 3] *= -1; N.n[v * 4] *= -1; } for (let i = 0; i < N.k; i += 3) { const t = N.i[i + 1]; N.i[i + 1] = N.i[i + 2]; N.i[i + 2] = t; } return N; }

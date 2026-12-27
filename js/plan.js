@@ -159,6 +159,10 @@ export const LICHTFENSTER = [[-13.2, -67.4, 21.6, 1]];
 export const BRUNNEN = [-8.95, -45.9];
 export const START = { x: 132.4, y: -111.2, blick: [118, -110.6] }, ZOMBIE = { x: 40, y: -118 };
 
+/* Fundstücke am Wehrgang. gang: Mauerstück, Meter. Der Bogen lehnt an der Mauer, die Brotzeit liegt auf einem Wandbrett. */
+export const FUNDE = [{ art: 'bogen', gang: [1, 24.7] }, { art: 'essen', gang: [0, 17.0] }, { art: 'essen', gang: [1, 10.7] }, { art: 'essen', gang: [2, 5.35] }];
+export const BRETT = { h: .98, tief: .24, lang: .66 };
+
 /* Auftritte der Hochzeitsgäste. ab: so viele Meter auf dem Wehrgang vom Tor her, axt: sobald man so viele Äxte hat. gang: Mauerstück, Meter, quer; ort: Karte (Osten, Norden, Höhe). gleich: läuft sofort los */
 export const WELLEN = [
   { axt: 1, wer: [{ gang: [0, 17.5], dreh: -.3 }] },
@@ -166,3 +170,5 @@ export const WELLEN = [
   { axt: 2, wer: [{ gang: [1, 25, .6], gleich: true }, { gang: [1, 27, 1.0], gleich: true }, { gang: [0, 14], gleich: true }] },
   { ab: 52, wer: [{ gang: [2, 11, .6] }, { gang: [2, 13, 1.0], gleich: true }, { ort: [34.2, -151.22, 4], gleich: true }] },
 ];
+// Sind alle Auftritte vorbei, kommen alle 40 Sekunden zwei Nachzügler von einer dieser Stellen, nie aus der Nähe
+export const NACHSCHUB = { alle: 40, orte: [{ ort: [34.2, -151.22, 4] }, { gang: [0, 6.2, 2.22] }, { gang: [0, 20] }, { gang: [1, 8] }, { gang: [1, 30] }, { gang: [2, 12] }] };

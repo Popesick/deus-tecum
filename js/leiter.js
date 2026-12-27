@@ -1,5 +1,5 @@
 // Zwei kleine Handlungen zu Beginn: die Leiter am Tor hinaufsteigen (und durch die Dachbodentür wieder zurück) und die Axt aus dem Pfosten ziehen.
-import { LEITER, AEXTE, gelaende, hoehe } from './welt.js';
+import { LEITER, AEXTE, FUNDE, gelaende, hoehe } from './welt.js';
 import { klemm, sanft, misch } from './zufall.js';
 
 export const STEIG = { t: -1, hoch: true, von: null, dunkel: 0, sprosse: 0 }; const SPROSSE = .31, TAKT = .27;
@@ -10,6 +10,7 @@ export let griff = null;
 export function anlass(o) {
   if (STEIG.t >= 0) return ''; const f = LEITER.fuss, z = LEITER.ziel; let d = Math.hypot(o.x - f[0], o.z - f[1]); if (d < 1.7 && o.y < 7 && schaut(o, -N[0], -N[1]) > .15) return 'hinauf';
   griff = AEXTE.find(A => !A.da && Math.abs(o.y - A.boden) < 1 && (d = Math.hypot(o.x - A.x, o.z - A.z)) < 1.8 && (d < .6 || schaut(o, A.x - o.x, A.z - o.z) > .45)); if (griff) return 'axt';
+  griff = FUNDE.find(A => !A.da && Math.abs(o.y - A.boden) < 1 && (d = Math.hypot(o.x - A.x, o.z - A.z)) < 1.7 && (d < .5 || schaut(o, A.x - o.x, A.z - o.z) > .35)); if (griff) return griff.art;
   if (o.y > 8 && Math.hypot(o.x - z.x, o.z - z.z) < 1.2 && schaut(o, Math.sin(z.dreh), Math.cos(z.dreh)) > .4) return 'hinunter'; return ''; }
 export function steigen(o, hoch) { Object.assign(STEIG, { t: 0, hoch, von: { x: o.x, z: o.z, y: o.y, dreh: o.dreh, neig: o.neig }, sprosse: 0 }); o.vx = o.vz = 0; }
 const setz = (o, x, z, y, dreh) => Object.assign(o, { x, z, y, dreh, neig: 0, vx: 0, vz: 0 });
