@@ -49,6 +49,12 @@ Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch e
 
 ![Der Innenhof](bilder/hof.jpg)
 
+![Die Hochzeitstafel in der Dürnitz](bilder/tafel.jpg)
+
+![Weißer Saal mit Brautgewand](bilder/saal.jpg)
+
+![Blick vom Söller auf St. Martin](bilder/soeller.jpg)
+
 ## Wie es gebaut ist
 
 Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Rechner. Quellen und Lizenzen stehen in [CREDITS.md](CREDITS.md).
