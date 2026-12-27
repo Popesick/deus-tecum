@@ -40,6 +40,10 @@ export const abstand = (x, z, y = 1e9) => { let d = 9; const l = y < 1e8 && B.do
 export const TUER = (() => { const H = P.BRUNNENHAUS, l = B.BRUNN, k = H.tuer.s + H.tuer.b / 2 + .02, p = l.p(k, .03), breit = H.tuer.b + .08, WEIT = 2.93; return { x: p[0], z: -p[1], y: H.y, breit, auf: 0, soll: 0, warte: 0, klemmt: false, winkel: () => TUER.auf * WEIT, ende: () => { const w = TUER.auf * WEIT, c = -Math.cos(w), s = Math.sin(w); return [p[0] + (l.u[0] * c + l.n[0] * s) * breit, -(p[1] + (l.u[1] * c + l.n[1] * s) * breit)]; }, mitte: (() => { const m = l.p(H.tuer.s); return [m[0], -m[1]]; })() }; })();
 /* Fallgitter im Haupttor. h: so hoch schwebt seine Unterkante. u zeigt in die Burg hinein, q quer zum Gang. Erst wenn es fast unten ist, versperrt es den Weg */
 export const GITTER = (() => { const G = P.GITTER, T = P.TORE[G.tor], L = Math.hypot(T.b[0] - T.a[0], T.b[1] - T.a[1]), u = [(T.b[0] - T.a[0]) / L, -(T.b[1] - T.a[1]) / L], q = [u[1], -u[0]], x = T.a[0] + u[0] * G.tief, z = -T.a[1] + u[1] * G.tief, b = T.breite / 2 + .25; return { x, z, y: misch(T.ya, T.yb, G.tief / L), u, q, h: G.offen, v: 0, los: false, bebt: 0, enden: [[x + q[0] * b, z + q[1] * b], [x - q[0] * b, z - q[1] * b]], lage: (X, Z) => ({ s: (X - x) * u[0] + (Z - z) * u[1], q: (X - x) * q[0] + (Z - z) * q[1] }), ort: (s, w) => [x + u[0] * s + q[0] * w, z + u[1] * s + q[1] * w] }; })();
+/* Das Seil an der Haspel, das es oben hält. da: noch ganz; t: Sekunden seit dem Schnitt; gleich: Der Hieb ist unterwegs */
+export const SEIL = (() => { const S = P.SEIL, T = P.TORE[P.GITTER.tor], [x, z] = GITTER.ort(S.s, S.q); return { x, z, y: misch(T.ya, T.yb, (P.GITTER.tief + S.s) / Math.hypot(T.b[0] - T.a[0], T.b[1] - T.a[1])), da: true, t: 0, gleich: 0 }; })();
+/* Kommt jemand an das Seil? Nur von innen */
+export const amSeil = o => { const g = GITTER.lage(o.x, o.z); return SEIL.da && !GITTER.los && g.s > .55 && g.s < P.SEIL.s + 2.4 && Math.abs(o.y - SEIL.y) < 1.6 && Math.hypot(o.x - SEIL.x, o.z - SEIL.z) < P.SEIL.weit; };
 /* Der große Hof zwischen Hungerturm und Brücke: Hier ist man vor den Toten nicht sicher */
 export const imHof = o => o.y < 6.5 && o.z < 142.5 - (o.x - 31) * .488 && ((o.x > 18 && o.z > 33) || o.z > 66);
 /* Das vernagelte äußere Tor versperrt den Torgang auf voller Breite */
@@ -72,4 +76,4 @@ export const LATERNEN = [...P.LATERNEN.map(([x, y, h, i, r, decke]) => ({ p: [x,
 LATERNEN.forEach(l => { const g = gang(l.p[0], -l.p[2], P.BRUECKE); if (g.s > 0 && g.s < g.L && Math.abs(g.q) < 3) l.hoch = 9; });
 export const START = { x: P.START.x, z: -P.START.y, y: 0, dreh: Math.atan2(P.START.x - P.START.blick[0], -P.START.y + P.START.blick[1]), neig: .05 };
 export const ZOMBIEORT = { x: P.ZOMBIE.x, z: -P.ZOMBIE.y };
-export const DINGE = [[P.BRUNNEN[0], -P.BRUNNEN[1], .78, .9], (() => { const [s, q, , h] = P.BRUNNENHAUS.kranz, p = B.BRUNN.p(s, q); return [p[0], -p[1], .60, h]; })(), ...P.FEUER.filter(f => f[5] === 'korb').map(([x, y]) => [x, -y, .36, 1.25])]; // runde Hindernisse: x, z, Halbmesser, Höhe
+export const DINGE = [[P.BRUNNEN[0], -P.BRUNNEN[1], .78, .9], (() => { const [s, q, , h] = P.BRUNNENHAUS.kranz, p = B.BRUNN.p(s, q); return [p[0], -p[1], .60, h]; })(), [SEIL.x, SEIL.z, .24, 1.2], ...P.FEUER.filter(f => f[5] === 'korb').map(([x, y]) => [x, -y, .36, 1.25])]; // runde Hindernisse: x, z, Halbmesser, Höhe

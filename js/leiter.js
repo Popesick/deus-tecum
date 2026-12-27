@@ -1,14 +1,14 @@
 // Zwei kleine Handlungen zu Beginn: die Leiter am Tor hinaufsteigen (und durch die Dachbodentür wieder zurück) und die Axt aus dem Pfosten ziehen.
-import { LEITER, AEXTE, FUNDE, gelaende, hoehe } from './welt.js';
+import { LEITER, AEXTE, FUNDE, SEIL, amSeil, gelaende, hoehe } from './welt.js';
 import { klemm, sanft, misch } from './zufall.js';
 
 export const STEIG = { t: -1, hoch: true, von: null, dunkel: 0, sprosse: 0 }; const SPROSSE = .31, TAKT = .27;
 const N = LEITER.n, wand = [LEITER.fuss[0] - N[0] * LEITER.weit, LEITER.fuss[1] - N[1] * LEITER.weit], zurWand = Math.atan2(N[0], N[1]);
 const schaut = (o, dx, dz) => { const d = Math.hypot(dx, dz) || 1; return (-Math.sin(o.dreh) * dx - Math.cos(o.dreh) * dz) / d; };
-/* Was hier zu tun wäre: 'hinauf', 'hinunter', 'axt' oder nichts. griff: die Axt, die gerade zu greifen ist */
+/* Was hier zu tun wäre: 'seil', 'hinauf', 'hinunter', 'axt', 'bogen', 'essen' oder nichts. griff: die Axt, die gerade zu greifen ist */
 export let griff = null;
 export function anlass(o) {
-  if (STEIG.t >= 0) return ''; const f = LEITER.fuss, z = LEITER.ziel; let d = Math.hypot(o.x - f[0], o.z - f[1]); if (d < 1.7 && o.y < 7 && schaut(o, -N[0], -N[1]) > .15) return 'hinauf';
+  if (STEIG.t >= 0) return ''; if (amSeil(o) && !SEIL.gleich && (Math.hypot(SEIL.x - o.x, SEIL.z - o.z) < .8 || schaut(o, SEIL.x - o.x, SEIL.z - o.z) > .05)) return 'seil'; const f = LEITER.fuss, z = LEITER.ziel; let d = Math.hypot(o.x - f[0], o.z - f[1]); if (d < 1.7 && o.y < 7 && schaut(o, -N[0], -N[1]) > .15) return 'hinauf';
   griff = AEXTE.find(A => !A.da && Math.abs(o.y - A.boden) < 1 && (d = Math.hypot(o.x - A.x, o.z - A.z)) < 1.8 && (d < .6 || schaut(o, A.x - o.x, A.z - o.z) > .45)); if (griff) return 'axt';
   griff = FUNDE.find(A => !A.da && Math.abs(o.y - A.boden) < 1 && (d = Math.hypot(o.x - A.x, o.z - A.z)) < 1.7 && (d < .5 || schaut(o, A.x - o.x, A.z - o.z) > .35)); if (griff) return griff.art;
   if (o.y > 8 && Math.hypot(o.x - z.x, o.z - z.z) < 1.2 && schaut(o, Math.sin(z.dreh), Math.cos(z.dreh)) > .4) return 'hinunter'; return ''; }

@@ -12,6 +12,8 @@ export const TRACHTEN = [
   { muster: 0, a: ocker, b: braun, aus: TEIL.barett, haar: 1.3, haut: 1.08, gross: 1.01 }, { muster: 1, a: wein, b: ocker, aus: TEIL.barett, haar: .7, haut: 1.0, gross: .99 }, { muster: 0, a: weiss, b: schwarz, aus: TEIL.kranz | TEIL.barett, haar: 2.0, haut: .93, gross: 1.025 },
   { muster: 2, a: rot, b: schwarz, aus: TEIL.kranz, haar: .9, haut: 1.14, gross: .96 }, { muster: 3, a: gruen, b: wein, aus: TEIL.kranz | TEIL.barett, haar: 1.6, haut: 1.03, gross: 1.0 }, { muster: 1, a: schwarz, b: rot, aus: TEIL.barett, haar: 2.4, haut: .96, gross: .98 },
 ].map((t, i) => ({ ...t, eile: [1, .92, 1.28, 1.08, 1.18, .96][i % 6], aus: t.aus | TEIL.kette | TEIL.pfeil | TEIL.strick, leben: 3 }));
+/* Wer anderswo in der Burg umgeht: dieselben Schnitte, andere Farben und Haare */
+export const BEWOHNERTRACHT = [3, 0, 8, 5, 11, 1, 13, 9].map((k, i) => { const t = TRACHTEN[k]; return { ...t, a: t.b, b: t.a, haar: [.6, 2.3, 1.2, 1.8, .9, 2.7, .7, 1.4][i], haut: [1.06, .94, 1.0, .91, 1.12, .97, 1.03, .92][i], gross: [.97, 1.02, .955, 1.0, .985, 1.03, .945, 1.01][i], eile: [1, .9, 1.15, 1.05, .95, 1.2, 1, 1.1][i] }; });
 
 const MASS = 16383.5, MITTE = .045, W = 48;
 /* Umriss von Kopf und Haar in einer Höhe, rundum in 48 Richtungen */

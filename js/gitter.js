@@ -1,8 +1,11 @@
 // Das Fallgitter im Haupttor: Eichenbalken mit Eisenspitzen. Es hängt im Gewölbe, stürzt hinter dem Fliehenden herab und bleibt unten.
-import { GITTER, hoehe } from './welt.js';
+import { GITTER, SEIL, hoehe } from './welt.js';
 import * as P from './plan.js';
 import { Netz, block, dreh } from './netz.js';
 import { oeffnung } from './bau.js';
+import { holm } from './treppen.js';
+import { stab } from './laterne.js';
+import { klemm } from './zufall.js';
 const E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], breit = P.TORE[P.GITTER.tor].breite;
 /* Für sich allein gebaut: Ursprung unten in der Mitte, x quer zum Gang, z in die Burg hinein */
 export function gitterBauen() {
@@ -22,9 +25,29 @@ export function fuehrung(W) {
     block(W.netz('laterne'), { h: [d / 2 + .01, .012, .11], A: [ax, qu, U], c: ort(m[0], m[1], 0), r: .002, bruch: 0, rau: 0, zelle: 9, ton: 0 }); }
 }
 
-export const hebeGitter = () => { Object.assign(GITTER, { h: P.GITTER.offen, v: 0, los: false, bebt: 0 }); };
+/* Die Haspel: zwei Pfosten an der Wand, dazwischen die Trommel, ein Kreuz aus vier Griffen und ein Zahnrad mit Sperrklinke. Von der Trommel läuft das Seil straff über eine Rolle zum Gitter hinauf. */
+const amGang = (s, h, w) => { const [x, z] = GITTER.ort(s, w); return [x, SEIL.y + h, z]; }, SL = P.SEIL, WAND = breit / 2, RT = .098, VORN = SL.q + RT + .012, HANF = () => [.5, 1, 0, .4, 0, 1, 0, 0]; // VORN: Dort läuft das Seil von der Trommel ab
+export function haspel(W) {
+  const U = [GITTER.u[0], 0, GITTER.u[1]], N = [GITTER.q[0], 0, GITTER.q[1]], X = (a, h, w = SL.q) => amGang(SL.s + a, h, w), H = SL.trommel; for (const v of [-1, 1]) { holm(W, X(v * .43, -.06), X(v * .43, H + .30), N, .13, .15, .30); holm(W, X(v * .43, H + .16, SL.q), X(v * .43, H + .16, -WAND - .02), [0, 1, 0], .10, .10, .34); holm(W, X(v * .43, .10, SL.q + .02), X(v * .43, .10, -WAND - .02), [0, 1, 0], .10, .10, .28); }
+  dreh(W.netz('holz'), X(-.36, H), [[.03, 0], [RT + .055, 0], [RT + .055, .035], [RT, .045], [RT, .675], [RT + .055, .685], [RT + .055, .72], [.03, .72]], 16, { A: [0, 1, 0], B: U, C: N, uvs: .8, id: .3 }); stab(W, X(-.64, H), X(.70, H), .021, 8);
+  for (let k = 0; k < 4; k++) { const a = .35 + k * Math.PI / 2, e = [Math.sin(a) * .34, Math.cos(a) * .34]; stab(W, X(-.60, H), X(-.60, H + e[1], SL.q + e[0]), .017, 7, 'holz'); } dreh(W.netz('laterne'), X(-.625, H), [[.001, 0], [.05, 0], [.05, .05], [.001, .05]], 10, { A: [0, 1, 0], B: U, C: N });
+  dreh(W.netz('laterne'), X(.50, H), [[.02, 0], [.125, 0], [.125, .022], [.02, .022]], 28, { A: [0, 1, 0], B: U, C: N, fn: (p, w) => { const l = Math.hypot(p[0], p[2]); if (l > .1) { const z = 1 - .16 * ((w / 6.28319 * 14) % 1); p[0] *= z; p[2] *= z; } return p; } }); stab(W, X(.511, H + .27, SL.q + .10), X(.511, H + .085, SL.q + .085), .011, 6); // Zahnrad und Klinke
+  if (!W.grob) for (let i = 0; i < 17; i++) { let v = null; for (let k = 0; k <= 12; k++) { const a = k / 12 * 6.28319, q = X(-.23 + i * .026 + k * .0021, H + Math.sin(a) * (RT + .011), SL.q + Math.cos(a) * (RT + .011)); if (v) stab(W, v, q, .0125, 5, 'holz', HANF); v = q; } }
+  { const o = X(0, SL.rolle, VORN - .06), h = [-WAND - .02, -.02]; for (const v of [-.05, .05]) stab(W, X(v, SL.rolle + .02, h[0]), X(v, SL.rolle, VORN), .012, 6); dreh(W.netz('holz'), X(-.026, SL.rolle, VORN - .062), [[.001, 0], [.062, 0], [.050, .026], [.062, .052], [.001, .052]], 14, { A: [0, 1, 0], B: U, C: N, uvs: 1, id: .6 }); stab(W, X(-.07, SL.rolle, VORN - .062), X(.07, SL.rolle, VORN - .062), .010, 6); }
+}
+/* Das Seil in drei Teilen, jeder mit dem Punkt, an dem er festgehalten wird: hinab zur Trommel (oben fest), hinüber zum Gitter (am Schlitz fest), und der Stumpf, der übrig bleibt */
+export function seilBauen() {
+  const auf = amGang(SL.s, SL.rolle, VORN), ab = amGang(SL.s, SL.trommel, VORN), quer0 = amGang(SL.s, SL.rolle + .062, VORN - .062), schlitz = amGang(.16, SL.rolle + .60, SL.q + .34), neu = () => { const W = { netze: {}, netz: n => W.netze[n] || (W.netze[n] = new Netz(512)) }; return W; };
+  const zieh = (L, o, r = .0135) => { const W = neu(), M = L.map(p => p.map((v, i) => v - o[i])); for (let i = 1; i < M.length; i++) stab(W, M[i - 1], M[i], r, 7, 'holz', HANF); return W; }, stufen = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a.map((v, k) => v + (b[k] - v) * i / n));
+  const c = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return amGang(SL.s + .05 * t, SL.trommel + .30 * Math.sin(t * 2.5) - .10 * t * t, VORN + .17 * t); }); return { ab: { o: auf, W: zieh(stufen(auf, ab, 5), auf) }, quer: { o: schlitz, W: zieh([auf, quer0, ...stufen(quer0, schlitz, 3).slice(1)], schlitz) }, stumpf: { o: ab, W: zieh(c, ab, .0125) } };
+}
+/* Wie viel vom Seil noch zu sehen ist: Nach dem Schnitt schnellt es hinauf und verschwindet im Schlitz */
+export const seilLage = () => { const t = SEIL.da ? 0 : SEIL.t; return { ab: 1 - klemm(t / .13), quer: 1 - klemm((t - .09) / .16), stumpf: SEIL.da ? 0 : 1 }; };
+export const hebeGitter = () => { Object.assign(GITTER, { h: P.GITTER.offen, v: 0, los: false, bebt: 0 }); Object.assign(SEIL, { da: true, t: 0, gleich: 0 }); };
+/* Das Seil ist durch: Das Gitter fällt */
+export const kappeSeil = () => { if (!SEIL.da || GITTER.los) return false; Object.assign(SEIL, { da: false, t: 0, gleich: 0 }); loseGitter(); return true; };
 export const loseGitter = () => { if (GITTER.los) return; GITTER.los = true; GITTER.v = -1.4; };
 /* Ein Schritt. Ergebnis: 'schlaegt' in dem Augenblick, in dem es aufschlägt, sonst, ob es sich bewegt hat */
-export function gitterSchritt(dt) { const G = GITTER, alt = G.h; G.bebt *= Math.exp(-dt * 9); if (!G.los || (G.h <= 0 && G.bebt < .02)) return false; if (G.h > 0) { G.v -= 9.8 * dt; G.h += G.v * dt; if (G.h <= 0) { G.h = 0; G.v = 0; G.bebt = 1; return 'schlaegt'; } } return G.h !== alt || G.bebt > .02; }
+export function gitterSchritt(dt) { const G = GITTER, alt = G.h; if (!SEIL.da) SEIL.t += dt; G.bebt *= Math.exp(-dt * 9); if (!G.los || (G.h <= 0 && G.bebt < .02)) return false; if (G.h > 0) { G.v -= 9.8 * dt; G.h += G.v * dt; if (G.h <= 0) { G.h = 0; G.v = 0; G.bebt = 1; return 'schlaegt'; } } return G.h !== alt || G.bebt > .02; }
 /* Lage als 4×4-Matrix; nach dem Aufschlag und unter den Stößen der Toten zittert es */
 export function gitterLage(m, t) { const { x, z, y, u, q, h, bebt } = GITTER, a = bebt * .012 * Math.sin(t * 61), b = bebt * .016 * Math.sin(t * 47 + 1); return m.set(q[0], 0, u[0], x + u[0] * b, 0, 1, 0, y + h + Math.abs(a) * .5, q[1], 0, u[1], z + u[1] * b, 0, 0, 0, 1); }

@@ -93,6 +93,7 @@ export class Klang {
   gitter(was, p) { const o = this.bei({ x: p.x, y: p.y + (was === 'faellt' ? 3 : was === 'schlaegt' ? .4 : 0), z: p.z }); if (was === 'ruettelt') { this.eigen('bohle', o, zw(.55, .9), zw(.62, .85)); this.ton('fleisch', o, .25, zw(.7, .85)); this.eigen('riegel', o, .12, zw(.6, .75), .03); return; }
     if (was === 'faellt') { this.eigen('riegel', o, .8, .8); for (let i = 0; i < 7; i++) this.ton('kette', o, .55 + .05 * i, zw(.75, .95) + .04 * i, .05 + i * .095, .3); this.eigen('knarz', o, .5, 1.6, .02); return; }
     this.eigen('wumms', this.ich[0], 1.1, .62); this.eigen('wumms', this.ich[1], .8, .85, .012); this.eigen('wumms', o, 1.5, .55); this.eigen('bohle', o, 1.8, .52); this.eigen('bohle', o, 1.1, .74, .03); this.ton('stahl', o, .9, .52); this.eigen('riegel', o, 1.1, .55, .02); this.ton('stein', o, .9, .55, .02); this.ton('plumps', o, 1, .55); this.eigen('bohle', o, .6, .66, .19); this.ton('kette', o, .6, .8, .16); for (let i = 0; i < 4; i++) this.ton('broeckel', o, .3, zw(.6, .9), .25 + i * .17); }
+  seil(p) { const o = this.bei({ x: p.x, y: p.y + 1.5, z: p.z }); this.eigen('bohle', o, .9, 2.1); this.ton('fleisch', o, .5, 1.5); this.eigen('sausen', o, .8, 1.5, .03); this.ton('luft', o, .5, 1.3, .03); this.eigen('riegel', o, .4, 1.2, .05); } // Die Axt fährt durchs Seil, es schnellt hinauf
   erwacht() { this.eigen('herz', this.aus, .9); this.eigen('wumms', this.ich[0], .5, .5); } // Das Stöhnen kommt von den Toten selbst, jedes von seinem Platz
 
   /* ---- Nach jedem Bild ---- */
