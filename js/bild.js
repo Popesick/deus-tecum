@@ -2,7 +2,7 @@
 // Die Farben sind bis zur Ausgabe gestaucht (c / (1 + hellster Kanal)). So flimmern Glanzlichter an Kanten nicht.
 import * as T from '../lib/three.module.js';
 import { bildpass, zeichne } from './licht.js';
-import { PI, HIMMEL } from './glsl.js';
+import { PI, HIMMEL, INNEN } from './glsl.js';
 import { U } from './stoffe.js';
 import { OHNE_SONNE, LAMPEN, NEBEL } from './stimmung.js';
 
@@ -27,11 +27,12 @@ void main(){ivec2 P=ivec2(gl_FragCoord.xy)*2;float z=zAn(P);if(z>90.){aus=vec4(1
 
     /* Nebel: in halber Auflösung durch die Luft gehen und fragen, wo die Sonne hinkommt. Bodennebel zieht an der Treppe entlang, Laternen haben einen Hof. */
     this.neb = bildpass(`${TIEFE}${PI}${HIMMEL}uniform sampler2D tA,tBoden;uniform vec3 uBoden;uniform highp sampler2D tSonne,tLaubT,tSonneW;uniform mat4 mSonne,mSonneW,uKM;uniform vec4 uLat[${LAMPEN}],uLatF[${LAMPEN}];uniform vec3 uSonnenlicht,uWarm;uniform float uZeit;
-float dichte(vec3 p){vec2 bu=(p.xz-uBoden.xy)*uBoden.z;float h=all(greaterThan(bu,vec2(0.)))&&all(lessThan(bu,vec2(1.)))?p.y-textureLod(tBoden,bu,0.).r:9.;vec3 w=vec3(uZeit*.10,0.,uZeit*.035);float a=texture(tR,(p+w)*vec3(.055,.13,.055)).r,b=texture(tR,(p+w*1.8)*vec3(.17,.30,.17)).g;float z=smoothstep(.34,.78,a*.72+b*.36);return ${NEBEL.grund}+(.004+${NEBEL.boden}*z*z)*exp(-max(h,0.)*.85)+${NEBEL.hoch}*z*exp(-max(h-1.,0.)*.22);}
+${INNEN}
+float dichte(vec3 p){if(innen(p)>.5)return ${NEBEL.innen};vec2 bu=(p.xz-uBoden.xy)*uBoden.z;float h=all(greaterThan(bu,vec2(0.)))&&all(lessThan(bu,vec2(1.)))?p.y-textureLod(tBoden,bu,0.).r:9.;vec3 w=vec3(uZeit*.10,0.,uZeit*.035);float a=texture(tR,(p+w)*vec3(.055,.13,.055)).r,b=texture(tR,(p+w*1.8)*vec3(.17,.30,.17)).g;float z=smoothstep(.34,.78,a*.72+b*.36);return ${NEBEL.grund}+(.004+${NEBEL.boden}*z*z)*exp(-max(h,0.)*.85)+${NEBEL.hoch}*z*exp(-max(h-1.,0.)*.22);}
 void main(){float z=texelFetch(tA,ivec2(gl_FragCoord.xy),0).g;vec3 r=mat3(uKM)*ort((gl_FragCoord.xy*2.-.5)/uB,1.),o=uKM[3].xyz;float l=length(r);vec3 D=r/l;float tm=min(z*l,64.);
  const int N=${[5, 8, 11, 18][g]};float j=ign(gl_FragCoord.xy+uKorn),mu=dot(D,uSonne),g=.64,hg=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.5+.14;vec3 sum=vec3(0.),So=uSonnenlicht*hg*.185,Um=vec3(${NEBEL.umgebung.join(',')})+dunstFarbe(D)*.25;float T=1.,t0=0.;
- for(int i=0;i<N;i++){float t1=tm*pow(float(i+1)/float(N),1.5),t=mix(t0,t1,j),dt=t1-t0;t0=t1;vec3 p=o+D*t;float d=dichte(p);float s=0.;${OHNE_SONNE ? '' : `vec3 q=(mSonne*vec4(p,1.)).xyz;s=1.;if(all(greaterThan(q.xy,vec2(.001)))&&all(lessThan(q.xy,vec2(.999)))){s=step(q.z,textureLod(tSonne,q.xy,0.).r);if(s>0.)s=.12+.88*step(q.z,textureLod(tLaubT,q.xy,0.).r);}else{q=(mSonneW*vec4(p,1.)).xyz;if(all(greaterThan(q.xy,vec2(.001)))&&all(lessThan(q.xy,vec2(.999))))s=step(q.z,textureLod(tSonneW,q.xy,0.).r);}`}
-  float e=exp(-d*dt);sum+=T*(1.-e)*(So*s+Um);T*=e;}
+ for(int i=0;i<N;i++){float t1=tm*pow(float(i+1)/float(N),1.5),t=mix(t0,t1,j),dt=t1-t0;t0=t1;vec3 p=o+D*t;float d=dichte(p);float s=0.,hi=innen(p)>.5?.05:1.;${OHNE_SONNE ? '' : `vec3 q=(mSonne*vec4(p,1.)).xyz;s=1.;if(all(greaterThan(q.xy,vec2(.001)))&&all(lessThan(q.xy,vec2(.999)))){s=step(q.z,textureLod(tSonne,q.xy,0.).r);if(s>0.)s=.12+.88*step(q.z,textureLod(tLaubT,q.xy,0.).r);}else{q=(mSonneW*vec4(p,1.)).xyz;if(all(greaterThan(q.xy,vec2(.001)))&&all(lessThan(q.xy,vec2(.999))))s=step(q.z,textureLod(tSonneW,q.xy,0.).r);}`}
+  float e=exp(-d*dt);sum+=T*(1.-e)*(So*s+Um*hi);T*=e;}
  for(int k=0;k<${LAMPEN};k++){vec3 q=o-uLat[k].xyz;float b=-dot(q,D),h=sqrt(max(dot(q,q)-b*b,0.)+.012);float I=(atan((tm-b)/h)+atan(b/h))/h;sum+=uWarm*uLatF[k].x*I*${NEBEL.hof}*exp(-h*.42);}
  aus=vec4(sum,T);}`, { tT, uPr: pr, uB, uKorn, tA: { value: null }, uKM: { value: kam.matrixWorld }, tSonne: U.tSonne, tLaubT: U.tLaubT, mSonne: U.mSonne, tSonneW: U.tSonneW, mSonneW: U.mSonneW, tBoden: U.tBoden, uBoden: U.uBoden, uLat: U.uLat, uLatF: U.uLatF, uSonnenlicht: U.uSonnenlicht, uWarm: U.uWarm, uZeit: U.uZeit, tR: U.tR, uSonne: U.uSonne });
     this.nebW = bildpass(`uniform sampler2D tA,tN;uniform ivec2 uR;void main(){ivec2 P=ivec2(gl_FragCoord.xy),M=textureSize(tA,0)-1;float z=texelFetch(tA,P,0).g,g=0.;vec4 s=vec4(0.);for(int i=-2;i<=2;i++){ivec2 q=clamp(P+uR*i,ivec2(0),M);float w=(3.-abs(float(i)))*(max(0.,1.-abs(texelFetch(tA,q,0).g-z)/(z*.08+.05))+.0005);s+=texelFetch(tN,q,0)*w;g+=w;}aus=s/g;}`, { tA: { value: null }, tN: { value: null }, uR: { value: [1, 0] } });

@@ -20,4 +20,4 @@ vec3 dunst(vec3 f,vec3 o,vec3 p){vec3 r=p-o;float l=length(r);vec3 d=r/l;float t
  {float k=abs(d.y)<1e-3?1.:(1.-exp(-clamp(l*d.y/7.,-60.,60.)))/(l*d.y/7.);t+=.0060*exp(clamp(-(o.y+16.)/7.,-20.,9.))*l*clamp(k,0.,1e5);}
  return mix(f,dunstFarbe(d),1.-exp(-min(t,40.)));}
 `;
-export const NEBEL = { grund: .0075, boden: .060, hoch: .012, umgebung: [.140, .175, .240], hof: .0030 }; // Dichte überall, am Boden, darüber; Licht darin; Schein um die Feuer
+export const NEBEL = { grund: .0075, boden: .060, hoch: .012, umgebung: [.140, .175, .240], hof: .0030, innen: .0060 }; // Dichte überall, am Boden, darüber; Licht darin; Schein um die Feuer

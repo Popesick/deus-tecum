@@ -5,6 +5,12 @@ vec2 okt(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 p=n.xz;if(n.y<0.)p=(1.-abs(p
 vec3 oktV(vec2 u){u=u*2.-1.;vec3 n=vec3(u.x,1.-abs(u.x)-abs(u.y),u.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return normalize(n);}
 `;
 export { HIMMEL, DUNST } from './stimmung.js';
+import { DRINNEN } from './raeume.js';
+/* innen(p): 1 in den Räumen und Mauern der inneren Burg. Dort zieht kein Nebel, und nichts ist nass */
+const z4 = v => v.toFixed(4), E4 = DRINNEN.flatMap(([l, s, q]) => s.flatMap(a => q.map(b => l.p(a, b)))), R4 = [0, 1].map(i => [Math.min(...E4.map(p => p[i])), Math.max(...E4.map(p => p[i]))]);
+export const INNEN = `float innen(vec3 p){vec2 m=vec2(p.x,-p.z);if(m.x<${z4(R4[0][0])}||m.x>${z4(R4[0][1])}||m.y<${z4(R4[1][0])}||m.y>${z4(R4[1][1])}||p.y<${z4(Math.min(...DRINNEN.map(d => d[3][0])))}||p.y>${z4(Math.max(...DRINNEN.map(d => d[3][1])))})return 0.;vec2 g;vec3 h;
+${DRINNEN.map(([l, s, q, y]) => ` g=m-vec2(${z4(l.a[0])},${z4(l.a[1])});h=vec3(dot(g,vec2(${z4(l.u[0])},${z4(l.u[1])})),dot(g,vec2(${z4(l.n[0])},${z4(l.n[1])})),p.y);if(all(greaterThan(h,vec3(${z4(s[0])},${z4(q[0])},${z4(y[0])})))&&all(lessThan(h,vec3(${z4(s[1])},${z4(q[1])},${z4(y[1])}))))return 1.;`).join('\n')}
+ return 0.;}`;
 export const LICHT = `
 uniform highp sampler2D tSonne,tLaubT,tSonneW; uniform mat4 mSonne,mSonneW; uniform sampler2D tBoden; uniform vec3 uBoden;
 // Karte des Bodens: Höhe, Kies, Erde, Abstand zur Mauer

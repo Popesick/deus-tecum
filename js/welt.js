@@ -3,6 +3,7 @@
 import * as P from './plan.js';
 import * as B from './boeden.js';
 import { gang, strecke } from './ebene.js';
+import { LICHTER, verstellt, drinnen as imHaus, imRaum } from './raeume.js';
 import { klemm, sanft, misch, fbm } from './zufall.js';
 
 export { SONNE } from './stimmung.js';
@@ -33,7 +34,7 @@ export const hoehe = (x, z, y = 1e9, glatt = false) => { let m = unten(x, z, y);
 const kopf = (s, q) => { const a = BR.halb, b = a + BR.wand, dq = q < a ? a - q : q > b ? q - b : 0, ds = s < 0 ? -s : 0; return dq || ds ? Math.hypot(dq, ds) : -Math.min(s, q - a, b - q); };
 const amBoden = (x, z, y) => { const f = frei(x, z, y); if (Math.abs(x - BR.a[0]) > 5 || Math.abs(z + BR.a[1]) > 5 || y < BR.ya - 1.4) return f; const g = gang(x, -z, BR), q = Math.abs(g.q); return g.s > -1.6 && g.s < 1.2 && q < 3.4 && !(g.s > 0 && q < BR.halb) ? Math.min(f, kopf(g.s, q)) : f; };
 const frei = (x, z, y) => { const b = bruecke(x, z); if (b && b.s > 0 && b.s < b.L + .6 && y > b.y - 1.4 && (b.s > 1.2 || b.rand > 0)) return b.rand; const F = D.F, u = (x - F.x0) / F.s, v = (z - F.z0) / F.s; if (!(u > 0 && v > 0 && u < F.nx - 1 && v < F.nz - 1)) return -1; const i = u | 0, j = v | 0, a = u - i, c = v - j, q = j * F.nx + i, h = D.abstand; return ((h[q] * (1 - a) + h[q + 1] * a) * (1 - c) + (h[q + F.nx] * (1 - a) + h[q + F.nx + 1] * a) * c) / 255 * 6 - 1; };
-export const abstand = (x, z, y = 1e9) => { let d = 9; const l = y < 1e8 && B.dort(x, -z); if (l) { let m = -9; for (const b of l) { const g = B.lage(b, x, -z); if (g.d < -1.2 || g.d <= m) continue; const h = B.hoch(b, g, true); if (h <= y + .12 && h >= y - 2) m = g.d; } if (m > -9) d = unten(x, z, y) >= y - 1.1 ? Math.max(m, amBoden(x, z, y)) : m; } if (d === 9) d = amBoden(x, z, y);
+export const abstand = (x, z, y = 1e9) => { let d = 9; const l = y < 1e8 && B.dort(x, -z); if (l) { let m = -9; for (const b of l) { const g = B.lage(b, x, -z); if (g.d < -1.2 || g.d <= m) continue; const h = B.hoch(b, g, true); if (h <= y + .12 && h >= y - 2) m = g.d; } if (m > -9) d = unten(x, z, y) >= y - 1.1 ? Math.max(m, amBoden(x, z, y)) : m; } if (d === 9) d = amBoden(x, z, y); if (y < 1e8) d = Math.min(d, verstellt(x, -z, y)); /* Möbel und Pfeiler */
   if (GITTER.h < 1.75 && Math.abs(x - GITTER.x) < 4 && Math.abs(z - GITTER.z) < 4 && (y > 1e8 || Math.abs(y - GITTER.y - .5) < 2.5)) d = Math.min(d, strecke(x, z, ...GITTER.enden).d - .07);
   if (Math.abs(x - TUER.x) < 3 && Math.abs(z - TUER.z) < 3 && (y > 1e8 ? TUER.auf < .5 : Math.abs(y - TUER.y - .5) < 2.2)) { const e = TUER.ende(); d = Math.min(d, strecke(x, z, [TUER.x, TUER.z], e).d - .06); } if (Math.abs(x - TORSPERRE[0][0]) < 6 && Math.abs(z - TORSPERRE[0][1]) < 6 && (y > 1e8 || y < 9)) d = Math.min(d, strecke(x, z, ...TORSPERRE).d - .32); return d; };
 /* Tür des Brunnenhauses. auf: 0 zu, 1 offen; ihr Blatt ist ein Hindernis, das sich mitdreht */
@@ -65,14 +66,17 @@ export const verdeckt = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), 
 
 // Worauf steht man? null: am Boden, sonst 'holz' oder 'stein'
 /* Wie stark es an einem Ort hallt: Torgänge ganz, Brunnenhaus, Treppenhaus und Lauben etwas */
-export const hallig = (x, z, y = 0) => { const t = imTor(x, z); if (t > .9) return t; const b = B.zur(x, -z, B.BRUNN), n = B.zur(x, -z, B.NORD); let m = b.s > .2 && b.s < 3.5 && b.q < 0 && b.q > -2.7 && y < 9 ? .55 : 0; if (n.s > -3 && n.s < P.HOFTREPPE.lang && n.q > 0 && n.q < P.HOFTREPPE.tief) m = .45; else { const w = worauf(x, z, y); if (w === 'stein') m = .3; } return Math.max(t, m); };
+export const hallig = (x, z, y = 0) => { const t = imTor(x, z); if (t > .9) return t; const r = y > 5 && imRaum(x, -z, y); if (r) return r.hall; const b = B.zur(x, -z, B.BRUNN), n = B.zur(x, -z, B.NORD); let m = b.s > .2 && b.s < 3.5 && b.q < 0 && b.q > -2.7 && y < 9 ? .55 : 0; if (n.s > -3 && n.s < P.HOFTREPPE.lang && n.q > 0 && n.q < P.HOFTREPPE.tief) m = .45; else { const w = worauf(x, z, y); if (w === 'stein') m = .3; } return Math.max(t, m); };
+/* Im Inneren der Burg, wo kein Nebel zieht und kein Regen tropft */
+export const drinnen = (x, z, y) => imHaus(x, -z, y);
 export const worauf = (x, z, y) => B.steht(x, -z, y)?.art || null;
 // Belag: 1 Kies oder Stein, 0 Rasen und Erde. Pfützen liegen in flachen Kuhlen auf ebenem Kies
 export const belag = (x, z, y = 1e9) => { const b = bruecke(x, z), F = D.F; if (b && y > b.y - 1.4) return 1; if (y > -90 && y < 1e8 && worauf(x, z, y)) return 1; const i = Math.round((x - F.x0) / F.s), j = Math.round((z - F.z0) / F.s); return i < 0 || j < 0 || i >= F.nx || j >= F.nz ? 0 : D.kies[j * F.nx + i] / 255; };
 export const pfuetze = (x, z) => { if (!imFeinen(x, z, 1)) return 0; const h = D.F.s, gx = lesen(x - h, z) - lesen(x + h, z), gz = lesen(x, z - h) - lesen(x, z + h); return klemm(belag(x, z, -99) * sanft(.12, .03, Math.hypot(gx, gz) / (2 * h)) * sanft(.02, .30, -fbm(x * .33, 4, z * .33, 3) + .04)); };
 
 export const LATERNEN = [...P.LATERNEN.map(([x, y, h, i, r, decke]) => ({ p: [x, 0, -y], h, i, r, decke })), ...P.FEUER.map(([x, y, h, i, r, feuer]) => ({ p: [x, 0, -y], h, i, r, feuer })), // wand: Richtung zur Mauer und Abstand
-  ...P.FACKELGANG.an.map(([k, j]) => { const G = P.FACKELGANG, l = B.WEHR[k], q = l.p(l.L / Math.round(l.L / P.WEHRGANG.joch) * j, G.q); return { p: [q[0], 0, -q[1]], h: G.h, i: G.i, r: G.r, feuer: 'fackel', hoch: 11, wand: [-l.n[0], l.n[1], G.q - .03] }; })]; LATERNEN.forEach((l, i) => { l.f = i * 2.1; });
+  ...P.FACKELGANG.an.map(([k, j]) => { const G = P.FACKELGANG, l = B.WEHR[k], q = l.p(l.L / Math.round(l.L / P.WEHRGANG.joch) * j, G.q); return { p: [q[0], 0, -q[1]], h: G.h, i: G.i, r: G.r, feuer: 'fackel', hoch: 11, wand: [-l.n[0], l.n[1], G.q - .03] }; }),
+  ...LICHTER.map(l => ({ p: [l.x, 0, -l.y], h: l.h, i: l.i, r: l.r, hoch: l.boden + .5, innen: l, ...(l.art === 'herd' ? { feuer: 'brand' } : {}) }))]; LATERNEN.forEach((l, i) => { l.f = i * 2.1; });
 LATERNEN.forEach(l => { const g = gang(l.p[0], -l.p[2], P.BRUECKE); if (g.s > 0 && g.s < g.L && Math.abs(g.q) < 3) l.hoch = 9; });
 export const START = { x: P.START.x, z: -P.START.y, y: 0, dreh: Math.atan2(P.START.x - P.START.blick[0], -P.START.y + P.START.blick[1]), neig: .05 };
 export const ZOMBIEORT = { x: P.ZOMBIE.x, z: -P.ZOMBIE.y };
