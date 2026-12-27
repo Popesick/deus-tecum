@@ -69,7 +69,7 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   // Flur
   stell('flur', 'truhe', [-.6, .7], [-1.75, -1.24], .62); stell('flur', 'bank', [15.2, 17.4], [-1.62, -1.26], .45); stell('flur', 'karren', [19.9, 21.8], [-3.6, -2.55], .95); rund('flur', 'fass', 6.1, -3.42, .33, .95); rund('flur', 'fass', 6.85, -3.5, .30, .85); stell('flur', 'pult', [14.05, 14.6], [-3.88, -3.40], 1.25);
   // Kapelle: Bänke, Altar, Weihwasserstein
-  for (const s of [-1.0, .25, 1.5, 2.75, 4.0]) for (const [a, b] of [[-14.6, -11.25], [-9.35, -6.0]]) stell('kapelle', 'kirchenbank', [s - .20, s + .20], [a, b], .92); stell('kapelle', 'altar', [6.85, 7.75], [-11.6, -9.0], 1.02); rund('kapelle', 'weihwasser', -1.95, -5.75, .27, .98); for (const q of [-12.6, -8.0]) rund('kapelle', 'standleuchter', 6.7, q, .16, 1.5); for (const q of [-13.0, -7.6]) rund('kapelle', 'saeule', -1.95, q, .22, 3.3);
+  for (const s of [-1.0, .25, 1.5, 2.75, 4.0]) for (const [a, b] of [[-14.6, -11.25], [-9.35, -6.0]]) stell('kapelle', 'kirchenbank', [s - .20, s + .20], [a, b], .92); stell('kapelle', 'altar', [6.85, 7.75], [-11.6, -9.0], 1.02); rund('kapelle', 'weihwasser', -4.15, -5.75, .27, .98); for (const q of [-12.6, -8.0]) rund('kapelle', 'standleuchter', 6.7, q, .16, 1.5); for (const q of [-13.0, -7.6]) rund('kapelle', 'saeule', -2.12, q, .22, 3.3);
   // Anrichte
   stell('anrichte', 'kredenz', [34, 37.2], [-15.45, -14.85], 1.9); stell('anrichte', 'kredenz', [39.2, 42.2], [-15.45, -14.85], 1.9); stell('anrichte', 'tisch', [34.6, 37.2], [-9.3, -8.2], .82, { mit: 'geschirr' }); stell('anrichte', 'tisch', [39.4, 42.0], [-12.6, -11.5], .82, { mit: 'speisen' }); for (const [s, q, r] of [[33.4, -12.9, .36], [33.45, -13.75, .38], [42.7, -9.2, .36], [42.75, -10.05, .33]]) rund('anrichte', 'fass', s, q, r, r * 2.7);
   // Speisekammer
@@ -86,6 +86,22 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   stell('soeller', 'tisch', [-6.6, -5.2], [-12.4, -11.6], .76, { mit: 'wein' }); stell('soeller', 'stuhl', [-6.2, -5.65], [-11.35, -10.8], 1.2, { blick: 'q0' });
 }
 
+/* ---- Wer in den Räumen umgeht ---- [Raum, s, q, was er tut, wohin er schaut (s, q), Höhe]. Wer an der Tafel sitzt, hat dahinter seinen Platz zum Aufstehen */
+export const LEUTE = [
+  ['flur', 3.2, -2.4, 'schlurft'], ['flur', 17.6, -2.9, 'steht', [12, -2.6]], ['flur', 23.6, -2.3, 'schlurft'],
+  ['kapelle', .95, -12.6, 'kniet', [7.3, -10.6]], ['kapelle', 2.2, -8.0, 'kniet', [7.3, -10.0]], ['kapelle', 3.45, -13.3, 'kniet', [7.3, -10.6]], ['kapelle', 5.7, -10.3, 'kniet', [7.3, -10.3]], ['kapelle', -3.4, -12.6, 'steht', [7.3, -10.3]],
+  ...[[12.0, -13.69], [13.7, -13.69], [12.9, -12.21], [18.3, -12.21], [19.7, -13.69], [21.3, -12.21], [24.9, -13.69], [12.4, -8.39], [14.6, -6.91], [18.1, -6.91], [20.4, -8.39], [25.7, -6.91]].map(([s, q]) => { const t = q < -10 ? -12.95 : -7.65, v = Math.sign(q - t); return ['duernitz', s, q, 'sitzt', [s, t], null, [s, q + v * .52]]; }), ['duernitz', 28.5, -6.6, 'schlurft'],
+  ['anrichte', 36.0, -10.9, 'steht', [36, -14.8]], ['anrichte', 41.0, -7.4, 'schlurft'], ['speise', -.2, -11.6, 'kniet', [0, -13]],
+  ['kueche', 9.75, -8.8, 'steht', [11.4, -9.1]], ['kueche', 4.4, -9.8, 'schlurft'], ['kueche', 5.0, -11.2, 'steht', [4.6, -12.4]], ['kueche', 9.2, -6.6, 'steht', [8.6, -5.2]],
+  ['treppe', -7.6, -10.2, 'steht', [-7.1, -6], EG + 2.4], ['treppe', -7.4, -2.6, 'steht', [-9.3, -5], OG],
+  ['rittersaal', 1.6, -6.2, 'schlurft'], ['rittersaal', 6.7, -13.4, 'steht', [8.1, -13.4]], ['rittersaal', -3.0, -11.9, 'steht', [-3.8, -14.6]],
+  ['weisser', 27.0, -12.2, 'kniet', [28.6, -12.2]], ['weisser', 19.4, -8.0, 'schlurft'], ['weisser', 12.6, -7.6, 'steht', [11, -5]], ['weisser', 25.0, -8.2, 'steht', [28.6, -12.2]],
+  ['flez', 33.6, -9.2, 'steht', [31.9, -6.2]], ['vorraum', 40.6, -6.6, 'steht', [36.5, -5.6]],
+].map(([raum, s, q, tut, blick, h, auf]) => { const l = RAUM[raum].l, p = l.p(s, q); return { zone: 'raum', raum, ort: [...p, (h ?? RAUM[raum].y) + .3], tut, ...(auf ? { weckt: 1.7 } : {}), /* an der Tafel kommt man vorbei, wenn man in der Mitte bleibt */ blick: blick ? l.p(...blick) : null, auf: auf ? l.p(...auf) : null }; });
+
+/* ---- Welcher Raum grenzt an welchen? ---- Türen als Wege; 'hof' und 'laube' heißen draußen. riegel: solange der Balken liegt, zählt die Tür nicht */
+export const NACHBARN = (offen = false) => { const N = Object.fromEntries(RAEUME.map(r => [r.n, []])); for (const t of TUEREN) { const a = t.von[0], b = t.nach[0]; if (RAUM[b]) { N[a].push(b); N[b].push(a); } } const weit = {}; for (const a in N) { const d = weit[a] = { [a]: 0 }, r = [a]; for (const x of r) for (const y of N[x]) if (d[y] === undefined) { d[y] = d[x] + 1; r.push(y); } } return { weit, hinaus: TUEREN.filter(t => !RAUM[t.nach[0]] && (offen || !t.riegel)).map(t => ({ raum: t.von[0], x: t.e[0], z: -t.e[1], y: t.y })) }; };
+
 /* ---- Lichter ---- [Raum, s, q, Höhe, Stärke, Reichweite, Art] Art: leuchter (Rad an der Kette), kerzen, wand (Laterne; dazu die Wand), herd */
 export const LICHTER = [
   ['flur', -1.4, -1.62, 2.05, 3.2, 7.5, 'wand', 'q1'], ['flur', 9.4, -3.48, 2.05, 4, 8.5, 'wand', 'q0'], ['flur', 18.6, -1.62, 2.05, 2.6, 7, 'wand', 'q1'], ['flur', 26.2, -3.48, 2.05, 3.2, 7.5, 'wand', 'q0'],
@@ -100,7 +116,7 @@ export const LICHTER = [
 ].map(([raum, s, q, h, i, r, art, an]) => { const R = RAUM[raum], p = R.l.p(s, q); return { raum, R, s, q, x: p[0], y: p[1], boden: R.y, h, i, r, art, an }; });
 
 /* Innen? Kästen über alles, was Räume und Mauern füllt: für Nebel, Nässe, Regen und Geräusche. [Linie, s, q, y] */
-export const DRINNEN = [[NORD, [-11, 44], [-16, -.35], [EG - .3, ZW - .4]], [NORD, [-11, 44], [-16, -2.7], [ZW - .4, OG + 5]], [OST, [-5, 13], [-15, -2.7], [EG - .3, ZW - .4]], [OST, [-8.75, 3], [-14, -8.2], [OG - .3, OG + 3.6]]];
+export const DRINNEN = [[NORD, [-11, 44], [-16, -.35], [EG - .3, ZW - .4]], [NORD, [-11, 44], [-16, -2.7], [ZW - .4, OG + 5]], [NORD, [-11, -5.7], [-3, -1.1], [ZW - .4, OG + 5]], [OST, [-5, 13], [-15, -2.7], [EG - .3, ZW - .4]], [OST, [-8.75, 3], [-14, -8.2], [OG - .3, OG + 3.6]]];
 export const drinnen = (x, y, h) => { for (const [l, s, q, v] of DRINNEN) { const g = zur(x, y, l); if (g.s > s[0] && g.s < s[1] && g.q > q[0] && g.q < q[1] && h > v[0] && h < v[1]) return true; } return false; };
 export const imRaum = (x, y, h) => RAEUME.find(r => { const g = zur(x, y, r.l); return g.s > r.s[0] && g.s < r.s[1] && g.q > r.q[0] && g.q < r.q[1] && h > r.y - .6 && h < r.y + r.h; }) || null;
 
@@ -108,5 +124,7 @@ export const imRaum = (x, y, h) => RAEUME.find(r => { const g = zur(x, y, r.l); 
 const Z = 4, kiste = new Map(), KASTEN = MOEBEL.filter(m => !m.frei).map(m => ({ l: m.r.l, s: m.s, q: m.q, y: m.y, h: m.h, rund: m.rund, m }));
 { const T = TREPPE, k = (s, q, y, h) => KASTEN.push({ l: NORD, s, q, y, h }); k(T.zunge, [T.o, T.u], EG, 13.1); k([T.zunge[1], T.r.s[1]], [T.u - .16, T.u], OG, 1.0); } // Zunge zwischen den Läufen; Brüstung über dem obersten Treppenloch
 for (const k of KASTEN) { const e = k.s.flatMap(s => k.q.map(q => k.l.p(s, q))), r = 2; for (let i = Math.floor((Math.min(...e.map(p => p[0])) - r) / Z); i <= Math.floor((Math.max(...e.map(p => p[0])) + r) / Z); i++) for (let j = Math.floor((Math.min(...e.map(p => p[1])) - r) / Z); j <= Math.floor((Math.max(...e.map(p => p[1])) + r) / Z); j++) { const n = i * 4096 + j; (kiste.get(n) || kiste.set(n, []).get(n)).push(k); } }
+/* Oberkante des Möbels unter einem Punkt, wenn der darüber liegt: Dort bleibt ein Zusammengesunkener liegen. Sonst -99 */
+export const auflage = (x, y, h) => { let m = -99; for (const k of kiste.get(Math.floor(x / Z) * 4096 + Math.floor(y / Z)) || []) { const o = k.y + k.h; if (o > h + .05 || o < h - 2.5 || o <= m || k.rund) continue; const g = zur(x, y, k.l); if (g.s > k.s[0] && g.s < k.s[1] && g.q > k.q[0] && g.q < k.q[1]) m = o; } return m; };
 /* y: Höhe des Fußes etwa; was höher beginnt oder niedriger endet, stört nicht */
 export const verstellt = (x, y, h) => { let d = 9; for (const k of kiste.get(Math.floor(x / Z) * 4096 + Math.floor(y / Z)) || []) { if (h > k.y + k.h + .25 || h < k.y - 1.2) continue; const g = zur(x, y, k.l); let e; if (k.rund) e = Math.hypot(g.s - k.rund[0], g.q - k.rund[1]) - k.rund[2]; else { const a = Math.max(k.s[0] - g.s, g.s - k.s[1]), b = Math.max(k.q[0] - g.q, g.q - k.q[1]); e = a > 0 || b > 0 ? Math.hypot(Math.max(a, 0), Math.max(b, 0)) : Math.max(a, b); } if (e < d) d = e; } return d; };

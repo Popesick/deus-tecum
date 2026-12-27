@@ -14,7 +14,8 @@ const D = (W, stoff, c, prof, n, zz, o = {}) => dreh(W.netz(stoff), c, prof, n, 
 
 /* Kleines auf dem Tisch */
 const flamme = (W, p, h = .055) => D(W, 'flamme', p, [[.001, 0], [.010, h * .18], [.012, h * .4], [.007, h * .72], [.001, h]], 7, s => [s, 1, 0, .5, 0, 0, 1, 0]);
-export const kerze = (W, p, l, r = .013, an = true) => { D(W, 'raum', p, [[r * 1.05, 0], [r, l * .7], [r * 1.02, l - .012], [r * .8, l], [.001, l - .004]], 8, (s) => [klemm(s * 1.3 - .3), 1, 0, .5, 0, an ? .8 : .1, .95, 0]); if (an) flamme(W, [p[0], p[1] + l + .004, p[2]]); };
+/* 'kerze' ist derselbe Stoff wie 'raum', wirft aber keinen Schatten im Lampenlicht: Das Licht kommt ja aus ihr */
+export const kerze = (W, p, l, r = .013, an = true) => { D(W, 'kerze', p, [[r * 1.05, 0], [r, l * .7], [r * 1.02, l - .012], [r * .8, l], [.001, l - .004]], 8, (s) => [klemm(s * 1.3 - .3), 1, 0, .5, 0, an ? .8 : .1, .95, 0]); if (an) flamme(W, [p[0], p[1] + l + .004, p[2]]); };
 const leuchterklein = (W, p, l, an = true) => { D(W, 'raum', p, [[.055, 0], [.055, .008], [.018, .022], [.012, .05], [.020, .07], [.012, .09], [.012, .13], [.032, .15], [.030, .158], [.001, .158]], 10, z(.7, .5)); kerze(W, [p[0], p[1] + .155, p[2]], l, .012, an); };
 const teller = (W, p, r = .105, art = .7) => D(W, 'raum', p, [[.001, .006], [r * .6, .006], [r * .72, .014], [r, .020], [r * 1.0, .016], [r * .7, .004], [r * .55, 0]], 14, z(art, .5));
 const krug = (W, p, h = .20, art = 1, ton = .3) => { const r = h * .36; D(W, 'raum', p, [[r * .62, 0], [r * .92, h * .22], [r, h * .42], [r * .72, h * .74], [r * .56, h * .86], [r * .66, h], [r * .58, h], [r * .45, h * .8]], 12, z(art, ton)); };

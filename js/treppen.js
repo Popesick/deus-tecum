@@ -116,6 +116,10 @@ export function tuerblatt(breit, hoch) {
   return W;
 }
 
+/* Der Balken vor der Laubentür, für sich allein gebaut (Ursprung in der Mitte, x längs), und die beiden Eisenhaken in der Wand, in denen er liegt */
+export function riegelbalken(lang) { const W = { netze: {}, netz: n => W.netze[n] || (W.netze[n] = new Netz(512)) }, E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; block(W.netz('holz'), { h: [lang / 2, .062, .044], A: E, c: [0, 0, 0], r: .012, ecke: .005, rau: .005, rf: 3, bruch: 2, bt: .015, zelle: .4, maser: 0, uvs: .62, moos: 0, ton: .32, id: .47, saat: 8260 }); return W; }
+export function riegelhaken(b, ort, d, n) { const W = { netze: {}, netz: k => W.netze[k] || (W.netze[k] = new Netz(256)) }, A = [d, [0, 1, 0], n], eisen = (s, h, q, hh) => block(W.netz('laterne'), { h: hh, c: ort(s, h, q), A, r: .004, bruch: 0, rau: .002, ecke: .002 }); for (const v of [-1, 1]) { const s = v * (b / 2 + .14); eisen(s, 1.20, .006, [.030, .13, .006]); eisen(s, 1.165, .095, [.022, .010, .09]); eisen(s, 1.215, .184, [.022, .060, .008]); } return W; }
+
 /* ---- Ziehbrunnen im Hof: Steinkranz, Bohlendeckel, drei geschmiedete Stützen mit dem Seilrad ---- */
 export function brunnen(W) {
   const [x, py] = P.BRUNNEN, z = -py, b = gelaende(x, z), N = W.netz('stein'), rund = (r, h, a) => [x + Math.cos(a) * r, b + h, z + Math.sin(a) * r], m = [x, 0, z];

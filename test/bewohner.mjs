@@ -2,7 +2,7 @@
 import { server, chrome, auf } from './schau.mjs';
 const s = await server(), b = await chrome(), p = await auf(b, s.url + '?halt&axt&stufe=niedrig'); let falsch = 0; const ok = (n, w, z = '') => { console.log((w ? 'ok      ' : 'FALSCH  ') + n + '  ' + z); if (!w) falsch++; };
 await p.evaluate(async () => {
-  const W = window.W0 = await import('/js/welt.js'), M = window.M = PROBE.meute(), I = window.I = PROBE.ich, B = window.B = M.bewohner; PROBE.U.uGuete.value = 2; M.wellen = () => {}; M.hatz.schritt = () => {}; // nur die Bewohner
+  const W = window.W0 = await import('/js/welt.js'), M = window.M = PROBE.meute(), I = window.I = PROBE.ich, B = window.B = M.bewohner; PROBE.U.uGuete.value = 2; B.posten = B.posten.filter(p => !p.raum); /* die Räume prüft raeume.mjs */ M.wellen = () => {}; M.hatz.schritt = () => {}; // nur die Bewohner
   window.setz = (x, y, bx = x, by = y + 1, h) => Object.assign(I, { x, z: -y, y: W.hoehe(x, -y, h ?? 1e9), dreh: Math.atan2(x - bx, -y + by), neig: 0, vx: 0, vz: 0, wund: 0, tief: 0, zeig: 0, aus: -1, ruhe: 9 });
   window.leer = () => { for (const p of B.posten) { B.lass(p); p.tot = false; } for (const z of M.alle) { M.fort(z); z.posten = null; } }; window.lauf = (sek, je = () => {}) => { let t = 0; for (; t < sek; t += 1 / 60) { if (je(t) === false) break; PROBE.lauf(1 / 60); I.wund = 0; } return t; };
   /* Ruck im Becken und rutschende Füße, über alle */

@@ -5,7 +5,7 @@ import { geht, hoehe, ZOMBIEORT } from './welt.js';
 import { WEHR, zur, wehrboden } from './boeden.js';
 import { WELLEN, NACHSCHUB } from './plan.js';
 import { PLATZ } from './licht.js';
-import { Zombie } from './zombie.js'; import { Weg } from './weg.js';
+import { Zombie } from './zombie.js'; import { Weg } from './weg.js'; import { vermessen } from './hausnetz.js';
 import { TRACHTEN, BEWOHNERTRACHT } from './tracht.js'; import { Hatz } from './hatz.js'; import { Bewohner } from './bewohner.js';
 import { U } from './stoffe.js';
 const FELD = 512, LAUF = WEHR.map((l, i) => WEHR.slice(0, i).reduce((a, w) => a + w.L, 0)), NAH = .60;
@@ -16,7 +16,7 @@ const platz = ([i, s, q = .8]) => { const l = WEHR[i], p = l.p(s, q); return { x
 export class Meute {
   constructor(szene, D, tex) {
     const neu = t => { const z = new Zombie(szene, D, tex, t); z.wieder = false; this.fort(z); return z; }, B = BEWOHNERTRACHT.map(neu); /* alle: der Wächter, die Gäste (Wehrgang und Hatz) und die Bewohner */ this.gaeste = TRACHTEN.map(neu); this.alle = [new Zombie(szene, D, tex), ...this.gaeste, ...B]; for (const z of this.alle) z.darf = x => this.darf(x);
-    this.war = new Set(); this.schlag = 0; this.ruhe = 0; this.an = true; this.warten = []; this.hatz = new Hatz(this); this.bewohner = new Bewohner(this, B);
+    this.war = new Set(); this.schlag = 0; this.ruhe = 0; this.an = true; this.warten = []; vermessen(); this.hatz = new Hatz(this); this.bewohner = new Bewohner(this, B);
     const t = new T.DepthTexture(FELD * 2, FELD * 2, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.magFilter = t.minFilter = T.LinearFilter; this.karte = new T.WebGLRenderTarget(FELD * 2, FELD * 2, { depthTexture: t, format: T.RedFormat, type: T.UnsignedByteType }); this.karte.scissorTest = true; U.tWes.value = t;
     this.sSzene = new T.Scene(); this.sSzene.matrixAutoUpdate = false; this.sNetz = new T.Mesh(this.alle[0].netze[1].geometry, this.alle[0].tief); this.sNetz.matrixAutoUpdate = false; this.sNetz.frustumCulled = false; this.sSzene.add(this.sNetz); this.lKam = new T.PerspectiveCamera(60, 1, .1, 14);
   }

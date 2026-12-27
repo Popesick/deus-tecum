@@ -195,8 +195,8 @@ export const SEIL = { s: 2.0, q: -1.34, trommel: .98, rolle: 3.16, weit: 2.1 };
 /* Die Toten, die geblieben sind. viele: so viele zugleich, je nach Bildstufe. sicht und fort: So nah muss man sein, damit ein Platz besetzt wird, und so weit weg, damit er wieder frei wird.
    zonen: weckt ist die Entfernung, in der einer aufmerkt; tempo [von, bis, Anteil derer, die rennen], eilt dasselbe während der Hatz.
    tut: steht, schlurft, kniet, sitzt, schaut (steht im Graben und reckt sich nach denen auf der Brücke). blick: wohin er schaut. */
-export const BEWOHNER = { viele: [4, 5, 7, 8], sicht: 50, fort: 64,
-  zonen: { wiese: { weckt: 8, tempo: [1.2, 1.7, .5], eilt: [1.6, 2.2, 1] }, graben: { weckt: 7, tempo: [1.1, 1.5, .35], eilt: [1.3, 1.8, .6] }, innenhof: { weckt: 6.5, tempo: [1.2, 1.6, .3], eilt: [1.4, 1.8, .6] } },
+export const BEWOHNER = { viele: [4, 6, 10, 12], sicht: 50, fort: 64,
+  zonen: { wiese: { weckt: 8, tempo: [1.2, 1.7, .5], eilt: [1.6, 2.2, 1] }, graben: { weckt: 7, tempo: [1.1, 1.5, .35], eilt: [1.3, 1.8, .6] }, innenhof: { weckt: 6.5, tempo: [1.2, 1.6, .3], eilt: [1.4, 1.8, .6] }, raum: { weckt: 4.6, tempo: [1.1, 1.5, .25], eilt: [1.2, 1.6, .4] } }, // raum: Wo sie dort stehen, sagt LEUTE in raeume.js
   posten: [
     ...[[34, -103, 'schlurft'], [27, -97, 'steht'], [37, -98, 'kniet'], [24, -88, 'schlurft'], [33, -90, 'steht'], [41, -87, 'schlurft'], [30, -80, 'kniet'], [45, -79, 'schlurft'], [38, -75.5, 'steht'], [26, -70, 'schlurft'], [34, -67, 'schlurft'], [32, -55.5, 'steht'], [46.5, -52, 'kniet']].map(([x, y, tut]) => ({ zone: 'wiese', ort: [x, y], tut })),
     ...[[14, -58, 'steht'], [19, -47, 'kniet'], [25, -41, 'schlurft'], [31.2, -36.4, 'schaut'], [33.8, -33.9, 'schaut'], [46.5, -21, 'schaut'], [8, -64, 'schlurft'], [1, -67, 'steht'], [-6.4, -69, 'kniet'], [-20, -72, 'schlurft']].map(([x, y, tut, h]) => ({ zone: 'graben', ort: [x, y, h], tut, blick: tut === 'schaut' ? [39, -28] : null })),
