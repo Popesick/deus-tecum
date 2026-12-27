@@ -17,7 +17,7 @@ export class Kampf {
   waehle(was) { if (was === this.was || (was === 'bogen' ? !this.bogen.da : !this.r.da)) return; this.frei(); this.bogen.absetzen(); this.was = was; }
   nimm(sofort) { this.was = 'axt'; const w = this.r.da ? this.l : this.r; w.da = true; w.weg = sofort ? 0 : 1; }
   druck() { this.taste = true; if (this.was === 'bogen') { if (!this.bogen.druck()) this.wunsch = VORAUS; return; } if (!this.versuch()) this.wunsch = VORAUS; }
-  versuch() { if (this.was === 'bogen') return this.taste && this.bogen.druck(); const { r, l } = this, d = this.deckt && this.schild.decken; let w = r; if (d && !this.zwei) { if (!r.stossen()) return false; this.vor(1.4); return true; } if (this.zwei && !d) { w = this.zuletzt === r && this.seit < 1.6 ? l : r; const o = w === r ? l : r; if (o.t >= 0 && o.t < .5 || o.laedt) return false; } if (!w.druck()) return false; this.zuletzt = w; this.seit = 0; if (!this.taste) w.los(); return true; }
+  versuch() { if (this.was === 'bogen') return this.taste && this.bogen.druck(); const { r, l } = this, d = this.deckt && this.schild.decken; let w = r; if (d && !this.zwei) { if (!r.stossen()) return false; this.vor(1.4); return true; } if (this.zwei && !d) { w = this.zuletzt === r && this.seit < 1.6 ? l : r; const o = w === r ? l : r; if (!o.laesst || o.laedt) return false; } if (!w.druck()) return false; this.zuletzt = w; this.seit = 0; if (!this.taste) w.los(); return true; }
   los() { this.taste = false; if (this.was === 'bogen') { this.wunsch = 0; this.bogen.los(); return; } for (const w of this.beide) if (w.halten) { const s = w.laedt; w.los(); if (s && w.art === 'stark') this.vor(1.9); } }
   vor(v) { const d = this.ich.dreh; this.ich.vx -= Math.sin(d) * v; this.ich.vz -= Math.cos(d) * v; } // kleiner Schritt in den Hieb hinein
   schlagen() { this.druck(); this.los(); }
@@ -25,11 +25,12 @@ export class Kampf {
   /* Ein Hieb kommt aus Richtung -r (r zeigt vom Gegner zu mir). Ergebnis: 'parade', 'block', 'bruch' oder nichts */
   abwehr(r) { if (this.was === 'bogen') return null; const w = this.schild, d = this.ich.dreh; if (!w.deckt || Math.sin(d) * r.x + Math.cos(d) * r.z < .35) return null; this.ruhe = 0; if (w.deckZeit < PARADE) { w.prall = .55; this.kraft = Math.min(1, this.kraft + .15); return 'parade'; } w.prall = 1; this.kraft -= this.zwei ? KOSTET * .8 : KOSTET; if (this.kraft > 0) return 'block'; this.kraft = 0; this.bruch = 1.5; return 'bruch'; }
   frei() { this.wunsch = 0; this.taste = false; this.bogen.absetzen(); for (const w of this.beide) { w.abbrechen(); w.halten = false; } }
-  schritt(dt, zeit, tempo, wesen, treffer) { // treffer(waffe, was) sucht, was im Weg war
+  schritt(dt, zeit, tempo, wesen, treffer, echt = dt) { // treffer(waffe, was) sucht, was im Weg war
     this.seit += dt; this.ruhe += dt; this.bruch -= dt; this.fern -= dt; if (this.ruhe > .9) this.kraft = Math.min(1, this.kraft + dt * .28); if (this.wunsch > 0) { this.wunsch -= dt; if (this.versuch()) this.wunsch = 0; }
-    const S = this.schild, B = this.was === 'bogen'; for (const w of this.beide) { w.unten = this.steigt || B; w.decken = this.deckt && w === S && this.bruch <= 0 && w.da && !w.unten && !(w.t >= 0 && w.art !== 'stoss' && w.t < .6); w.matt = 1 - this.kraft; }
+    const S = this.schild, B = this.was === 'bogen'; for (const w of this.beide) { w.unten = this.steigt || B; w.decken = this.deckt && w === S && this.bruch <= 0 && w.da && !w.unten && !w.gebunden; w.matt = 1 - this.kraft; }
     if (this.zwei && S.deckt && this.fern <= 0 && S.t < 0) for (const z of wesen) if (z.lebt && vorne(this.kam, z, 1.18, .80)) { if (S.stossen()) this.fern = 1.15; break; } // die linke Axt schiebt weg, wer zu nah kommt
-    let hat = null; for (const w of this.beide) { const t = w.schritt(dt, this.kam, this.ich.gang, tempo, zeit, x => treffer(x, HIEB[x.art](x.wucht || 0))); hat ||= t; } this.bogen.schritt(dt, this.kam, this.ich.gang, tempo, zeit, this.mitBogen && !this.steigt, this.r); return hat; }
+    let hat = null; for (const w of this.beide) { const vor = w.t, t = w.schritt(dt, this.kam, this.ich.gang, tempo, zeit, x => treffer(x, HIEB[x.art](x.wucht || 0)), echt); hat ||= t; if (w.art === 'leicht' && vor < .29 && w.t >= .29 && !w.laedt) this.vor(1.1); } // mit dem Hieb geht das Gewicht nach vorn
+    this.bogen.schritt(dt, this.kam, this.ich.gang, tempo, zeit, this.mitBogen && !this.steigt, this.r); return hat; }
   bremse() { return this.was === 'bogen' ? 1 - .4 * Math.min(1, this.bogen.zug * 2) : this.bruch > 0 ? .5 : this.schild.decken ? .55 : this.laedt ? .72 : 1; }
 }
 /* Steht der Gegner höchstens weit Meter vor mir, in einem Kegel um die Blickrichtung? */
