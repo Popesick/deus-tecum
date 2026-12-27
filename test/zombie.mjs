@@ -1,6 +1,6 @@
 // Verhalten des Zombies ohne Bilder in festen Schritten: PW=<Ordner mit playwright-core> node test/zombie.mjs
 import { server, chrome, auf } from './schau.mjs';
-const s = await server(), b = await chrome(), p = await auf(b, s.url + '?halt&axt&stufe=niedrig'), aus = [], ok = (n, w, z = '') => aus.push((w ? 'ok      ' : 'FALSCH  ') + n + '  ' + z);
+const s = await server(), b = await chrome(), p = await auf(b, s.url + '?halt&axt&einer&stufe=niedrig'), aus = [], ok = (n, w, z = '') => aus.push((w ? 'ok      ' : 'FALSCH  ') + n + '  ' + z);
 await p.evaluate(async () => {
   const W = await import('/js/welt.js'), Z = window.Z = PROBE.zombie(), I = window.I = PROBE.ich, V = PROBE.kam.position.constructor, n = Z.nr, grund = (x, z, y) => W.hoehe(x, z, y + .05);
   // spielt sek Sekunden mit 60 Schritten je Sekunde und merkt sich Auffälliges

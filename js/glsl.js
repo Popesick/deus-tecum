@@ -38,10 +38,10 @@ float latS(int k,vec3 p,vec3 n){vec3 d=p+n*.05-uLat[k].xyz,a=abs(d);vec3 f,o=vec
  s+=texture(tLat,vec3(b+vec2(h.x,h.y*.4),t))+texture(tLat,vec3(b+vec2(-h.x*.4,h.y),t))+texture(tLat,vec3(b-vec2(h.x,h.y*.4),t))+texture(tLat,vec3(b+vec2(h.x*.4,-h.y),t));return s*.25;}
 vec3 sondeEins(float k,vec3 r,float rau){vec2 u=okt(r);float l=rau*4.,a=floor(l),f=l-a;vec2 T=1./vec2(SONDEN,5.);u=clamp(u,.5/128.,1.-.5/128.);vec3 x=texture(tSonden,(vec2(k,a)+u)*T).rgb;if(f>.01)x=mix(x,texture(tSonden,(vec2(k,min(a+1.,4.))+u)*T).rgb,f);return x;}
 vec3 sonde(vec3 p,vec3 r,float rau){vec3 a=sondeEins(uSondK.x,r,rau);return uSondK.z<.01?a:mix(a,sondeEins(uSondK.y,r,rau),uSondK.z);} // die zwei nächsten Rundblicke wählt licht.js
-// Schatten der Zombies: eigene kleine Karte, links aus Sicht der Sonne, rechts aus Sicht der nächsten Laterne
-uniform highp sampler2DShadow tWes;uniform mat4 mWesS,mWesL;uniform float uWesL;
-float wesenS(vec3 p,vec3 n,float dreh){if(uWesL<-1.5)return 1.;vec4 q=mWesS*vec4(p+n*.020,1.);if(any(lessThan(q.xyz,vec3(.004,.004,0.)))||q.x>.496||q.y>.996||q.z>1.)return 1.;float c=cos(dreh),i=sin(dreh),s=0.;mat2 M=mat2(c,i,-i,c);for(int k=0;k<5;k++)s+=texture(tWes,vec3(q.xy+M*VG[k*3]*vec2(.0055,.011),q.z-.0015));return s*.2;}
-float wesenL(int k,vec3 p,vec3 n){if(float(k)!=uWesL)return 1.;vec4 q=mWesL*vec4(p+n*.02,1.);if(q.w<.1)return 1.;q.xyz/=q.w;if(q.x<.504||q.x>.996||q.y<.004||q.y>.996||q.z>1.)return 1.;float s=0.;for(int j=0;j<4;j++)s+=texture(tWes,vec3(q.xy+VG[j*4]*vec2(.0035,.007),q.z-.0008));return s*.25;}
+// Schatten der Toten: eine Karte mit vier Feldern, je eines für einen der Nächsten, aus Sicht des Feuers, das ihn am hellsten trifft
+uniform highp sampler2DShadow tWes;uniform mat4 mWesL[4];uniform vec4 uWesL;
+float wesenS(vec3 p,vec3 n,float dreh){return 1.;}
+float wesenL(int k,vec3 p,vec3 n){float a=1.;for(int i=0;i<4;i++){if(uWesL[i]!=float(k))continue;vec4 q=mWesL[i]*vec4(p+n*.02,1.);if(q.w<.1)continue;q.xyz/=q.w;vec2 m=q.xy-vec2(i&1,i>>1)*.5;if(m.x<.004||m.x>.496||m.y<.004||m.y>.496||q.z>1.)continue;float s=0.;for(int j=0;j<4;j++)s+=texture(tWes,vec3(q.xy+VG[j*4]*.0035,q.z-.0008));a=min(a,s*.25);}return a;}
 float D_GGX(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d);}
 float V_S(float nv,float nl,float a){return .5/(mix(2.*nl*nv,nl+nv,a)+1e-4);}
 vec2 dfg(float nv,float r){vec4 c=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(c.x*c.x,exp2(-9.28*nv))*c.x+c.y;return vec2(-1.04,1.04)*a+c.zw;}

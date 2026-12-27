@@ -1,0 +1,44 @@
+// Die Toten der Burg: der Wächter unten in der Gasse und die Hochzeitsgäste, die nach und nach auf den Wehrgang kommen. Wer wann auftritt, steht in WELLEN (plan.js).
+// Hier steht auch, was sie miteinander zu tun haben: Abstand halten, nicht alle zugleich schlagen, eine gemeinsame Schattenkarte.
+import * as T from '../lib/three.module.js';
+import { geht, hoehe, ZOMBIEORT } from './welt.js';
+import { WEHR, zur, wehrboden } from './boeden.js';
+import { WELLEN } from './plan.js';
+import { PLATZ } from './licht.js';
+import { Zombie } from './zombie.js';
+import { TRACHTEN } from './tracht.js';
+import { U } from './stoffe.js';
+const FELD = 512, LAUF = WEHR.map((l, i) => WEHR.slice(0, i).reduce((a, w) => a + w.L, 0)), ENG = .60, HOECHSTENS = 5;
+/* Wie weit ist jemand auf dem Wehrgang gekommen? In Metern vom Tor her, unten -1 */
+export const fortschritt = o => { if (o.y < 6.5) return -1; for (const [i, l] of WEHR.entries()) { const g = zur(o.x, -o.z, l); if (g.s > -.8 && g.s < l.L + .5 && g.q > -.6 && g.q < 2) return LAUF[i] + Math.max(0, g.s); } return -1; };
+const platz = ([i, s, q = .8]) => { const l = WEHR[i], p = l.p(s, q); return { x: p[0], z: -p[1], y: wehrboden(i, s) }; };
+
+export class Meute {
+  constructor(szene, D, tex) {
+    this.alle = [new Zombie(szene, D, tex), ...TRACHTEN.slice(0, HOECHSTENS).map(t => { const z = new Zombie(szene, D, tex, t); z.wieder = false; this.fort(z); return z; })]; for (const z of this.alle) z.darf = x => this.darf(x);
+    this.war = new Set(); this.schlag = 0; this.an = true; this.warten = [];
+    const t = new T.DepthTexture(FELD * 2, FELD * 2, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.magFilter = t.minFilter = T.LinearFilter; this.karte = new T.WebGLRenderTarget(FELD * 2, FELD * 2, { depthTexture: t, format: T.RedFormat, type: T.UnsignedByteType }); this.karte.scissorTest = true; U.tWes.value = t;
+    this.sSzene = new T.Scene(); this.sSzene.matrixAutoUpdate = false; this.sNetz = new T.Mesh(this.alle[0].netze[1].geometry, this.alle[0].tief); this.sNetz.matrixAutoUpdate = false; this.sNetz.frustumCulled = false; this.sSzene.add(this.sNetz); this.lKam = new T.PerspectiveCamera(60, 1, .1, 14);
+  }
+  fort(z) { z.zustand = 'weg'; z.t = 0; z.pause = 1e9; z.u.uWeg.value = 0; }
+  get netze() { return this.alle.flatMap(z => z.netze); }
+  get da() { return this.alle.filter(z => z.da); }
+  get lebend() { return this.alle.filter(z => z.lebt); }
+  /* Nie mehr als zwei schlagen zugleich, und nie zwei im selben Augenblick */
+  darf(z) { if (this.schlag > 0 || this.alle.filter(x => x !== z && x.zustand === 'schlaegt').length > 1) return false; this.schlag = .45; return true; }
+  stelle(o, dreh, zustand = 'steht') { const z = this.alle.slice(1).filter(x => !x.lebt).sort((a, b) => (b.zustand === 'weg') - (a.zustand === 'weg') || b.t - a.t)[0]; if (!z) return null; z.neu(o.x, o.z, dreh, o.y); z.zustand = zustand; z.pause = 1e9; return z; } // ist keiner frei, steht der auf, der am längsten liegt
+  /* Auftritte: Ist der Spieler weit genug oder hat er eine Axt genommen, kommen die Nächsten. Wer noch keinen Platz hat, wartet. */
+  wellen(ich, aexte) { const f = fortschritt(ich); for (const w of WELLEN) if (!this.war.has(w) && (w.axt ? aexte >= w.axt : f >= w.ab)) { this.war.add(w); this.warten.push(...w.wer); }
+    for (let i = 0; i < this.warten.length; i++) { const w = this.warten[i], o = w.gang ? platz(w.gang) : { x: w.ort[0], z: -w.ort[1], y: hoehe(w.ort[0], -w.ort[1], w.ort[2] ?? 1e9) }; if (this.lebend.length > 4 || Math.hypot(o.x - ich.x, o.z - ich.z) < 5) continue; const z = this.stelle(o, w.dreh ?? Math.atan2(ich.x - o.x, ich.z - o.z)); if (!z) break; z.start = { ...o, dreh: z.dreh }; if (w.gleich) { z.zustand = 'kommt'; z.t = 0; } this.warten.splice(i--, 1); } }
+  vonVorn() { this.alle[0].neu(ZOMBIEORT.x, ZOMBIEORT.z, 2.2); for (const z of this.alle.slice(1)) if (z.lebt && z.start) z.neu(z.start.x, z.start.z, z.start.dreh, z.start.y); } // nach einer Ohnmacht steht jeder, der noch lebt, wieder an seinem Platz
+  schritt(dt, ich, kopf, biss, aexte = 0) {
+    if (!dt) return; this.schlag -= dt; if (this.an) this.wellen(ich, aexte); for (const z of this.alle) z.schritt(dt, ich, kopf, biss);
+    const L = this.lebend; for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length; k++) { const a = L[i], b = L[k], dx = b.o.x - a.o.x, dz = b.o.z - a.o.z, d = Math.hypot(dx, dz); if (d > ENG || d < 1e-4 || Math.abs(a.yo - b.yo) > 1.2) continue; const m = (ENG - d) * .5 * Math.min(1, dt * 14), vor = Math.hypot(a.o.x - ich.x, a.o.z - ich.z) < Math.hypot(b.o.x - ich.x, b.o.z - ich.z) ? .25 : .75; for (const [z, v] of [[a, -2 * vor], [b, 2 * (1 - vor)]]) { const X = z.o.x + dx / d * m * v, Z = z.o.z + dz / d * m * v; if (geht(X, Z, z.yo + .3, .26)) { z.o.x = X; z.o.z = Z; } } } } // der Hintere weicht mehr
+  bereit() { for (const z of this.alle) if (z.da) z.bereit(); }
+  zeigen(kam) { for (const z of this.alle) z.zeigen(kam); }
+  /* Schatten: Die vier Nächsten bekommen ein Feld, jeweils aus Sicht des Feuers, das sie am hellsten trifft */
+  schatten(R, kam) {
+    const n = U.uGuete.value < 1 ? 2 : 4, l = this.da.map(z => [z, z.kugel.center.distanceTo(kam.position)]).filter(([, d]) => d < 26).sort((a, b) => a[1] - b[1]).slice(0, n), S = FELD, k = this.lKam, K = this.karte; U.uWesL.value.set(-2, -2, -2, -2); if (!this.leer) { this.leer = true; R.setRenderTarget(K); K.viewport.set(0, 0, S * 2, S * 2); K.scissor.copy(K.viewport); R.clear(); R.setRenderTarget(null); } // auch ohne Tote in der Nähe muss die Karte da sein
+    l.forEach(([z], i) => { const m = z.kugel.center; let best = -1, bw = .10; PLATZ.forEach(({ l, an }, j) => { if (!l) return; const d = Math.hypot(l.p[0] - m.x, l.p[1] - m.y, l.p[2] - m.z), w = d < l.r ? an * l.i / (d * d + 1) * (1 - (d / l.r) ** 4) : 0; if (w > bw) { bw = w; best = j; } }); if (best < 0) return; U.uWesL.value.setComponent(i, best); k.position.set(...PLATZ[best].l.p); const d = k.position.distanceTo(m); k.fov = Math.min(125, 2 * Math.asin(Math.min(.95, 1.25 / d)) * 57.2958); k.near = Math.max(.12, d - 1.45); k.updateProjectionMatrix(); k.lookAt(m); k.updateMatrixWorld();
+      const x = i & 1, y = i >> 1; this.sNetz.material = z.tief; K.viewport.set(x * S, y * S, S, S); K.scissor.copy(K.viewport); R.setRenderTarget(K); R.clear(); R.render(this.sSzene, k); U.mWesL.value[i].set(.25, 0, 0, x * .5 + .25, 0, .25, 0, y * .5 + .25, 0, 0, .5, .5, 0, 0, 0, 1).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse); }); if (l.length) R.setRenderTarget(null); }
+}

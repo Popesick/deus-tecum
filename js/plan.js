@@ -151,10 +151,18 @@ export const FEUER = [
 export const FACKELGANG = { an: [[0, 1], [0, 6], [1, 4], [1, 9], [2, 2], [2, 5]], q: .36, h: 1.92, i: 7, r: 11 };
 /* Ankunft: die Leiter des Büchsenmeisters links vom Tor (Punkt auf der Wand, Richtung der Wand, Abstand des Fußes, Höhe der Luke), der Krater in der Auffahrt, Banner an den Mauern des Vorhofs [Wandpunkt, Richtung, s, Höhe, Breite, Länge] */
 export const LEITER = { wand: [122.25, -113.45], u: [-.31, -.95], fuss: 1.55, oben: 9.85 };
-export const AXT = [0, 2]; // Mauerstück und Joch: Dort steckt die Axt im Pfosten
+export const AEXTE = [[0, 2], [1, 5]]; // Mauerstück und Joch: Dort steckt je eine Axt im Pfosten
 export const KRATER = { x: 138.0, y: -111.7, r: 2.1, tief: 1.25 };
 export const BANNER = [[[124.3, -104.53], [1, -.08], 0, 8.7, 1.05, 2.9], [[125.7, -116.04], [-1, -.03], 0, 8.9, 1.05, 2.9]];
 /* Ein einziges Fenster der inneren Burg ist noch hell: Kartenpunkt, Höhe, Umkreis */
 export const LICHTFENSTER = [[-13.2, -67.4, 21.6, 1]];
 export const BRUNNEN = [-8.95, -45.9];
 export const START = { x: 132.4, y: -111.2, blick: [118, -110.6] }, ZOMBIE = { x: 40, y: -118 };
+
+/* Auftritte der Hochzeitsgäste. ab: so viele Meter auf dem Wehrgang vom Tor her, axt: sobald man so viele Äxte hat. gang: Mauerstück, Meter, quer; ort: Karte (Osten, Norden, Höhe). gleich: läuft sofort los */
+export const WELLEN = [
+  { axt: 1, wer: [{ gang: [0, 17.5], dreh: -.3 }] },
+  { ab: 15, wer: [{ gang: [1, 5.2, .5] }, { gang: [0, 6.2, 2.22], gleich: true }] },
+  { axt: 2, wer: [{ gang: [1, 25, .6], gleich: true }, { gang: [1, 27, 1.0], gleich: true }, { gang: [0, 14], gleich: true }] },
+  { ab: 52, wer: [{ gang: [2, 11, .6] }, { gang: [2, 13, 1.0], gleich: true }, { ort: [34.2, -151.22, 4], gleich: true }] },
+];

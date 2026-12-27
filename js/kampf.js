@@ -1,0 +1,34 @@
+// Der Kampf: welche Hand was tut, wie weit und wie hart ein Hieb trifft, und was an der Deckung hängen bleibt.
+// Linke Maustaste: schlagen, gehalten aufladen. Rechte Maustaste: decken, dabei links: mit einer Axt stoßen. Mit zwei Äxten hält die linke auf Abstand, die rechte schlägt.
+import * as T from '../lib/three.module.js';
+import { Waffe } from './schlag.js';
+const V = (...a) => new T.Vector3(...a);
+export const HIEB = { // Schaden, Wucht (wirft zurück), Taumeln in Sekunden, Reichweite in Metern
+  leicht: () => ({ schaden: 1, wucht: 1.9, taumel: .85, weit: 1.72 }), stark: l => ({ schaden: 1.4 + 1.7 * l, wucht: 3.2 + 1.6 * l, taumel: 1.7, weit: 1.92, stark: true }), stoss: () => ({ schaden: 0, wucht: 4.4, taumel: 1.35, weit: 1.58, stoss: true }) };
+export const PARADE = .28, KOSTET = .34, VORAUS = .32; // So kurz nach dem Heben fängt die Deckung einen Hieb ganz ab; so viel Kraft kostet er danach; so lange merkt sich die Hand einen zu frühen Klick
+export class Kampf {
+  constructor(ich, kam) { this.ich = ich; this.kam = kam; this.r = new Waffe(); this.l = new Waffe(true); this.beide = [this.r, this.l]; this.kraft = 1; this.ruhe = 9; this.bruch = 0; this.wunsch = 0; this.taste = false; this.deckt = false; this.zuletzt = this.l; this.seit = 9; this.fern = 0; this.meldung = null; }
+  get zwei() { return this.l.da; }
+  get schild() { return this.zwei ? this.l : this.r; } // womit gedeckt wird
+  get laedt() { return this.beide.some(w => w.laedt); }
+  get aktiv() { return this.beide.some(w => w.t >= 0); }
+  nimm(sofort) { const w = this.r.da ? this.l : this.r; w.da = true; w.weg = sofort ? 0 : 1; }
+  druck() { this.taste = true; if (!this.versuch()) this.wunsch = VORAUS; }
+  versuch() { const { r, l } = this, d = this.deckt && this.schild.decken; let w = r; if (d && !this.zwei) { if (!r.stossen()) return false; this.vor(1.4); return true; } if (this.zwei && !d) { w = this.zuletzt === r && this.seit < 1.6 ? l : r; const o = w === r ? l : r; if (o.t >= 0 && o.t < .5 || o.laedt) return false; } if (!w.druck()) return false; this.zuletzt = w; this.seit = 0; if (!this.taste) w.los(); return true; }
+  los() { this.taste = false; for (const w of this.beide) if (w.halten) { const s = w.laedt; w.los(); if (s && w.art === 'stark') this.vor(1.9); } }
+  vor(v) { const d = this.ich.dreh; this.ich.vx -= Math.sin(d) * v; this.ich.vz -= Math.cos(d) * v; } // kleiner Schritt in den Hieb hinein
+  schlagen() { this.druck(); this.los(); }
+  decken(an) { this.deckt = an; if (an && !this.zwei) { this.r.abbrechen(); this.wunsch = 0; } }
+  /* Ein Hieb kommt aus Richtung -r (r zeigt vom Gegner zu mir). Ergebnis: 'parade', 'block', 'bruch' oder nichts */
+  abwehr(r) { const w = this.schild, d = this.ich.dreh; if (!w.deckt || Math.sin(d) * r.x + Math.cos(d) * r.z < .35) return null; this.ruhe = 0; if (w.deckZeit < PARADE) { w.prall = .55; this.kraft = Math.min(1, this.kraft + .15); return 'parade'; } w.prall = 1; this.kraft -= this.zwei ? KOSTET * .8 : KOSTET; if (this.kraft > 0) return 'block'; this.kraft = 0; this.bruch = 1.5; return 'bruch'; }
+  frei() { this.wunsch = 0; this.taste = false; for (const w of this.beide) { w.abbrechen(); w.halten = false; } }
+  schritt(dt, zeit, tempo, wesen, treffer) { // treffer(waffe, was) sucht, was im Weg war
+    this.seit += dt; this.ruhe += dt; this.bruch -= dt; this.fern -= dt; if (this.ruhe > .9) this.kraft = Math.min(1, this.kraft + dt * .28); if (this.wunsch > 0) { this.wunsch -= dt; if (this.versuch()) this.wunsch = 0; }
+    const S = this.schild; for (const w of this.beide) { w.decken = this.deckt && w === S && this.bruch <= 0 && w.da && !w.unten && !(w.t >= 0 && w.art !== 'stoss' && w.t < .6); w.matt = 1 - this.kraft; }
+    if (this.zwei && S.deckt && this.fern <= 0 && S.t < 0) for (const z of wesen) if (z.lebt && vorne(this.kam, z, 1.18, .80)) { if (S.stossen()) this.fern = 1.15; break; } // die linke Axt schiebt weg, wer zu nah kommt
+    let hat = null; for (const w of this.beide) { const t = w.schritt(dt, this.kam, this.ich.gang, tempo, zeit, x => treffer(x, HIEB[x.art](x.wucht || 0))); hat ||= t; } return hat; }
+  bremse() { return this.bruch > 0 ? .5 : this.schild.decken ? .55 : this.laedt ? .72 : 1; }
+}
+/* Steht der Gegner höchstens weit Meter vor mir, in einem Kegel um die Blickrichtung? */
+export function vorne(kam, z, weit, eng) { const e = kam.matrixWorld.elements, dx = z.P[0].x - e[12], dz = z.P[0].z - e[14], l = Math.hypot(dx, dz) || 1, b = Math.hypot(e[8], e[10]) || 1; return l < weit && (-e[8] * dx - e[10] * dz) / l / b > eng && Math.abs(z.P[0].y + .72 - e[13]) < .9; }
+export const richtung = (kam, art, links) => V((links ? 1 : -1) * (art === 'stark' ? .05 : .10), art === 'stark' ? -.13 : -.05, -.99).normalize().applyQuaternion(kam.quaternion);
