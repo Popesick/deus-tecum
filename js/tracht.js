@@ -7,7 +7,11 @@ export const WAECHTER = { muster: 0, a: rot, b: rot, aus: TEIL.kranz | TEIL.bare
 export const TRACHTEN = [
   { muster: 1, a: rot, b: weiss, aus: TEIL.barett, haar: 1.5, haut: 1.10, gross: .985 }, { muster: 2, a: gruen, b: ocker, aus: TEIL.kranz, haar: .8, haut: .92, gross: 1.03 }, { muster: 3, a: blau, b: ocker, aus: TEIL.barett, haar: 2.2, haut: 1.0, gross: .95 },
   { muster: 2, a: wein, b: schwarz, aus: TEIL.kranz, haar: 1.1, haut: 1.15, gross: 1.0 }, { muster: 1, a: gruen, b: weiss, aus: TEIL.kranz | TEIL.barett, haar: 2.8, haut: .95, gross: .965 }, { muster: 3, a: rot, b: braun, aus: TEIL.barett, haar: .6, haut: 1.05, gross: 1.015 },
-].map((t, i) => ({ ...t, eile: [1, .92, 1.28, 1.08, 1.18, .96][i], aus: t.aus | TEIL.kette | TEIL.pfeil | TEIL.strick, leben: 3 }));
+  // Die Menge im großen Hof
+  { muster: 3, a: weiss, b: blau, aus: TEIL.kranz, haar: 1.9, haut: .98, gross: .975 }, { muster: 1, a: blau, b: ocker, aus: TEIL.kranz | TEIL.barett, haar: .5, haut: 1.12, gross: 1.04 }, { muster: 2, a: braun, b: gruen, aus: TEIL.kranz, haar: 2.5, haut: .90, gross: .94 },
+  { muster: 0, a: ocker, b: braun, aus: TEIL.barett, haar: 1.3, haut: 1.08, gross: 1.01 }, { muster: 1, a: wein, b: ocker, aus: TEIL.barett, haar: .7, haut: 1.0, gross: .99 }, { muster: 0, a: weiss, b: schwarz, aus: TEIL.kranz | TEIL.barett, haar: 2.0, haut: .93, gross: 1.025 },
+  { muster: 2, a: rot, b: schwarz, aus: TEIL.kranz, haar: .9, haut: 1.14, gross: .96 }, { muster: 3, a: gruen, b: wein, aus: TEIL.kranz | TEIL.barett, haar: 1.6, haut: 1.03, gross: 1.0 }, { muster: 1, a: schwarz, b: rot, aus: TEIL.barett, haar: 2.4, haut: .96, gross: .98 },
+].map((t, i) => ({ ...t, eile: [1, .92, 1.28, 1.08, 1.18, .96][i % 6], aus: t.aus | TEIL.kette | TEIL.pfeil | TEIL.strick, leben: 3 }));
 
 const MASS = 16383.5, MITTE = .045, W = 48;
 /* Umriss von Kopf und Haar in einer Höhe, rundum in 48 Richtungen */

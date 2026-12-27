@@ -8,6 +8,7 @@ import { dreh, block, flaeche } from './netz.js';
 import { eck } from './bau.js';
 import { stab } from './laterne.js';
 import { blatt } from './blatt.js';
+import { fuehrung } from './gitter.js';
 import { misch, klemm, wuerfel } from './zufall.js';
 
 const TOR = P.TORE[0], torwand = () => { const [a, b] = TOR.tunnel, u = [b[1] - a[1], b[0] - a[0]]; return rahmen([b[0], 0, -b[1]], [-u[0], -u[1]]); }; // s quer zur Einfahrt, n nach draußen
@@ -74,4 +75,4 @@ function fest(W) {
     flaeche(W.netz('schmuck'), 10, 6, (a, t) => { const x = (a - .5) * lang * .8, v = t * (tief + .16), k = v < tief ? 0 : v - tief; return f.ort(x, h + .0165 + (k ? -k : 0) + .002 * Math.sin(a * 17), Math.min(v, tief) + .04 + (k ? .006 + .012 * Math.sin(a * 14) * k * 6 : 0)); }, { uv: (a, t) => [a, t * .4], z: (a, t) => [t, 1, 0, .3, 0, 0, .3, 0] }); }
   for (const [o, u, s, y, b, h] of P.BANNER) banner(W, rahmen([o[0], 0, -o[1]], u), s, y, b, h, R);
 }
-export function schauplatz(W) { if (W.grob) return; tor(W); leiter(W); krater(W); fest(W); }
+export function schauplatz(W) { if (W.grob) return; tor(W); leiter(W); krater(W); fest(W); fuehrung(W); }

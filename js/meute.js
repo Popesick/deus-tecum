@@ -6,17 +6,17 @@ import { WEHR, zur, wehrboden } from './boeden.js';
 import { WELLEN, NACHSCHUB } from './plan.js';
 import { PLATZ } from './licht.js';
 import { Zombie } from './zombie.js'; import { Weg } from './weg.js';
-import { TRACHTEN } from './tracht.js';
+import { TRACHTEN } from './tracht.js'; import { Hatz } from './hatz.js';
 import { U } from './stoffe.js';
-const FELD = 512, LAUF = WEHR.map((l, i) => WEHR.slice(0, i).reduce((a, w) => a + w.L, 0)), ENG = .60, HOECHSTENS = 5;
+const FELD = 512, LAUF = WEHR.map((l, i) => WEHR.slice(0, i).reduce((a, w) => a + w.L, 0)), ENG = .60;
 /* Wie weit ist jemand auf dem Wehrgang gekommen? In Metern vom Tor her, unten -1 */
 export const fortschritt = o => { if (o.y < 6.5) return -1; for (const [i, l] of WEHR.entries()) { const g = zur(o.x, -o.z, l); if (g.s > -.8 && g.s < l.L + .5 && g.q > -.6 && g.q < 2) return LAUF[i] + Math.max(0, g.s); } return -1; };
 const platz = ([i, s, q = .8]) => { const l = WEHR[i], p = l.p(s, q); return { x: p[0], z: -p[1], y: wehrboden(i, s) }; };
 
 export class Meute {
   constructor(szene, D, tex) {
-    this.alle = [new Zombie(szene, D, tex), ...TRACHTEN.slice(0, HOECHSTENS).map(t => { const z = new Zombie(szene, D, tex, t); z.wieder = false; this.fort(z); return z; })]; for (const z of this.alle) z.darf = x => this.darf(x);
-    this.war = new Set(); this.schlag = 0; this.ruhe = 0; this.an = true; this.warten = [];
+    this.alle = [new Zombie(szene, D, tex), ...TRACHTEN.map(t => { const z = new Zombie(szene, D, tex, t); z.wieder = false; this.fort(z); return z; })]; for (const z of this.alle) z.darf = x => this.darf(x);
+    this.war = new Set(); this.schlag = 0; this.ruhe = 0; this.an = true; this.warten = []; this.hatz = new Hatz(this);
     const t = new T.DepthTexture(FELD * 2, FELD * 2, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.magFilter = t.minFilter = T.LinearFilter; this.karte = new T.WebGLRenderTarget(FELD * 2, FELD * 2, { depthTexture: t, format: T.RedFormat, type: T.UnsignedByteType }); this.karte.scissorTest = true; U.tWes.value = t;
     this.sSzene = new T.Scene(); this.sSzene.matrixAutoUpdate = false; this.sNetz = new T.Mesh(this.alle[0].netze[1].geometry, this.alle[0].tief); this.sNetz.matrixAutoUpdate = false; this.sNetz.frustumCulled = false; this.sSzene.add(this.sNetz); this.lKam = new T.PerspectiveCamera(60, 1, .1, 14);
   }
@@ -24,17 +24,17 @@ export class Meute {
   get netze() { return this.alle.flatMap(z => z.netze); }
   get da() { return this.alle.filter(z => z.da); }
   get lebend() { return this.alle.filter(z => z.lebt); }
-  /* Nie mehr als zwei schlagen zugleich, und nie zwei im selben Augenblick */
-  darf(z) { if (this.schlag > 0 || this.alle.filter(x => x !== z && x.zustand === 'schlaegt').length > 1) return false; this.schlag = .45; return true; }
+  /* Nie mehr als zwei schlagen zugleich, in der Hatz drei, und nie zwei im selben Augenblick */
+  darf(z) { const J = this.hatz.jagt; if (this.schlag > 0 || this.alle.filter(x => x !== z && x.zustand === 'schlaegt').length > (J ? 2 : 1)) return false; this.schlag = J ? .32 : .45; return true; }
   stelle(o, dreh, zustand = 'steht') { const z = this.alle.slice(1).filter(x => !x.lebt).sort((a, b) => (b.zustand === 'weg') - (a.zustand === 'weg') || b.t - a.t)[0]; if (!z) return null; z.neu(o.x, o.z, dreh, o.y); z.zustand = zustand; z.pause = 1e9; return z; } // ist keiner frei, steht der auf, der am längsten liegt
   /* Auftritte: Ist der Spieler weit genug oder hat er eine Axt genommen, kommen die Nächsten. Wer noch keinen Platz hat, wartet. */
   wo(w) { return w.gang ? platz(w.gang) : { x: w.ort[0], z: -w.ort[1], y: hoehe(w.ort[0], -w.ort[1], w.ort[2] ?? 1e9) }; }
-  wellen(ich, aexte, dt) { const f = fortschritt(ich); for (const w of WELLEN) if (!this.war.has(w) && (w.axt ? aexte >= w.axt : f >= w.ab)) { this.war.add(w); this.warten.push(...w.wer); }
-    if (this.war.size === WELLEN.length && f >= 0 && !this.warten.length && this.lebend.length < 2) { if ((this.ruhe += dt) > NACHSCHUB.alle) { this.ruhe = 0; const l = NACHSCHUB.orte.filter(w => { const o = this.wo(w); return Math.hypot(o.x - ich.x, o.z - ich.z) > 14; }).sort(() => Math.random() - .5); this.warten.push(...l.slice(0, 2).map(w => ({ ...w, gleich: true }))); } } else this.ruhe = 0;
-    for (let i = 0; i < this.warten.length; i++) { const w = this.warten[i], o = this.wo(w); if (this.lebend.length > 4 || Math.hypot(o.x - ich.x, o.z - ich.z) < 5) continue; const z = this.stelle(o, w.dreh ?? Math.atan2(ich.x - o.x, ich.z - o.z)); if (!z) break; z.start = { ...o, dreh: z.dreh }; if (w.gleich) { z.zustand = 'kommt'; z.t = 0; } this.warten.splice(i--, 1); } }
-  vonVorn() { this.alle[0].neu(ZOMBIEORT.x, ZOMBIEORT.z, 2.2); for (const z of this.alle.slice(1)) if (z.lebt && z.start) z.neu(z.start.x, z.start.z, z.start.dreh, z.start.y); } // nach einer Ohnmacht steht jeder, der noch lebt, wieder an seinem Platz
+  wellen(ich, aexte, dt) { if (this.hatz.jagt || this.hatz.lage === 'gerettet') { this.warten = []; return; } const f = fortschritt(ich), hier = this.lebend.filter(z => !z.lauert).length; for (const w of WELLEN) if (!this.war.has(w) && (w.axt ? aexte >= w.axt : f >= w.ab)) { this.war.add(w); this.warten.push(...w.wer); }
+    if (this.war.size === WELLEN.length && f >= 0 && !this.warten.length && hier < 2) { if ((this.ruhe += dt) > NACHSCHUB.alle) { this.ruhe = 0; const l = NACHSCHUB.orte.filter(w => { const o = this.wo(w); return Math.hypot(o.x - ich.x, o.z - ich.z) > 14; }).sort(() => Math.random() - .5); this.warten.push(...l.slice(0, 2).map(w => ({ ...w, gleich: true }))); } } else this.ruhe = 0;
+    for (let i = 0; i < this.warten.length; i++) { const w = this.warten[i], o = this.wo(w); if (this.lebend.filter(z => !z.lauert).length > 4 || Math.hypot(o.x - ich.x, o.z - ich.z) < 5) continue; const z = this.stelle(o, w.dreh ?? Math.atan2(ich.x - o.x, ich.z - o.z)); if (!z) break; z.start = { ...o, dreh: z.dreh }; if (w.gleich) { z.zustand = 'kommt'; z.t = 0; } this.warten.splice(i--, 1); } }
+  vonVorn() { this.hatz.vonVorn(); if (this.hatz.lage === 'gerettet') return; this.alle[0].wieder = true; this.alle[0].neu(ZOMBIEORT.x, ZOMBIEORT.z, 2.2); for (const z of this.alle.slice(1)) if (z.lebt && z.start && !z.lauert) z.neu(z.start.x, z.start.z, z.start.dreh, z.start.y); } // nach einer Ohnmacht steht jeder, der noch lebt, wieder an seinem Platz
   schritt(dt, ich, kopf, biss, aexte = 0) {
-    if (!dt) return; Weg.uhr += dt; this.schlag -= dt; if (this.an) this.wellen(ich, aexte, dt); for (const z of this.alle) z.schritt(dt, ich, kopf, biss);
+    if (!dt) return; Weg.uhr += dt; this.schlag -= dt; if (this.an) { this.wellen(ich, aexte, dt); this.hatz.schritt(dt, ich); } for (const z of this.alle) z.schritt(dt, ich, kopf, biss);
     const L = this.lebend; for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length; k++) { const a = L[i], b = L[k], dx = b.o.x - a.o.x, dz = b.o.z - a.o.z, d = Math.hypot(dx, dz); if (d > ENG || d < 1e-4 || Math.abs(a.yo - b.yo) > 1.2) continue; const m = (ENG - d) * .5 * Math.min(1, dt * 14), vor = Math.hypot(a.o.x - ich.x, a.o.z - ich.z) < Math.hypot(b.o.x - ich.x, b.o.z - ich.z) ? .25 : .75; for (const [z, v] of [[a, -2 * vor], [b, 2 * (1 - vor)]]) { const X = z.o.x + dx / d * m * v, Z = z.o.z + dz / d * m * v; if (geht(X, Z, z.yo + .3, .26)) { z.o.x = X; z.o.z = Z; } } } } // der Hintere weicht mehr
   bereit() { for (const z of this.alle) if (z.da) z.bereit(); }
   zeigen(kam) { for (const z of this.alle) z.zeigen(kam); }

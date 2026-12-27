@@ -138,7 +138,7 @@ export const RASEN = [ // Hier stehen laut Luftbild keine Bäume
 const auf2 = (s, q) => { const a = HT.ecke, b = HT.nord, l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return [a[0] + u[0] * s + u[1] * q, a[1] + u[1] * s - u[0] * q]; };
 export const LATERNEN = [ // x, y, Höhe über dem Boden, Stärke, Reichweite
   [109.0, -112.6, 3.0, 8, 10], [115, -112.2, 3.3, 5, 8], [92.5, -121.6, 2.7, 7, 10], [70, -131.3, 2.7, 7, 10], [47.2, -140.7, 2.7, 7, 10], [32.9, -143.4, 2.8, 7, 10], [27.4, -142.0, 2.9, 7, 10],
-  [43.3, -33.6, 2.6, 6.5, 9], [45.6, -28.2, 2.6, 6.5, 9], [36.5, -28.4, 3.0, 7, 10], [28.6, -21.2, 3.5, 5, 8], [21.6, -20.3, 3.2, 8, 11], [24.4, -13.6, 3.2, 7, 10], [12.2, 3.6, 3.1, 7, 10], [-7.6, -7.4, 3.1, 7, 10], [-5.2, -30.6, 3.1, 7, 10], [9.0, -36.8, 3.0, 7, 10], [-7.8, -46.6, 3.0, 7, 10], [62.6, -53, 2.7, 6.5, 9], [52.6, -22.4, 2.8, 6.5, 9],
+  [43.3, -33.6, 2.6, 6.5, 9], [45.6, -28.2, 2.6, 6.5, 9], [36.5, -28.4, 3.0, 7, 10], [28.6, -21.2, 3.5, 8, 12], [21.6, -20.3, 3.2, 8, 11], [24.4, -13.6, 3.2, 7, 10], [12.2, 3.6, 3.1, 7, 10], [-7.6, -7.4, 3.1, 7, 10], [-5.2, -30.6, 3.1, 7, 10], [9.0, -36.8, 3.0, 7, 10], [-7.8, -46.6, 3.0, 7, 10], [62.6, -53, 2.7, 6.5, 9], [52.6, -22.4, 2.8, 6.5, 9],
   // hängend, mit der Höhe der Decke: im Treppenhaus des Hofs unten und oben, in der Dürnitzlaube, im Brunnenhaus
   [...auf2(8.05, 1.45), 3.65, 7, 9, 9.69], [...auf2(.8, 1.5), 11.55, 5, 8, 17.9], [...auf2(4.6, -1.75), 7.35, 5.5, 8, 13.7], [...auf2(4.6, -1.75), 11.7, 5.5, 8, 18.05], [-11.9, -55.95, 2.75, 5, 7, 9.5],
 ];
@@ -172,3 +172,19 @@ export const WELLEN = [
 ];
 // Sind alle Auftritte vorbei, kommen alle 40 Sekunden zwei Nachzügler von einer dieser Stellen, nie aus der Nähe
 export const NACHSCHUB = { alle: 40, orte: [{ ort: [34.2, -151.22, 4] }, { gang: [0, 6.2, 2.22] }, { gang: [0, 20] }, { gang: [1, 8] }, { gang: [1, 30] }, { gang: [2, 12] }] };
+
+/* Die Hatz: Im großen Hof warten viele. Wer an ihnen vorbeikommt, muss über die Brücke in die innere Burg, dort fällt hinter ihm das Gitter.
+   ab: so viele Meter auf dem Wehrgang, dann stehen sie da. tempo: Meter je Sekunde, jeder Vierte ist flink (der Spieler geht 2,3 und rennt 4,6). posten: wer wo steht, in der Reihenfolge des Wegs, ort als [Osten, Norden]. feuer: die Menge am Feuerkorb, dreht sich gemeinsam um.
+   orte: von dort drängen Weitere nach, nie vor den Augen des Spielers. wacht und innen: Dort kommt man nach einer Ohnmacht zu sich, vor und nach dem Gitter. */
+export const HATZ = { ab: 40, viele: [9, 12, 15, 16], weckt: 8.6, geduld: 14, tempo: [1.75, 2.55], flink: [2.9, 3.3], nachschub: 2.4,
+  posten: [
+    ...[[31.6, -124.3], [28.4, -123.2], [34.6, -122.4], [29.0, -119.3], [33.3, -118.4], [35.7, -119.6], [36.4, -124.6], [30.6, -126.4], [27.4, -120.9]].map(ort => ({ ort, feuer: true })),
+    ...[[43.4, -112.6], [46.6, -109.6], [44.2, -109.0]].map(ort => ({ ort })),
+    ...[[57.4, -92.6], [60.6, -88.4], [62.6, -85.4]].map(ort => ({ ort })),
+    ...[[66, -66], [58, -62], [74, -54], [69, -44]].map(ort => ({ ort })),
+    ...[[36.2, -45.4], [52, -46], [40.6, -29.4]].map(ort => ({ ort })),
+  ],
+  orte: [[29.4, -140.5], [36.4, -129], [27, -128.5], [28, -117], [38, -118], [41, -108], [48, -104], [50, -107.5], [55, -97], [52, -100], [60, -88], [66, -86], [70, -78], [66, -66], [78, -64], [84, -57], [74, -52], [69, -34], [58, -62], [52, -48], [47, -41.5], [36.2, -45.4], [30, -54]],
+  wacht: { ort: [31.2, -151.2], blick: [32.6, -147] }, innen: { ort: [16, -10], blick: [24, -17] } };
+/* Fallgitter im Haupttor: so weit hinter dem vorderen Ende des Torgangs; so hoch hängt es offen; so weit muss man hindurch sein, bis es fällt */
+export const GITTER = { tor: 2, tief: 4.25, hoch: 4.4, offen: 3.55, ab: 2.3 };

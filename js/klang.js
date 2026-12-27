@@ -1,6 +1,6 @@
 // Alles Hörbare. Wind, Laub, Tropfen, Laternenfeuer, Herzschlag und Hall werden hier berechnet; Schritte, Stahl und Stimme sind Aufnahmen aus klang/klang.mp3.
 // Der Klang schaut dem Spiel nur zu: schritt() liest nach jedem Bild ab, welcher Fuß aufgesetzt hat und was der Zombie treibt. So bleibt alles synchron zum Bild.
-import { hoehe, imTor, hallig, verdeckt, abstand, pfuetze, belag, worauf, D as BODEN, DINGE, TUER } from './welt.js';
+import { hoehe, imTor, hallig, verdeckt, abstand, pfuetze, belag, worauf, D as BODEN, DINGE, TUER, GITTER } from './welt.js';
 import { strecke } from './ebene.js';
 import { BRUNNENHAUS } from './plan.js';
 import { BRUNN } from './boeden.js';
@@ -83,11 +83,17 @@ export class Klang {
   essen() { for (let i = 0; i < 5; i++) this.ton('broeckel', this.ich[i & 1], .5, zw(.85, 1.15), .05 + i * .24 + zw(0, .06)); this.ton('stoff', this.ich[0], .12, 1.1); }
   stoss(p) { const o = this.bei(p); this.eigen('wumms', this.ich[0], .45, zw(1.1, 1.25)); this.ton('plumps', o, .6, zw(.9, 1.05)); this.ton('stoff', o, .4, zw(.8, .95)); this.eigen('bohle', o, .35, zw(1.5, 1.7)); }
   hieb(p, fleisch, stark = false, tot = false) {
-    const o = this.bei(p), holz = Math.abs(p.y - TUER.y - 1.1) < 1.3 && strecke(p.x, p.z, [TUER.x, TUER.z], TUER.ende()).d < .3; if (fleisch) { // Der tiefe Stoß kommt aus der eigenen Hand, das Nasse aus der Wunde; beim Herausreißen schmatzt es noch einmal
+    const o = this.bei(p), holz = Math.abs(p.y - TUER.y - 1.1) < 1.3 && strecke(p.x, p.z, [TUER.x, TUER.z], TUER.ende()).d < .3 || (GITTER.h < 1 && strecke(p.x, p.z, ...GITTER.enden).d < .35 && Math.abs(p.y - GITTER.y - 2) < 2.6); if (fleisch) { // Der tiefe Stoß kommt aus der eigenen Hand, das Nasse aus der Wunde; beim Herausreißen schmatzt es noch einmal
       this.eigen('wumms', this.ich[0], stark ? .95 : .55, stark ? zw(.80, .88) : zw(1.05, 1.2)); this.eigen('wumms', o, stark ? 1 : .6, stark ? zw(.9, 1) : zw(1.2, 1.35)); this.ton('fleisch', o, stark ? 1.1 : .95, zw(.70, .82)); this.eigen('knack', o, stark || tot ? .75 : .32, stark ? zw(.75, .9) : zw(.95, 1.15), .006); this.ton('nass', o, .6, zw(.85, 1.05), .02); if (stark) this.ton('plumps', o, .7, zw(.75, .85), .01); if (!tot) this.ton('nass', o, .38, zw(1.05, 1.25), stark ? .34 : .22); return; }
     if (holz) { this.eigen('bohle', o, 1, zw(1.15, 1.4)); this.ton('fleisch', o, .4, zw(.92, 1.08)); this.ton('stahl', o, .10, zw(.8, .9)); return; }
     if (DINGE.some(([x, z, r, h]) => Math.hypot(p.x - x, p.z - z) < r + .1 && p.y < hoehe(x, z) + h + .1)) { this.ton('fleisch', o, .9, zw(.92, 1.08)); this.ton('stahl', o, .10, zw(.8, .9)); return; }
     this.ton('stahl', o, .85, zw(.92, 1.08)); this.ton('stein', o, .35, zw(.9, 1.1), .03); }
+
+  /* ---- Das Fallgitter: Die Kette rasselt durch, dann schlägt es auf; später rütteln sie daran ---- */
+  gitter(was, p) { const o = this.bei({ x: p.x, y: p.y + (was === 'faellt' ? 3 : was === 'schlaegt' ? .4 : 0), z: p.z }); if (was === 'ruettelt') { this.eigen('bohle', o, zw(.55, .9), zw(.62, .85)); this.ton('fleisch', o, .25, zw(.7, .85)); this.eigen('riegel', o, .12, zw(.6, .75), .03); return; }
+    if (was === 'faellt') { this.eigen('riegel', o, .8, .8); for (let i = 0; i < 7; i++) this.ton('kette', o, .55 + .05 * i, zw(.75, .95) + .04 * i, .05 + i * .095, .3); this.eigen('knarz', o, .5, 1.6, .02); return; }
+    this.eigen('wumms', this.ich[0], 1.1, .62); this.eigen('wumms', this.ich[1], .8, .85, .012); this.eigen('wumms', o, 1.5, .55); this.eigen('bohle', o, 1.8, .52); this.eigen('bohle', o, 1.1, .74, .03); this.ton('stahl', o, .9, .52); this.eigen('riegel', o, 1.1, .55, .02); this.ton('stein', o, .9, .55, .02); this.ton('plumps', o, 1, .55); this.eigen('bohle', o, .6, .66, .19); this.ton('kette', o, .6, .8, .16); for (let i = 0; i < 4; i++) this.ton('broeckel', o, .3, zw(.6, .9), .25 + i * .17); }
+  erwacht() { this.eigen('herz', this.aus, .9); this.eigen('wumms', this.ich[0], .5, .5); } // Das Stöhnen kommt von den Toten selbst, jedes von seinem Platz
 
   /* ---- Nach jedem Bild ---- */
   schritt(dt, ich, kam, kampf, wesen) {
@@ -115,7 +121,7 @@ export class Klang {
     A.gang = k; A.w ||= kampf.beide.map(({ nr, zisch }) => ({ nr, zisch })); kampf.beide.forEach((w, i) => { const o = this.ich[w.links ? 0 : 1], a = A.w[i], stark = w.art === 'stark'; if (w.nr > a.nr) { this.ton('stoff', mitte, .10, zw(1.2, 1.4)); this.ton('schnalle', mitte, .06, zw(.9, 1.1), .05); } if (w.zisch > a.zisch && w.art !== 'stoss') { this.eigen('sausen', o, stark ? .62 : .42, stark ? zw(.70, .78) : zw(.95, 1.1)); this.ton('luft', o, stark ? .45 : .30, stark ? zw(.42, .5) : zw(.52, .62), .05); } if (w.decken && !a.decken) { this.ton('stoff', mitte, .12, zw(1, 1.2)); this.ton('schnalle', o, .05, zw(1, 1.2)); } a.nr = w.nr; a.zisch = w.zisch; a.decken = w.decken; });
     if (ich.wund > A.wund + .1 && ich.ruhe < .5) { this.eigen('wumms', mitte, .8, zw(.8, .95)); this.ton('plumps', mitte, .75, zw(.75, .9)); this.ton('fleisch', this.ich[1], .30, zw(.6, .7)); this.ton('schnalle', mitte, .22, zw(.8, 1)); this.ton('stoff', mitte, .30, zw(.9, 1.1)); } A.wund = ich.wund;
     if (ich.aus >= .75 && A.aus < .75 && A.aus >= 0) { this.ton('plumps', mitte, .9, .62); this.ton('stoff', mitte, .4, .8); this.ton('schnalle', mitte, .3, .8, .04); } A.aus = ich.aus; const fern = ich.aus < 0 ? 0 : sanft(.35, 1.4, ich.aus) * (1 - sanft(1.9, 3, ich.aus)); weich(this.ohr.frequency, 20000 * (520 / 20000) ** Math.max(sanft(.22, 1, ich.zeig), fern), .06); weich(this.welt.gain, 1 - .8 * fern);
-    if (ich.zeig > .28) { if ((this.herzZeit -= dt) < 0) { this.herzZeit = misch(.95, .58, klemm(ich.zeig)); this.eigen('herz', this.aus, .75 * sanft(.24, .8, ich.zeig)); } } else this.herzZeit = 0; }
+    const bang = Math.max(ich.zeig, .72 * (ich.angst || 0)); if (bang > .28) { if ((this.herzZeit -= dt) < 0) { this.herzZeit = misch(.95, .52, klemm(bang)); this.eigen('herz', this.aus, .75 * sanft(.24, .8, bang)); } } else this.herzZeit = 0; }
 
   /* ---- Der Zombie ---- */
 rede(Z, name, laut, tempo, wann = 0) { // jeder hat nur eine Stimme; der Mund geht mit
