@@ -118,7 +118,7 @@ export const LICHTER = [
 ].map(([raum, s, q, h, i, r, art, an]) => { const R = RAUM[raum], p = R.l.p(s, q); return { raum, R, s, q, x: p[0], y: p[1], boden: R.y, h, i, r, art, an }; });
 
 /* Innen? Kästen über alles, was Räume und Mauern füllt: für Nebel, Nässe, Regen und Geräusche. [Linie, s, q, y] */
-export const DRINNEN = [[NORD, [-11, 44], [-16, -.35], [EG - .3, ZW - .4]], [NORD, [-11, 44], [-16, -2.7], [ZW - .4, OG + 5]], [NORD, [-11, -5.7], [-3, -1.1], [ZW - .4, OG + 5]], [OST, [-5, 13], [-15, -2.7], [EG - .3, ZW - .4]], [OST, [-8.75, 3], [-14, -8.2], [OG - .3, OG + 3.6]]];
+export const DRINNEN = [[NORD, [-11, 44], [-16, -.35], [EG - .3, ZW - .4]], [NORD, [-11, 44], [-16, -2.7], [ZW - .4, OG + 5]], [NORD, [-11, -5.7], [-3, -1.1], [ZW - .4, OG + 5]], [OST, [-5, 13], [-15, -2.7], [EG - .3, ZW - .4]], [OST, [-8.75, 3], [-14, -8.2], [OG - .3, OG + 3.6]], [NORD, [43.9, 45.9], [-7, -4.5], [OG - .3, OG + 2.8]]];
 export const drinnen = (x, y, h) => { for (const [l, s, q, v] of DRINNEN) { const g = zur(x, y, l); if (g.s > s[0] && g.s < s[1] && g.q > q[0] && g.q < q[1] && h > v[0] && h < v[1]) return true; } return false; };
 export const imRaum = (x, y, h) => RAEUME.find(r => { const g = zur(x, y, r.l); return g.s > r.s[0] && g.s < r.s[1] && g.q > r.q[0] && g.q < r.q[1] && h > r.y - .6 && h < r.y + r.h; }) || null;
 
