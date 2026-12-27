@@ -20,10 +20,10 @@ export class Hatz {
   /* Einen freien holen: zuerst, wer nicht da ist, dann Leichen, die niemand sieht, in der Hatz auch Abgehängte */
   frei(ich) { const l = this.m.alle.slice(1), G = l.filter(z => z.zustand === 'weg'); if (this.m.lebend.length < this.grenze) { if (G.length) return G[0]; const T = l.filter(z => z.zustand === 'liegt' && z.t > 2.5 && (!imBlick(ich, z.o) || weit(ich, z.o) > 32)).sort((a, b) => b.t - a.t); if (T.length) return T[0]; }
     if (this.lage !== 'hatz') return null; return l.filter(z => z.lebt && !z.lauert && weit(ich, z.o) > 21 && !imBlick(ich, z.o)).sort((a, b) => weit(ich, b.o) - weit(ich, a.o))[0] || null; }
-  setz(z, ort, dreh, lauert) { z.neu(ort.x, ort.z, dreh); z.start = null; z.pause = 1e9; z.ziel = null; z.lauert = lauert; z.wach = -1; z.hetzt = eile(); if (!lauert) { z.zustand = 'kommt'; z.t = 0; } return z; }
+  setz(z, ort, dreh, lauert) { z.neu(ort.x, ort.z, dreh); z.start = null; z.pause = 1e9; z.ziel = null; z.lauert = lauert; z.wach = -1; z.hetzt = eile(); z.spur = zw(-3.4, 3.4); if (!lauert) { z.zustand = 'kommt'; z.t = 0; } return z; }
   wecken(z, nach) { if (z.wach < 0 && z.lauert) z.wach = nach; }
   /* Alle Köpfe drehen sich */
-  los(ich) { if (this.lage === 'hatz') return; this.lage = 'hatz'; this.t = 0; this.nach = HATZ.nachschub; this.meldung = 'erwacht'; const W = this.m.alle[0]; W.wieder = false; if (W.zustand === 'weg' || (!imHof({ ...W.o, y: W.yo }) && weit(ich, W.o) > 20)) this.m.fort(W); for (const z of this.m.lebend) { z.hetzt ||= eile(); } for (const p of this.posten) if (p.feuer && p.z?.lauert) this.wecken(p.z, .25 + weit(ich, p.z.o) * .035 + zw(0, .7)); }
+  los(ich) { if (this.lage === 'hatz') return; this.lage = 'hatz'; this.t = 0; this.nach = HATZ.nachschub; this.meldung = 'erwacht'; const W = this.m.alle[0]; W.wieder = false; if (W.zustand === 'weg' || (!imHof({ ...W.o, y: W.yo }) && weit(ich, W.o) > 20)) this.m.fort(W); for (const z of this.m.lebend) { z.hetzt ||= eile(); z.spur ||= zw(-3.4, 3.4); } for (const p of this.posten) if (p.feuer && p.z?.lauert) this.wecken(p.z, .25 + weit(ich, p.z.o) * .035 + zw(0, .7)); }
   schritt(dt, ich) {
     this.t += dt; const M = this.m, L = this.lage; if (L === 'ruht') { if (fortschritt(ich) >= HATZ.ab || imHof(ich)) { this.lage = 'lauert'; this.t = 0; this.rand = 0; } return; }
     for (const z of M.alle) if (z.lauert) { if (z.wach >= 0 && (z.wach -= dt) < 0) { z.lauert = false; z.zustand = 'kommt'; z.t = 0; z.wach = -1; } else z.horcht = z.wach >= 0 && z.wach < .9; }

@@ -4,11 +4,12 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 
 ![Am vernagelten Tor](bilder/tor.jpg)
 
-**Stand:** Stimmung und Kampf stehen. Wie stark Schläge und Gegner sind, ist eine erste Schätzung und muss sich beim Spielen zeigen.
+**Stand:** Stimmung, Kampf und die Flucht in die innere Burg stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
 
 - **Stimmung:** Abenddämmerung mit Nebel, Fackeln und Feuerkörbe, das vernagelte Tor mit Leiter und Krater, Tannengirlanden und Rautenbanner für die Hochzeit, ein erleuchtetes Fenster in der inneren Burg
-- **Kampf:** Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Bogen mit einsammelbaren Pfeilen, Brot gegen tiefe Wunden
+- **Kampf:** Beim Treffer stockt die Welt für einen Augenblick, die Klinge sitzt in der Wunde und wird herausgerissen. Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Bogen mit einsammelbaren Pfeilen, Brot gegen tiefe Wunden
 - **Gegner:** der Wächter in der Gasse und fünf Hochzeitsgäste in Festkleidung, die nach und nach auf den Wehrgang kommen und sich übers Geländer stoßen lassen
+- **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Hinter einem stürzt das Fallgitter herab
 - **Als Nächstes:** Kastls Zeilen, zuerst als Untertitel
 
 Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen.
@@ -32,7 +33,11 @@ Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als re
 
 Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Oben rechts lassen sich Lautstärke und Qualität einstellen.
 
-Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft das Brot auf den Wandbrettern. Am anderen Ende geht es hinunter in die Gasse und weiter in die Burg. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
+Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft das Brot auf den Wandbrettern. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
+
+![Rückblick in der Hatz](bilder/hatz.jpg)
+
+![Das Fallgitter ist unten](bilder/gitter.jpg)
 
 ![Auf dem Wehrgang](bilder/wehrgang.jpg)
 
@@ -49,7 +54,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | Datei | Inhalt |
 |---|---|
 | `js/stimmung.js` | Himmel, Dämmerlicht, Nebel und Farben des Feuers |
-| `js/plan.js` | der Bauplan: Häuser, Tore, Mauern, Wege, dazu Feuer, Leiter, Äxte, Bogen, Brot, Krater, Banner, das erleuchtete Fenster und die Auftritte der Gäste |
+| `js/plan.js` | der Bauplan: Häuser, Tore, Mauern, Wege, dazu Feuer, Leiter, Äxte, Bogen, Brot, Krater, Banner, das erleuchtete Fenster, die Auftritte der Gäste, die Menge im Hof und das Fallgitter |
 | `js/schauplatz.js` | vernageltes Tor, Leiter und Luke, Trümmer am Krater, Girlanden und Banner |
 | `js/feuer.js` | Fackeln und Feuerkörbe, Flammen und Funkenflug |
 | `js/leiter.js` | was `E` gerade tut, und der Aufstieg über die Leiter |
@@ -57,6 +62,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/kampf.js`, `schlag.js` | die Regeln: Schaden, Kraft, Decken, Parade; und wie sich die Hände mit den Äxten bewegen |
 | `js/bogen.js`, `pfeile.js` | Bogen, Köcher und Brot; Flug der Pfeile, Steckenbleiben und Aufheben |
 | `js/meute.js`, `zombie.js`, `weg.js` | wer wann auftritt und wer angreifen darf; der einzelne Tote; Wegsuche |
+| `js/hatz.js`, `gitter.js` | die Menge im großen Hof: lauschen, jagen, nachrücken, drängen; das Fallgitter im Haupttor |
 | `js/tracht.js` | Festkleidung, Kranz und Barett der Hochzeitsgäste |
 | `daten/burg.bin` | Gelände, Gebäude, Stadt und Bäume, gebaut von `werkzeuge/gelaende.mjs` |
 | `js/welt.js`, `boeden.js` | Bodenhöhe, Hindernisse, Bodenbelag; Treppen, Wehrgang und Lauben über dem Gelände |
@@ -73,7 +79,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 
 ## Prüfen
 
-`PW` zeigt auf den Ordner, in dem `playwright-core` installiert ist. `weg.mjs` braucht keinen Browser.
+`PW` zeigt auf den Ordner, in dem `playwright-core` installiert ist. `weg.mjs` und `lauben.mjs` brauchen keinen Browser.
 
 - `test/ankunft.mjs [Ordner]`: der Anfang im Browser: Leiter, Axt, Wehrgang, Gasse und zurück; Tor und Krater halten
 - `test/weg.mjs`: läuft die Wege ab und prüft Höhe, Stufen, Engstellen und dass man nicht hinauskommt
@@ -81,5 +87,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/loecher.mjs [Ordner] [Abstand] [unten|oben]`: sucht Lücken, durch die man hinter die Wände oder unter den Boden sieht, vom Gelände und von allen oberen Böden aus. Unter 50 Punkten sind es meist Rundungen an steilen Böschungen
 - `test/zombie.mjs`: Wegsuche durch die Tore und über die Treppen, Kampf, Sturz, Wiederkehr
 - `test/kampf.mjs`: Regeln des Kampfs in festen Schritten: Aufladen, Decken, Parade, Stoßen, Sturz vom Wehrgang, Pfeile, Brot, Auftritte
+- `test/hatz.mjs [Läufe]`: ein Bot flieht mehrmals durch den großen Hof, mal ausweichend, mal stur, mal zu Fuß; dazu Fallgitter, Ohnmacht und Rechenzeit
+- `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
 - `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` oder `TEIL=2` nimmt nur die eine Hälfte
 - `test/schau.mjs`: Bilder von festen Blickpunkten
