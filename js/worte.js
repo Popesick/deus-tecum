@@ -230,7 +230,7 @@ export const WORTE = {
   K5_GAN_04: 'Letzte Warnung. Darunter: Allerletzte Warnung. Der Mann hat Zeit.',
 };
 
-/* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller, Wein, Rüstraum und Orgel */
+/* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller, der ungeduldige Herzog, Wein, Rüstraum und Orgel */
 export const EIGENE = {
   N_KAM_01: ['Eine Stimme', 'Haltet die Tür! Nicht zurückweichen!'],
   N_KAM_02: 'Da kämpft jemand. Und zwar jemand, der reden kann.',
@@ -248,6 +248,12 @@ export const EIGENE = {
   N_RUE_04: 'Von wessen Großvater die wohl ist. Aber darin kann man noch laufen.',
   N_RUE_05: 'Dreißig Stück. Da hat jemand mit schlechten Schützen gerechnet.',
   N_SAU_01: 'Fertig. Das melde ich dem Herzog. Vielleicht sind noch Walnüsse da.',
+  // Wer den Herzog fragt, solange noch Tote umgehen
+  N_HER_01: ['Ludwig', 'Noch sind nicht alle Toten beseitigt, Ritter. Ich höre sie bis hier herauf.'],
+  N_HER_02: 'Ich dachte, das war mein Magen.',
+  N_HER_03: ['Ludwig', 'Noch nicht alle, Ritter. Kommt wieder, wenn der letzte liegt.'],
+  N_HER_04: 'Zwei noch. Ich habe sie mir auf der Karte angekreuzt.',
+  N_HER_05: 'Einer noch. Ich habe ihn mir auf der Karte angekreuzt.',
   N_ORG_01: 'Ich glaube, ich bleibe lieber bei Schwert und Axt.',
   N_ORG_02: 'Das Publikum kommt herauf. Das ist selten ein gutes Zeichen.',
   N_ANK_10: ['Amalia', 'Drei Walnüsse. Wir waren zu neunt.'],

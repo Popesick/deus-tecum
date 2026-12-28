@@ -7,6 +7,7 @@ import { TORE, KRATER, HATZ, ZETTEL, EIMER } from './plan.js';
 import { RAUM, GEBIETE, imRaum } from './raeume.js';
 import { STEIG } from './leiter.js';
 import { anDerTuer, amRiegel } from './tuer.js';
+import { wand } from './bewohner.js';
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bis = (g, a, b) => Array.from({ length: b - a + 1 }, (_, i) => `${g}_${String(a + i).padStart(2, '0')}`);
 const ort = (raum, s, q, h = 1.5) => { const r = RAUM[raum], p = r.l.p(s, q); return { x: p[0], y: r.y + h, z: -p[1] }; };
 const punkt = ([x, y]) => ({ x, z: -y });
@@ -14,6 +15,10 @@ const punkt = ([x, y]) => ({ x, z: -y });
 /* Sprüche, die sich wiederholen dürfen */
 export const GRUPPEN = { nah: bis('WG_NAH', 1, 8), stoss: bis('WG_STO', 1, 3), abwehr: bis('WG_ABW', 1, 3), umzingelt: bis('WG_UMZ', 1, 3), treffer: bis('WG_TRE', 1, 4), not: bis('WG_LEB', 1, 4), tod: bis('WG_TOD', 1, 4), leer: bis('WG_LEE', 1, 4) };
 const ANKUNFT = [...bis('K4_ANK', 1, 5), .8, 'K4_ANK_09', 'K4_ANK_10', 'K4_ANK_11', 1.4], AUFTRAG = bis('K4_AUF', 1, 9);
+/* Das erste Gespräch mit dem Herzog. Ist die Burg da schon sauber, nimmt es eine Abkürzung */
+const empfang = k => [...ANKUNFT.map(i => i === 'K4_ANK_10' && k.wachen < 4 ? 'N_ANK_10' : i === 'K4_ANK_02' && !k.wachen ? 0 : i), ...(k.sauber && !k.hat('K4_AUF_03') ? ['K4_AUF_01', 'K4_AUF_02', ...bis('K4_FER', 1, 6), 'K4_AUF_04', 'K4_AUF_05', 'K4_AUF_06'] : AUFTRAG.filter(i => i !== 'K4_AUF_09' || k.hat('K3_INN_04')))];
+/* Was er so oft sagt, wie man ihn fragt */
+const IMMER = new Set(['N_HER_03', 'N_HER_04', 'N_HER_05']);
 
 /* Orte, die Kastl ansehen kann */
 const BILDNIS = [ort('rittersaal', 8.12, -13.4, 2.1), ort('rittersaal', 8.12, -5.6, 2.1)], GEWAND = ort('weisser', 28.6, -12.2, 1.2), HERD = ort('kueche', 9, -9, 1), BRATEN = ort('kueche', 4.3, -12.4, .9), HOCHTAFEL = ort('duernitz', 30.4, -10.7, 1), ALTAR = ort('kapelle', 7.2, -10.3, 1.2), BETT = ort('stube', 41.6, -14.2, .8), SOELLERTUER = ort('vorraum', 43.2, -5.9, 1.2), FEUER = punkt([31.5, -121]);
@@ -45,7 +50,7 @@ export const REGELN = [
   // Der Kampf vor dem Söller
   R(['N_KAM_01', .3, 'N_KAM_02'], k => k.soeller === 'tobt', { egal: true, vor: 1 }), R(['N_KAM_03', 'N_KAM_04', 'N_KAM_05'], k => k.soeller === 'kampf', { egal: true, vor: .4 }),
   R(k => [...bis('K3_SOE', 2, 4), ...(k.wachen < 4 ? [.8, 'N_KAM_08'] : [])], k => k.soeller === 'gehalten' && k.seitSieg > 2.5 && k.wachen > 0 && (k.raum === 'vorraum' || k.raum === 'flez' || k.raum === 'stube' || k.raum === 'soeller'), { solange: k => ['vorraum', 'flez', 'stube', 'soeller', null].includes(k.raum) }), R('K3_SOE_01', k => k.soeller === 'gehalten' && k.raum === 'vorraum' && k.bei(SOELLERTUER, 2.6), { nachher: true }),
-  R(k => [...ANKUNFT.map(i => i === 'K4_ANK_10' && k.wachen < 4 ? 'N_ANK_10' : i === 'K4_ANK_02' && !k.wachen ? 0 : i), ...(k.sauber && !k.hat('K4_AUF_03') ? ['K4_AUF_01', 'K4_AUF_02', ...bis('K4_FER', 1, 6), 'K4_AUF_04', 'K4_AUF_05', 'K4_AUF_06'] : AUFTRAG.filter(i => i !== 'K4_AUF_09' || k.hat('K3_INN_04')))], k => k.soeller === 'gehalten' && k.raum === 'soeller', { solange: k => k.raum === 'soeller' || (k.raum === null && k.y > 13) }),
+  R(empfang, k => k.soeller === 'gehalten' && k.raum === 'soeller', { solange: k => k.raum === 'soeller' || (k.raum === null && k.y > 13) }),
   // Ist die Burg sauber, braucht es keinen Tastendruck: Wer den Söller betritt, erstattet Bericht
   R(bis('K4_FER', 2, 6), k => k.soeller === 'gehalten' && k.raum === 'soeller' && k.beauftragt && k.sauber, { egal: true, vor: .9, solange: k => k.raum === 'soeller' }),
   // Der Keller: Den Schlüssel gibt die Herzogin, sobald Kastl dem Herzog Bericht erstattet hat, vorher weiß er nichts davon. Aufsperren muss er selbst
@@ -61,7 +66,7 @@ export const REGELN = [
 export class Geschichte {
   /* spiel: { ich, kampf, held, sprecher, meute(), klang(), sagt(text), gesaeubert(gebiet, wieviele, alle), tat(art) } */
   constructor(spiel) { Object.assign(this, spiel); this.neu(); }
-  neu() { this.merk = new Set(); this.erlegt = 0; this.uhr = 0; this.zeit = 0; this.ruhig = 0; this.unbewegt = 0; this.seitSieg = 0; this.vor = null; this.raumWar = null; this.wieder = false; this.sauberWar = new Set(); this.fehlt = {}; this.orgelBis = 0; this.orgelWort = -99; this.k = null; this.wen = null; this.zuletztRaum = {}; }
+  neu() { this.merk = new Set(); this.erlegt = 0; this.uhr = 0; this.zeit = 0; this.ruhig = 0; this.unbewegt = 0; this.seitSieg = 0; this.vor = null; this.raumWar = null; this.wieder = false; this.sauberWar = new Set(); this.fehlt = {}; this.orgelBis = 0; this.orgelWort = -99; this.mahnte = -1; this.hatteAuftrag = undefined; this.k = null; this.wen = null; this.zuletztRaum = {}; }
   packen() { return { ...this.sprecher.packen(), merk: [...this.merk], erlegt: this.erlegt, sauber: [...this.sauberWar] }; }
   auspacken(d) { this.neu(); this.sprecher.auspacken(d); for (const m of d?.merk || []) this.merk.add(m); this.erlegt = d?.erlegt | 0; for (const g of d?.sauber || []) this.sauberWar.add(g); }
   get redet() { return this.sprecher.redet; }
@@ -77,12 +82,16 @@ export class Geschichte {
   /* Was für den Auftrag zählt: nur, wohin man noch kommt. Hinter dem Fallgitter und im Keller muss dafür niemand suchen */
   get zaehlt() { return GEBIETE.filter(g => !g.zu && !g.tief); }
   get geschafft() { return this.zaehlt.filter(g => this.sauberWar.has(g.n)).length; }
+  /* Wer in der inneren Burg noch umgeht, alle Gebiete zusammen. Sind es keine drei mehr, zeigt die Karte sie in jedem Fall, auch ohne Auftrag */
+  get rest() { return this.gebiete().filter(g => !g.zu && !g.tief && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot)); }
+  get verraten() { return this.beauftragt || this.rest.length < LETZTE; }
   /* Die letzten in jedem Gebiet und wo sie gerade sind. Damit niemand hundert Winkel absuchen muss, stehen sie auf der Karte und im Gepäck */
-  letzte() { return !this.beauftragt ? [] : this.gebiete().filter(g => g.uebrig && g.uebrig <= WENIGE && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot).map(p => { const z = p.z?.lebt ? p.z : null, o = z ? z.o : p.o, y = z ? z.yo : p.o.y; return { gebiet: g.n, x: o.x, z: o.z, y, raum: imRaum(o.x, -o.z, y + .3)?.n || (z ? null : p.raum) || null }; })); }
+  letzte() { return !this.verraten ? [] : this.gebiete().filter(g => g.uebrig && g.uebrig <= WENIGE && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot).map(p => { const z = p.z?.lebt ? p.z : null, o = z ? z.o : p.o, y = z ? z.yo : p.o.y; return { gebiet: g.n, x: o.x, z: o.z, y, raum: imRaum(o.x, -o.z, y + .3)?.n || (z ? null : p.raum) || null }; })); }
   lage() {
     const I = this.ich, M = this.meute(), S = this.sprecher, L = M.soeller, B = M.bewohner, g = this, raum = imRaum(I.x, -I.z, I.y + .3)?.n || null, H = L.lage;
     const wach = M.lebend.filter(z => !z.lauert && !z.ziel && !z.gegner && Math.abs(z.yo - I.y) < 2.6).map(z => [z, weit(z.o, I)]).sort((a, b) => a[1] - b[1]), nah = wach[0]?.[1] ?? 99, front = z => (-Math.sin(I.dreh) * (z.x - I.x) - Math.cos(I.dreh) * (z.z - I.z)) / (weit(z, I) || 1);
-    const friede = nah > 12 && !M.hatz.jagt && !['kampf', 'durchbruch', 'gefallen'].includes(H) && I.aus < 0 && I.ruhe > 4, kap = B.posten.filter(p => p.raum === 'kapelle'), r = raum && RAUM[raum], sq = r ? r.l : null, G = GITTER.lage(I.x, I.z);
+    /* Auf dem Söller stört nur, wen man sieht: Wer noch im Haus umgeht, soll dem Herzog nicht das Wort abschneiden */ const stoert = wach.some(([z, d]) => d <= 12 && !(raum === 'soeller' && d > 2.5 && wand({ x: z.o.x, y: z.yo, z: z.o.z }, I)));
+    const friede = !stoert && !M.hatz.jagt && !['kampf', 'durchbruch', 'gefallen'].includes(H) && I.aus < 0 && I.ruhe > 4, kap = B.posten.filter(p => p.raum === 'kapelle'), r = raum && RAUM[raum], sq = r ? r.l : null, G = GITTER.lage(I.x, I.z);
     const s = sq ? (I.x - sq.p(0, 0)[0]) * sq.u[0] + (-I.z - sq.p(0, 0)[1]) * sq.u[1] : 0;
     return this.k = { x: I.x, y: I.y, z: I.z, s, neig: I.neig, raum, zeit: this.zeit, unten: I.y < 7 && !raum, steht: STEIG.t < 0, f: fortschritt(I), nah, um: wach.filter(w => w[1] < 4.2).length, oben: wach.filter(w => w[0].yo > 6.5 && w[1] < 30).length, gast: wach.find(w => w[0] !== M.alle[0] && front(w[0].o) > .2)?.[1] ?? 99, holtAus: wach.some(w => w[1] < 2.6 && w[0].zustand === 'schlaegt'), ruhig: this.ruhig, erlegt: this.erlegt, brot: this.held.gepaeck.brot > 0,
       mitBogen: this.kampf.was === 'bogen' && this.kampf.bogen.da, pfeile: this.kampf.bogen.pfeile, geschossen: this.merk.has('geschossen'), burghof: !raum && G.s > 2.5 && I.z < 40 && I.y > 4 && I.y < 7 && GITTER.los, vorbei: M.hatz.lage === 'gerettet' || M.hatz.jagt, weise: M.hatz.lage === 'lauert', riegel: amRiegel(I),
@@ -100,12 +109,15 @@ export class Geschichte {
     /* Sprüche */
     const wund = I.wund; if (wund > .7) { if (!S.hat('WG_LEB_02') ? S.sag('WG_LEB_02') : S.zufall('not', GRUPPEN.not)) return; } else if (k.um >= 4) S.zufall('umzingelt', GRUPPEN.umzingelt); else if (this.kampf.fern > .9) S.zufall('abwehr', GRUPPEN.abwehr);
     const still = Math.hypot(I.vx, I.vz) < .1 && Math.abs(I.dreh - (this.dreh ?? 0)) < .01; this.dreh = I.dreh; this.unbewegt = still && k.ruhig > 5 ? this.unbewegt + .2 : 0; if (this.unbewegt > 45 && k.raum !== 'kapelle') { this.unbewegt = 0; S.zufall('leer', GRUPPEN.leer); } }
-  saeubern(k) { const S = this.sprecher, B = this.meute().bewohner; for (const g of this.gebiete()) { if (!g.alle || this.sauberWar.has(g.n)) continue;
-      if (this.beauftragt && this.fehlt[g.n] !== g.uebrig) { this.fehlt[g.n] = g.uebrig; if (g.uebrig && g.uebrig <= WENIGE) this.nochDa?.(g.n, g.uebrig); }
+  saeubern(k) { const S = this.sprecher, B = this.meute().bewohner, I = this.ich, rest = this.rest, wenige = rest.length < LETZTE, offen = this.beauftragt || wenige; if (this.beauftragt && this.hatteAuftrag === false) this.mahnte = rest.length; this.hatteAuftrag = this.beauftragt;
+      /* Die Allerletzten bleiben auf ihrem Posten, egal wie weit Kastl weg ist: Wo die Karte ein Kreuz hat, soll auch jemand sein */
+      for (const p of B.posten) p.bleibt = wenige && rest.includes(p); if (wenige && rest.length && this.fehlt.burg !== rest.length) this.nurNoch?.(rest.length); this.fehlt.burg = rest.length;
+    for (const g of this.gebiete()) { if (!g.alle || this.sauberWar.has(g.n)) continue;
+      if (this.beauftragt && this.fehlt[g.n] !== g.uebrig) { this.fehlt[g.n] = g.uebrig; if (g.uebrig && g.uebrig <= WENIGE && (g.tief || !wenige)) this.nochDa?.(g.n, g.uebrig); }
       /* Zeigt die Karte noch jemanden an, und Kastl steht davor und sieht dort niemanden, dann ist da auch niemand */
-      if (g.uebrig && g.uebrig <= WENIGE && this.beauftragt && !g.tief) for (const p of g.l) { if (p.tot || p.z) continue; const da = (p.raum ? k.raum === p.raum : k.burghof) && Math.abs(p.o.y - k.y) < 2 && k.sieht({ ...p.o, y: p.o.y + 1 }, 5.5, .6); p.leer = da ? (p.leer || 0) + .2 : 0; if (p.leer > 1.5) { p.tot = true; g.uebrig--; } }
+      if (g.uebrig && g.uebrig <= WENIGE && offen && !g.tief) for (const p of g.l) { if (p.tot || p.z) continue; const da = (p.raum ? k.raum === p.raum : !k.raum && GITTER.los) && Math.abs(p.o.y - k.y) < 2 && (weit(p.o, I) < 1 || k.sieht({ ...p.o, y: p.o.y + 1 }, 5.5, .6)); p.leer = da ? (p.leer || 0) + .2 : 0; if (p.leer > 1.5) { p.tot = true; g.uebrig--; } }
       /* Die letzten drei eines Gebiets verstecken sich nicht, sie kommen */
-      if (g.uebrig && g.uebrig <= 3 && this.beauftragt && !g.tief && (g.raeume ? g.raeume.includes(k.raum) : k.burghof)) { const l = g.l.filter(p => p.z?.lebt && p.z.lauert); for (const p of l) B.wecken(p.z); if (l.length && g.uebrig === 3) S.sag('K4_SAU_02', { vor: .8 }); }
+      if (g.uebrig && g.uebrig <= 3 && offen && !g.tief && (g.raeume ? g.raeume.includes(k.raum) : k.burghof || (!k.raum && g.l.some(p => p.z?.lebt && weit(p.z.o, I) < 18)))) { const l = g.l.filter(p => p.z?.lebt && p.z.lauert); for (const p of l) B.wecken(p.z); if (l.length && g.uebrig === 3) S.sag('K4_SAU_02', { vor: .8 }); }
       if (g.uebrig) continue; this.sauberWar.add(g.n); const n = this.geschafft, alle = this.zaehlt.length; this.gesaeubert?.(g.n, g.tief ? 0 : n, alle); if (!this.beauftragt) continue; S.sag(this.sauber && !g.tief ? 'N_SAU_01' : !S.hat('K4_SAU_01') ? 'K4_SAU_01' : n >= alle / 2 && !S.hat('K4_SAU_05') ? 'K4_SAU_05' : S.hat('K4_SAU_03') ? 'K4_SAU_04' : 'K4_SAU_03', { vor: 1.8 }); } }
   get kellerauftrag() { const S = this.sprecher, K = this.keller; if (!K || !this.kellerBekannt) return ''; if (KELLERTUER.zu) return this.kellerschluessel ? 'Kastl hat den Kellerschlüssel der Herzogin. Die Tür liegt zu ebener Erde im Gewölbe hinter der Hofstube.' : 'Es gibt noch einen Keller. Die Herzogin wartet auf dem Söller neben der Tür, sie will Kastl allein sprechen.'; if (K.amEnde) return 'Am Ende des vergessenen Ganges hämmert jemand hinter einer vernagelten Tür. Hier geht es in der nächsten Fassung weiter.'; if (FASSTOR.weg) return 'Wohin führt der vergessene Gang?'; return S.hat('K5_ARC_08') ? 'Georg ist tot. Irgendwo im Keller geht jemand umher, der noch lebt.' : 'Im Keller nachsehen, was man Kastl nicht gesagt hat.'; }
   /* Was als Nächstes zu tun ist, für die Seite im Gepäck */
@@ -127,21 +139,25 @@ export class Geschichte {
   anlass() {
     const I = this.ich, M = this.meute(), S = this.sprecher; if (I.aus >= 0 || !M) return null; const vor = (p, d, eng) => { const dx = p.x - I.x, dz = p.z - I.z, l = Math.hypot(dx, dz) || 1; return l < d && Math.abs((p.y ?? I.y) - I.y) < 2.4 && (l < .7 || (-Math.sin(I.dreh) * dx - Math.cos(I.dreh) * dz) / l > eng) ? l : 0; };
     for (const z of ZETTELORTE()) if ([z.sagt].flat().some(i => typeof i === 'string' && !S.hat(i)) && (!z.schreiber || this.schreiber() === 'tot') && vor(z, z.weit || 1.7, .5)) return { art: 'lesen', text: z.text, ids: [z.sagt].flat() };
-    if (M.soeller.lage === 'gehalten' && S.hat('K4_ANK_01') && !S.redet) { let best = null, bd = 9; for (const m of M.menschen) { if (!m.lebt || !m.sichtbar) continue; const d = vor({ x: m.o.x, y: m.yo, z: m.o.z }, 2.4, .72); if (d && d < bd) { const ids = this.gespraech(m); if (ids) { bd = d; best = { art: 'reden', text: `Mit ${NAMEN[m.wer]} reden`, wen: m, ids }; } } } if (best) return best; }
+    if (M.soeller.lage === 'gehalten' && !S.redet) { let best = null, bd = 9; for (const m of M.menschen) { if (!m.lebt || !m.sichtbar) continue; const d = vor({ x: m.o.x, y: m.yo, z: m.o.z }, 2.4, .72); if (d && d < bd) { const ids = S.hat('K4_ANK_01') || m.wer === 'ludwig' ? this.gespraech(m) : null; if (ids) { bd = d; best = { art: 'reden', text: `Mit ${NAMEN[m.wer]} reden`, wen: m, ids }; } } } if (best) return best; }
     if (amRiegel(I) === 'aussen' && !S.hat('K3_GAL_07') && !S.redet && Object.values(M.soeller.wache).some(m => m.lebt)) return { art: 'klopfen', text: 'Anklopfen', ids: ['K3_GAL_01', ...bis('K3_GAL', 2, 7)] };
     if (!this.schluessel && anDerTuer(I)) { const id = ['K3_INN_02', 'K3_INN_03'].find(i => !S.hat(i)); return id ? { art: id === 'K3_INN_02' ? 'ruetteln' : 'lauschen', text: id === 'K3_INN_02' ? 'An der Tür rütteln' : 'An der Tür lauschen', ids: [id] } : { art: 'nichts', text: '*Abgeschlossen' }; }
     if (this.zeit >= this.orgelBis && vor(ORGEL, 1.9, .5)) return { art: 'orgel', text: 'Orgel spielen' };
     return null; }
   /* Was hat er als Nächstes zu sagen? */
   gespraech(m) { const S = this.sprecher, offen = ids => ids.some(i => typeof i === 'string' && !S.hat(i)) ? ids : null, erste = Object.values(this.meute().soeller.wache).find(w => w.lebt);
-    if (m.wer === 'emmeram') return offen(bis('K4_EMM', 1, 14)); if (m.wer === 'amalia') return (S.hat('K4_FER_06') && offen(bis('K4_SCH', 1, 4))) || (S.hat('K3_FUE_03') && offen(bis('K4_AMA', 1, 3))) || offen(bis('K4_AMA', 4, 6)); if (m.wer === 'ludwig') return (this.beauftragt && this.sauber && offen(bis('K4_FER', 2, 6))) || offen(bis('K4_LUD', 1, 4)); if (m === erste) return offen(['K4_SIX_01']) || offen(['K4_SIX_04']); return null; }
+    if (m.wer === 'emmeram') return offen(bis('K4_EMM', 1, 14)); if (m.wer === 'amalia') return (S.hat('K4_FER_06') && offen(bis('K4_SCH', 1, 4))) || (S.hat('K3_FUE_03') && offen(bis('K4_AMA', 1, 3))) || offen(bis('K4_AMA', 4, 6)); if (m.wer === 'ludwig') return this.herzog(offen); if (m === erste) return offen(['K4_SIX_01']) || offen(['K4_SIX_04']); return null; }
+  /* Der Herzog hat immer etwas zu sagen, solange noch Tote umgehen: Sind seit dem letzten Mal welche weniger geworden, zuerst das, sonst erst sein eigener Kummer */
+  herzog(offen) { const S = this.sprecher, kummer = bis('K4_LUD', 1, 4); if (!this.beauftragt) return this.k && offen(empfang(this.k)); if (this.sauber) return offen(bis('K4_FER', 2, 6)) || offen(kummer);
+    const n = this.rest.length, k = this.mahnte === n && offen(kummer); if (k) return k; return n < LETZTE ? ['N_HER_03', n === 1 ? 'N_HER_05' : 'N_HER_04'] : S.hat('N_HER_01') ? ['N_HER_03'] : ['N_HER_01', 'N_HER_02']; }
   /* Wer in der Kapelle betet, hört die Orgel: Einer nach dem anderen steht auf und kommt herauf. Ergebnis: wie viele */
   weckt() { const B = this.meute()?.bewohner; if (!B) return 0; const l = B.posten.filter(p => (p.raum === 'kapelle' || p.raum === 'empore') && p.z?.lebt && p.z.lauert && p.z.wach < 0).sort((a, b) => weit(a.o, ORGEL) - weit(b.o, ORGEL)); let unten = 0; for (const p of l) B.wecken(p.z, p.raum === 'empore' ? .7 + Math.random() * .5 : 2.2 + 1.5 * unten++ + Math.random()); if (unten) this.merk.add('kapelle-wach'); return unten; }
   /* Die Orgel spielt jedes Mal, sein Urteil darüber kommt höchstens einmal in der Minute */
   orgeln() { const kommen = this.weckt(), hier = () => weit(ORGEL, this.ich) < 14; this.orgelBis = this.zeit + 5; this.tat?.('orgel'); if (this.zeit - this.orgelWort > 60 && this.sprecher.sag('N_ORG_01', { vor: 4.3, oft: true, solange: hier })) this.orgelWort = this.zeit; if (kommen) this.sprecher.sag('N_ORG_02', { vor: .9, solange: hier }); return true; }
-  tu(a = this.anlass()) { if (!a || a.art === 'nichts') return false; if (a.art === 'orgel') return this.orgeln(); const S = this.sprecher, m = a.wen; if (!S.sag(a.ids, { solange: m ? () => m.lebt && weit(m.o, this.ich) < 7 : a.art === 'klopfen' ? () => weit({ x: RIEGEL.mitte[0], z: RIEGEL.mitte[1] }, this.ich) < 9 : null })) return false; this.tat?.(a.art); return true; }
+  tu(a = this.anlass()) { if (!a || a.art === 'nichts') return false; if (a.art === 'orgel') return this.orgeln(); const S = this.sprecher, m = a.wen; if (!S.sag(a.ids, { oft: a.ids.every(i => IMMER.has(i)), solange: m ? () => m.lebt && weit(m.o, this.ich) < 7 : a.art === 'klopfen' ? () => weit({ x: RIEGEL.mitte[0], z: RIEGEL.mitte[1] }, this.ich) < 9 : null })) return false; if (/^N_HER/.test(a.ids[0])) this.mahnte = this.rest.length; this.tat?.(a.art); return true; }
 }
 const ORGEL = ort('empore', -4.5, -10.3, 0);
+export const LETZTE = 3; // weniger als so viele in der ganzen inneren Burg: Dann stehen sie immer auf der Karte
 export const WENIGE = 5; // ab so vielen zeigt die Karte, wo die Letzten eines Gebiets stecken
 export const NAMEN = { ludwig: 'dem Herzog', amalia: 'der Herzogin', emmeram: 'Pater Emmeram', hofdame: 'der Hofdame', kaemmerer: 'dem Kämmerer', sixt: 'Sixt', veit: 'Veit', lenz: 'Lenz', jobst: 'Jobst' };
 let zettel = null; const ZETTELORTE = () => zettel ||= ZETTEL.map(z => { if (z.raum) return { ...z, ...ort(z.raum, z.s, z.q, 0) }; const f = FUNDE[z.fund]; return { ...z, x: f.x, y: f.boden, z: f.z }; });
