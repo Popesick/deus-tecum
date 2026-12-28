@@ -1,4 +1,4 @@
-// Sieht man durch jede Tür, durch die man gehen kann? Und steht keine fremde Mauer in einem Raum? Schießt Strahlen auf das, was gezeichnet wird. PW=<Ordner mit playwright-core> node test/tueren.mjs
+// Sieht man durch jede Tür, durch die man gehen kann? Steht keine fremde Mauer in einem Raum? Und wird überall, wo man geht, auch das eigene Geschoss gezeichnet? Schießt Strahlen auf das, was gezeichnet wird. PW=<Ordner mit playwright-core> node test/tueren.mjs
 import { server, chrome, auf } from './schau.mjs';
 const s = await server(), b = await chrome(), p = await auf(b, s.url + '?halt&axt&stufe=niedrig'); let falsch = 0; const ok = (n, w, z = '') => { console.log((w ? 'ok      ' : 'FALSCH  ') + n + '  ' + z); if (!w) falsch++; };
 const r = await p.evaluate(async () => {
@@ -11,4 +11,11 @@ const r = await p.evaluate(async () => {
   const nass = X.TUEREN.filter(t => X.RAUM[t.nach[0]] && [.1, .3, .5, .7, .9].some(f => !X.drinnen(t.a[0] + (t.e[0] - t.a[0]) * f, t.a[1] + (t.e[1] - t.a[1]) * f, t.y + 1.2))).map(t => t.n);
   for (const [m] of M) m.visible = alt.get(m); return { nass, zu, fremd, strahlen, namen: [...new Set(M.map(([m]) => m.material.name))].join(' '), netze: M.length };
 });
-ok('durch jede offene Tür sieht man hindurch', !r.zu.length, r.zu.join('; ') || r.strahlen + ' Strahlen'); ok('keine fremde Mauer in einem Raum', !r.fremd.length && r.namen.includes('fassade'), r.fremd.join(', ') || r.netze + ' Netze'); ok('jeder Durchgang gilt als drinnen, ohne Regen und Nebel', !r.nass.length, r.nass.join(', ')); ok('keine Fehlermeldung', !p.fehler.length, p.fehler.slice(0, 2).join(' ')); await b.close(); s.zu(); process.exitCode = falsch ? 1 : 0;
+ok('durch jede offene Tür sieht man hindurch', !r.zu.length, r.zu.join('; ') || r.strahlen + ' Strahlen'); ok('keine fremde Mauer in einem Raum', !r.fremd.length && r.namen.includes('fassade'), r.fremd.join(', ') || r.netze + ' Netze'); ok('jeder Durchgang gilt als drinnen, ohne Regen und Nebel', !r.nass.length, r.nass.join(', ')); /* Das Haus wird in Teilen gezeichnet. Wo man geht, müssen die Räume dastehen, in denen man ist, auch mitten in der Türlaibung */
+const teile = await p.evaluate(async () => {
+  const X = await import('/js/raeume.js'), W = await import('/js/welt.js'), { zur } = await import('/js/ebene.js'), OBEN = ['rittersaal', 'weisser', 'flez', 'stube', 'vorraum', 'soeller'], teil = r => r.zone || (r.n === 'treppe' ? 'treppe' : OBEN.includes(r.n) ? 'oben' : 'unten'), I = PROBE.ich, raum = new Set(), tuer = new Set(); let n = 0;
+  const da = (x, y, h) => { n++; PROBE.zonenWahl({ x, y: h, z: -y }); return PROBE.zonen.filter(z => z.an).map(z => z.n); };
+  for (const r of X.RAEUME) for (let s = r.s[0] + .1; s < r.s[1]; s += .5) for (let q = r.q[0] + .1; q < r.q[1]; q += .5) { const [x, y] = r.l.p(s, q); if (X.imRaum(x, y, r.y + 1.76) === r && !da(x, y, r.y).includes(teil(r))) raum.add(r.n); }
+  for (const t of X.TUEREN) { const v = X.RAUM[t.von[0]], z = X.RAUM[t.nach[0]]; if (!z) continue; for (let k = 0; k < 1.01; k += .1) for (const m of [-.3, 0, .3]) { const a = da(t.a[0] + (t.e[0] - t.a[0]) * k - t.na[1] * m * t.b, t.a[1] + (t.e[1] - t.a[1]) * k + t.na[0] * m * t.b, t.y); for (const r of [v, z]) if (!a.includes(teil(r))) tuer.add(`${t.n} (${r.n} fehlt bei ${k.toFixed(1)})`); } }
+  PROBE.zonenWahl(I); return { n, raum: [...raum], tuer: [...tuer] }; });
+ok('in jedem Raum wird sein Teil des Hauses gezeichnet', !teile.raum.length, teile.raum.join(', ') || teile.n + ' Stellen'); ok('in jeder Türlaibung stehen beide Räume da', !teile.tuer.length, teile.tuer.join('; ')); ok('keine Fehlermeldung', !p.fehler.length, p.fehler.slice(0, 2).join(' ')); await b.close(); s.zu(); process.exitCode = falsch ? 1 : 0;

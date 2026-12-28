@@ -179,7 +179,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/hand.mjs`: Handgelenk und Griff bei jeder Waffe und in jedem Hieb, ohne Browser
 - `test/vollbild.mjs`: Vollbild mit Knopf und Taste, Maus und Pause dabei
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
-- `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, und steht keine fremde Mauer in einem Raum?
+- `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, steht keine fremde Mauer in einem Raum, und wird überall das Geschoss gezeichnet, in dem man gerade ist?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
 - `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `4` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
 - `test/schau.mjs`: Bilder von festen Blickpunkten
