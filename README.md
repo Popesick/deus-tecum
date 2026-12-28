@@ -11,7 +11,7 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - Am besten am Rechner mit Maus, Tastatur und Kopfhörern, in einem aktuellen Chrome, Edge, Firefox oder Safari. Am Handy geht es mit zwei Daumen, das ist aber kaum erprobt
 - Ruckelt es, hilft oben rechts eine niedrigere Qualität. In den ersten Sekunden stockt es auf schwächeren Rechnern, das legt sich
 - Das Spiel speichert von selbst an wichtigen Stellen, dazu gibt es im Gepäck (`I`) einen eigenen Stand. Beide liegen nur in diesem Browser: Wer den Browser wechselt oder seine Daten löscht, fängt von vorn an
-- Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern, dort endet die Geschichte vorerst. Der Schlüssel zum Brunnenhaus ist noch nirgends zu finden. Stimmen fehlen, alles Gesprochene steht als Untertitel da
+- Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern. Ist sie sauber, schickt er einen in den Keller; der ist zur Hälfte gebaut und endet an einer vernagelten Tür. Wer nur den Keller ausprobieren will: **https://popesick.github.io/deus-tecum/?keller** beginnt mit Ausrüstung davor und hat eigene Spielstände. Der Schlüssel zum Brunnenhaus ist noch nirgends zu finden. Stimmen fehlen, alles Gesprochene steht als Untertitel da
 - Wer einen Fehler findet: Ein Bildschirmfoto mit eingeschalteter Anzeige (`F`: Bildrate, Auflösung, Grafikkarte) hilft beim Suchen
 - Es wird gekämpft, und es fließt Blut
 
@@ -34,9 +34,10 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Osten des Fürstenbaus:** in jedem Stockwerk zwei große Räume mehr: Rüstraum und Gesindestube, Trinkstube und Gästesaal, Audienzsaal mit Thron und die Kemenate der Herzogin
 - **Fürstenbau und Narrentreppe:** Westlich der inneren Treppe liegen Hofstube, Kanzlei und ein Schlafzimmer übereinander, dahinter ein Gewölbe und zwei bemalte Kabinette. Vom Gewölbe führt die Narrentreppe durch alle Stockwerke, ringsum bemalt mit lebensgroßen Figuren der Commedia dell’arte
 - **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
-- **Als Nächstes:** Stimmen zu den Untertiteln, die Gebiete vor dem Fallgitter und der Keller
+- **Der Keller:** Die Herzogin wartet im Gewölbe hinter der Hofstube und schließt auf. Eine Wendeltreppe führt hinunter in den Weinkeller mit seinen Lagerfässern, daneben liegt das Archiv, in dem der Schreiber noch an seinem Tisch sitzt und sich fünf Schriftstücke lesen lassen. Manche Tote tragen ein Pulverfass auf dem Rücken: Kommt man ihnen zu nah, brennt die Lunte, und nach zweieinhalb Sekunden kracht es. Ein Pfeil lässt das Fass sofort hochgehen, ein Stoß schafft Abstand, und wer es geschickt anstellt, räumt mit einem Knall die halbe Gesellschaft ab. Hinter dem größten Fass beginnt ein vergessener Gang, und jemand hat dort Warnschilder aufgehängt, die man ernst nehmen sollte
+- **Als Nächstes:** Stimmen zu den Untertiteln, die Büchsenwerkstatt hinter der vernagelten Tür und die Gebiete vor dem Fallgitter
 
-Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau und im Mittelgeschoss. Auf den Plänen reicht der Weiße Saal durch beide Obergeschosse, hier liegt der Tanzsaal darunter.
+Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, der ganze Keller, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau und im Mittelgeschoss. Auf den Plänen reicht der Weiße Saal durch beide Obergeschosse, hier liegt der Tanzsaal darunter.
 
 Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 1575 bis 1579, also hundert Jahre nach der Spielzeit. Das ist Absicht. Lauf, Säulen und Malerei sind frei nachempfunden: Welche Figur wo steht und wie sie aussieht, stimmt nicht mit dem Original überein.
 
@@ -49,7 +50,7 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 | W A S D | gehen |
 | Maus | umsehen |
 | Umschalt | rennen, solange die Ausdauer reicht |
-| E | Leiter hinaufsteigen, Waffen und Rüstung nehmen, Vorräte einstecken, reden, lesen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen |
+| E | Leiter hinaufsteigen, Waffen und Rüstung nehmen, Vorräte einstecken, reden, lesen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen; im Keller Fass wegrollen, Wein kosten, Faden durchschneiden |
 | Linksklick | schlagen, sobald man eine Waffe hat; gehalten: ausholen und stark zuschlagen; mit dem Bogen: spannen und loslassen |
 | Rechtsklick halten | decken; im letzten Moment gehoben ist es eine Parade, die den Gegner taumeln lässt |
 | dabei Linksklick | wegstoßen, auch vom Wehrgang hinunter; mit zweiter Axt oder Schild hält die Linke die Deckung und stößt von selbst, die Rechte schlägt; die Hellebarde stößt nur |
@@ -64,7 +65,7 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 
 Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Oben rechts lassen sich Lautstärke und Qualität einstellen.
 
-Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft Essen, das man einsteckt und mit `3` isst: Brot auf den Wandbrettern des Wehrgangs, in der Burg auch Braten und Bier von den Tischen. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Gleich dahinter ist rechts das Seil festgemacht: Ein Hieb darauf oder `E`, und das Gitter stürzt herab. In die Räume kommt man vom Innenhof aus durch die Hoftür unter der Laube. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
+Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft Essen, das man einsteckt und mit `3` isst: Brot auf den Wandbrettern des Wehrgangs, in der Burg auch Braten und Bier von den Tischen. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Gleich dahinter ist rechts das Seil festgemacht: Ein Hieb darauf oder `E`, und das Gitter stürzt herab. In die Räume kommt man vom Innenhof aus durch die Hoftür unter der Laube. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof, `?keller` vor der Kellertür. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
 
 ![Rückblick in der Hatz](bilder/hatz.jpg)
 
@@ -102,6 +103,14 @@ Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch e
 
 ![Die Karte zeigt nur, was man schon gesehen hat](bilder/karte.jpg)
 
+![Der Weinkeller](bilder/keller.jpg)
+
+![Der Schreiber im Archiv](bilder/archiv.jpg)
+
+![Ein Pulverfass geht hoch](bilder/knall.jpg)
+
+![Am Ende des vergessenen Ganges](bilder/gang.jpg)
+
 ## Wie es gebaut ist
 
 Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Rechner. Quellen und Lizenzen stehen in [CREDITS.md](CREDITS.md).
@@ -131,6 +140,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/innen.js`, `moebel.js`, `hausrat.js` | Wände, Gewölbe, Decken und Böden; Tafeln, Altar, Herd, Truhen, Geschenke, Leuchter; Orgel, Webstuhl, Turniergerät, Ausschank, Thron und der übrige Hausrat der neueren Räume |
 | `js/narren.js` | die Narrentreppe: Läufe, Säulen, Gewölbe und welches Bild an welcher Wand ist; `texturen/narren.webp` malt `werkzeuge/malerei.mjs` |
 | `js/hausnetz.js` | Wegsuche im Haus, um Möbel herum und über die innere Treppe |
+| `js/kellerbau.js`, `keller.js`, `pulver.js` | Fässer, Regale, Pulte und Fallen im Keller; was sich dort tun lässt: Tür, Fass, Faden, Springteufel, Laterne; die Pulverknechte mit Lunte und Knall |
 | `js/tracht.js` | Festkleidung, Kranz und Barett der Hochzeitsgäste |
 | `daten/burg.bin` | Gelände, Gebäude, Stadt und Bäume, gebaut von `werkzeuge/gelaende.mjs` |
 | `js/welt.js`, `boeden.js` | Bodenhöhe, Hindernisse, Bodenbelag; Treppen, Wehrgang und Lauben über dem Gelände |
@@ -164,7 +174,8 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/worte.mjs`: ob die Zeilen am richtigen Ort kommen, sich nicht drängeln und sich lesen und bereden lässt, was da ist
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
 - `test/raeume.mjs`: die Toten in den Räumen: Verteilung beim Durchgehen, Aufstehen von der Bank, Erschlagene an der Tafel, die verriegelte Tür
+- `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, und steht keine fremde Mauer in einem Raum?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
-- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1`, `2` oder `3` nimmt nur einen Teil
+- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `4` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
 - `test/schau.mjs`: Bilder von festen Blickpunkten

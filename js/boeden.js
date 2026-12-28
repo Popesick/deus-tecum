@@ -1,5 +1,5 @@
 // Böden über dem Gelände: Treppen, Wehrgang, Lauben. Jeder ist ein gerader Streifen von a nach b mit einer Höhe an beiden Enden; Treppen haben Stufen. Kein DOM, damit Prüfungen und Lichtbacken in Node laufen.
-import * as P from './plan.js'; import { gang, linie, zur } from './ebene.js'; import { klemm, misch } from './zufall.js'; import { NORD, OST, RAEUME, TUEREN, TREPPE, NARREN } from './raeume.js';
+import * as P from './plan.js'; import { gang, linie, zur } from './ebene.js'; import { klemm, misch } from './zufall.js'; import { NORD, OST, RAEUME, TUEREN, TREPPE, NARREN, WENDEL, KE } from './raeume.js';
 export { linie, zur, NORD, OST };
 
 export const WEST = linie(P.HOFTREPPE.west, P.HOFTREPPE.ecke), BRUNN = linie(P.BRUNNENHAUS.a, P.BRUNNENHAUS.b), WEHR = P.WEHRGANG.p.slice(1).map((b, i) => linie(P.WEHRGANG.p[i], b));
@@ -26,11 +26,16 @@ export const BOEDEN = []; const leg = (n, a, b, halb, ya, yb, o = {}) => BOEDEN.
   const N = NARREN, r = N.r, p = r.l.p; for (let j = 0; j <= N.n; j++) { const [s, q] = N.ecken[j % 4]; leg('Narrentreppe, Podest', p(s - N.w / 2, q), p(s + N.w / 2, q), N.w / 2, N.y(j), N.y(j), { raum: r, rand: .08 }); }
   for (const { a, u, L, ya, yb } of N.laeufe) { const l = L * N.st / (N.st - 1); leg('Narrentreppe, Lauf', p(...a), p(a[0] + u[0] * l, a[1] + u[1] * l), N.w / 2, ya, yb, { st: N.st, vor: .6, nach: .3, raum: r, rand: .08 }); } }
 
+{ // Die Wendeltreppe: Kreisausschnitte statt gerader Streifen. s läuft als Bogen auf dem mittleren Halbmesser von w0 nach w1; zwei Läufe, weil sie sich anderthalbmal dreht
+  const T = WENDEL, m = NORD.p(T.s, T.q), w = (n, w0, w1, ya, yb, o = {}) => { leg(n, m, m, T.halb, ya, yb, { raum: T.r, rand: .08, ...o }); BOEDEN.at(-1).kreis = { w0, L: Math.abs(w1 - w0), dir: Math.sign(w1 - w0) }; }, y = T.r.y, halb = T.bis - T.grad * T.st / 2, ym = (y + T.y(0)) / 2;
+  w('Kellertreppe, oben', T.oben[1], T.oben[0], T.y(0), T.y(0)); w('Kellertreppe, unten', T.unten[0], T.unten[1], y, y); w('Kellertreppe, Lauf 1', T.bis, halb, y, ym, { st: T.st / 2, vor: .55, nach: .55 }); w('Kellertreppe, Lauf 2', halb, T.von, ym, T.y(0), { st: T.st / 2, vor: .1, nach: .55 }); }
+
 /* Rasterkiste: Welche Streifen liegen in der Nähe? */
 const Z = 4, kiste = new Map(); for (const b of BOEDEN) { const r = Math.max(b.halb, b.vor, b.nach) + 1.4; for (let i = Math.floor((Math.min(b.a[0], b.b[0]) - r) / Z); i <= Math.floor((Math.max(b.a[0], b.b[0]) + r) / Z); i++) for (let j = Math.floor((Math.min(b.a[1], b.b[1]) - r) / Z); j <= Math.floor((Math.max(b.a[1], b.b[1]) + r) / Z); j++) { const k = i * 4096 + j; (kiste.get(k) || kiste.set(k, []).get(k)).push(b); } }
 export const dort = (x, y) => kiste.get(Math.floor(x / Z) * 4096 + Math.floor(y / Z));
 // d: Abstand vom Rand nach innen, s: Meter von a aus
-export const lage = (b, x, y) => { const g = gang(x, y, b); return { d: Math.min(b.halb - Math.abs(g.q), g.s + b.vor, g.L + b.nach - g.s), s: g.s, L: g.L }; };
+const GRAD = 180 / Math.PI, imKreis = (b, x, y) => { const T = WENDEL, g = zur(x, y, NORD), s = g.s - T.s, q = g.q - T.q, k = b.kreis, m = T.mitte / GRAD; let a = ((k.dir * (Math.atan2(q, s) * GRAD - k.w0)) % 360 + 360) % 360; if (a > k.L + (360 - k.L) / 2) a -= 360; return { d: Math.min(T.halb - Math.abs(s), T.halb - Math.abs(q), Math.hypot(s, q) - T.kern, a * m + b.vor, (k.L - a) * m + b.nach), s: a * m, L: k.L * m }; };
+export const lage = (b, x, y) => { if (b.kreis) return imKreis(b, x, y);  const g = gang(x, y, b); return { d: Math.min(b.halb - Math.abs(g.q), g.s + b.vor, g.L + b.nach - g.s), s: g.s, L: g.L }; };
 export const hoch = (b, g, glatt) => { if (!b.st) return misch(b.ya, b.yb, klemm(g.s / g.L)); const r = (b.yb - b.ya) / b.st; return glatt ? klemm(b.ya + (b.yb - b.ya) * g.s / g.L + r / 2, b.ya, b.yb) : g.s <= 0 ? b.ya : b.ya + r * Math.min(b.st, Math.floor(g.s / g.L * b.st) + 1); };
 
 /* Netz der Wege über die Böden: Knoten sind die Enden der Streifen und die Stellen, an denen sie einander berühren; am Boden führen Einstiege hinein */

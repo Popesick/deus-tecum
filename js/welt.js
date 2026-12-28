@@ -3,7 +3,7 @@
 import * as P from './plan.js';
 import * as B from './boeden.js';
 import { gang, strecke } from './ebene.js';
-import { LICHTER, TUEREN, RAUM, verstellt, drinnen as imHaus, imRaum } from './raeume.js';
+import { LICHTER, TUEREN, RAUM, NORD, KE, verstellt, drinnen as imHaus, imRaum, imKeller } from './raeume.js';
 import { klemm, sanft, misch, fbm } from './zufall.js';
 
 export { SONNE } from './stimmung.js';
@@ -26,7 +26,7 @@ const umland = (x, z) => { const F = D.U, u = klemm((x - F.x0) / F.s, 0, F.nx - 
 export const imFeinen = (x, z, r = 0) => { const F = D.F; return x >= F.x0 + r && x <= F.x0 + (F.nx - 1) * F.s - r && z >= F.z0 + r && z <= F.z0 + (F.nz - 1) * F.s - r; };
 export const gelaende = (x, z) => imFeinen(x, z) ? lesen(x, z) : umland(x, z);
 const BR = P.BRUECKE; export const bruecke = (x, z) => { const g = gang(x, -z, BR); if (g.s < -.6 || g.s > g.L + .9 || Math.abs(g.q) > BR.halb + .4) return null; return { y: misch(BR.ya, BR.yb, klemm(g.s / g.L)), rand: BR.halb - Math.abs(g.q), s: g.s, L: g.L }; };
-const unten = (x, z, y) => { const g = gelaende(x, z), b = bruecke(x, z); return b && y > b.y - 1.4 ? Math.max(g, b.y) : g; };
+const unten = (x, z, y) => { if (y < 9.2 && imKeller(x, -z, y)) return -99; /* im Keller gibt es kein Gelände */ const g = gelaende(x, z), b = bruecke(x, z); return b && y > b.y - 1.4 ? Math.max(g, b.y) : g; };
 // Mit einer Höhe gefragt, zählen auch Treppen, Wehrgang und Lauben: der höchste Boden, der nicht über y liegt. glatt: Treppen als Rampe, sonst mit Stufen
 export const hoehe = (x, z, y = 1e9, glatt = false) => { let m = unten(x, z, y); if (y < 1e8) for (const b of B.dort(x, -z) || []) { const g = B.lage(b, x, -z); if (g.d < (glatt ? -.02 : -b.rand)) continue; const h = B.hoch(b, g, glatt); /* ein Fuß darf etwas über den Rand ragen */ if (h <= y + .12 && h > m) m = h; } return m; };
 /* Abstand zum nächsten Hindernis in Metern, höchstens 5; negativ heißt: drin */
@@ -37,11 +37,18 @@ const frei = (x, z, y) => { const b = bruecke(x, z); if (b && b.s > 0 && b.s < b
 export const abstand = (x, z, y = 1e9) => { let d = 9; const l = y < 1e8 && B.dort(x, -z); if (l) { let m = -9; for (const b of l) { const g = B.lage(b, x, -z); if (g.d < -1.2 || g.d <= m) continue; const h = B.hoch(b, g, true); if (h <= y + .12 && h >= y - 2) m = g.d; } if (m > -9) d = unten(x, z, y) >= y - 1.1 ? Math.max(m, amBoden(x, z, y)) : m; } if (d === 9) d = amBoden(x, z, y); if (y < 1e8) d = Math.min(d, verstellt(x, -z, y)); /* Möbel und Pfeiler */
   if (GITTER.h < 1.75 && Math.abs(x - GITTER.x) < 4 && Math.abs(z - GITTER.z) < 4 && (y > 1e8 || Math.abs(y - GITTER.y - .5) < 2.5)) d = Math.min(d, strecke(x, z, ...GITTER.enden).d - .07);
   if (y < 1e8 && Math.abs(x - RIEGEL.x) < 3 && Math.abs(z - RIEGEL.z) < 3 && Math.abs(y - RIEGEL.y - .5) < 2.2) d = Math.min(d, strecke(x, z, [RIEGEL.x, RIEGEL.z], RIEGEL.ende()).d - .06);
+  if (y < 9 && Math.abs(x - KELLERTUER.x) < 3 && Math.abs(z - KELLERTUER.z) < 3 && Math.abs(y - KELLERTUER.y - .5) < 2.2) d = Math.min(d, strecke(x, z, [KELLERTUER.x, KELLERTUER.z], KELLERTUER.ende()).d - .06);
+  if (y < 4.2 && y > KE - .5 && Math.hypot(x - FASSTOR.tuer[0], z - FASSTOR.tuer[1]) < 8 && imKeller(x, -z, y)) d = Math.min(d, amFass(x, z));
   if (Math.abs(x - TUER.x) < 3 && Math.abs(z - TUER.z) < 3 && (y > 1e8 ? TUER.auf < .5 : Math.abs(y - TUER.y - .5) < 2.2)) { const e = TUER.ende(); d = Math.min(d, strecke(x, z, [TUER.x, TUER.z], e).d - .06); } if (Math.abs(x - TORSPERRE[0][0]) < 6 && Math.abs(z - TORSPERRE[0][1]) < 6 && (y > 1e8 || y < 9)) d = Math.min(d, strecke(x, z, ...TORSPERRE).d - .32); return d; };
 /* Tür des Brunnenhauses. auf: 0 zu, 1 offen; ihr Blatt ist ein Hindernis, das sich mitdreht */
 export const TUER = (() => { const H = P.BRUNNENHAUS, l = B.BRUNN, k = H.tuer.s + H.tuer.b / 2 + .02, p = l.p(k, .03), breit = H.tuer.b + .08, WEIT = 2.93; return { x: p[0], z: -p[1], y: H.y, breit, auf: 0, soll: 0, warte: 0, klemmt: false, winkel: () => TUER.auf * WEIT, ende: () => { const w = TUER.auf * WEIT, c = -Math.cos(w), s = Math.sin(w); return [p[0] + (l.u[0] * c + l.n[0] * s) * breit, -(p[1] + (l.u[1] * c + l.n[1] * s) * breit)]; }, mitte: (() => { const m = l.p(H.tuer.s); return [m[0], -m[1]]; })() }; })();
 /* Die Tür vom Rittersaal zur Laube: Innen liegt ein Balken davor. Wer ihn einmal weggenommen hat, hat einen kurzen Weg in den Hof. zu: Der Balken liegt noch; weg: 0 bis 1, so weit ist er schon beiseitegestellt */
 export const RIEGEL = (() => { const t = TUEREN.find(t => t.riegel), n = t.na, d = [n[1], -n[0]], p = [t.a[0] + d[0] * (t.b / 2 + .03) + n[0] * .04, t.a[1] + d[1] * (t.b / 2 + .03) + n[1] * .04], breit = t.b + .08, WEIT = 1.92; return { x: p[0], z: -p[1], y: t.y, h: t.h, b: t.b, breit, auf: 0, soll: 0, warte: 0, klemmt: false, zu: true, weg: 0, mitte: [t.a[0], -t.a[1]], n: [n[0], -n[1]], d: [d[0], -d[1]], ende: () => { const w = RIEGEL.auf * WEIT, c = -Math.cos(w), s = Math.sin(w); return [p[0] + (d[0] * c + n[0] * s) * breit, -(p[1] + (d[1] * c + n[1] * s) * breit)]; }, innen: o => (o.x - t.a[0]) * n[0] - (o.z + t.a[1]) * n[1] }; })();
+/* Die Tür im Gewölbe, hinter der es in den Keller geht. zu: abgeschlossen; den Schlüssel hat die Herzogin. Sie schwingt ins Gewölbe */
+export const KELLERTUER = (() => { const t = TUEREN.find(t => t.keller), n = t.na, d = [n[1], -n[0]], p = [t.a[0] + d[0] * (t.b / 2 + .03) + n[0] * .04, t.a[1] + d[1] * (t.b / 2 + .03) + n[1] * .04], breit = t.b + .08, WEIT = 1.78; return { x: p[0], z: -p[1], y: t.y, h: t.h, b: t.b, breit, auf: 0, soll: 0, warte: 0, klemmt: false, zu: true, mitte: [t.a[0], -t.a[1]], n: [n[0], -n[1]], d: [d[0], -d[1]], ende: () => { const w = KELLERTUER.auf * WEIT, c = -Math.cos(w), s = Math.sin(w); return [p[0] + (d[0] * c + n[0] * s) * breit, -(p[1] + (d[1] * c + n[1] * s) * breit)]; } }; })();
+/* Das größte Fass im Vorratskeller: Es liegt vor der Tür zum vergessenen Gang und lässt sich zur Seite rollen. weg: 0 davor, 1 daneben; schiebt: gerade in Bewegung */
+export const FASSTOR = (() => { const t = TUEREN.find(t => t.geheim), q = -8.55, r = 1.1; return { s: [-7.5, -5.65], r, von: q, nach: q + 2.36, weg: 0, schiebt: false, y: KE, tuer: [t.a[0], -t.a[1]], q: () => FASSTOR.von + (FASSTOR.nach - FASSTOR.von) * FASSTOR.weg, ort: (v = .5) => { const p = NORD.p(misch(FASSTOR.s[0], FASSTOR.s[1], v), FASSTOR.q()); return { x: p[0], y: KE + r, z: -p[1] }; } }; })();
+const amFass = (x, z) => { const F = FASSTOR, g = B.zur(x, -z, NORD), a = Math.max(F.s[0] - g.s, g.s - F.s[1]), b = Math.abs(g.q - F.q()) - F.r * .92; return a > 0 || b > 0 ? Math.hypot(Math.max(a, 0), Math.max(b, 0)) : Math.max(a, b); };
 /* Fallgitter im Haupttor. h: so hoch schwebt seine Unterkante. u zeigt in die Burg hinein, q quer zum Gang. Erst wenn es fast unten ist, versperrt es den Weg */
 export const GITTER = (() => { const G = P.GITTER, T = P.TORE[G.tor], L = Math.hypot(T.b[0] - T.a[0], T.b[1] - T.a[1]), u = [(T.b[0] - T.a[0]) / L, -(T.b[1] - T.a[1]) / L], q = [u[1], -u[0]], x = T.a[0] + u[0] * G.tief, z = -T.a[1] + u[1] * G.tief, b = T.breite / 2 + .25; return { x, z, y: misch(T.ya, T.yb, G.tief / L), u, q, h: G.offen, v: 0, los: false, bebt: 0, enden: [[x + q[0] * b, z + q[1] * b], [x - q[0] * b, z - q[1] * b]], lage: (X, Z) => ({ s: (X - x) * u[0] + (Z - z) * u[1], q: (X - x) * q[0] + (Z - z) * q[1] }), ort: (s, w) => [x + u[0] * s + q[0] * w, z + u[1] * s + q[1] * w] }; })();
 /* Das Seil an der Haspel, das es oben hält. da: noch ganz; t: Sekunden seit dem Schnitt; gleich: Der Hieb ist unterwegs */
@@ -70,7 +77,7 @@ export const verdeckt = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), 
 
 // Worauf steht man? null: am Boden, sonst 'holz' oder 'stein'
 /* Wie stark es an einem Ort hallt: Torgänge ganz, Brunnenhaus, Treppenhaus und Lauben etwas */
-export const hallig = (x, z, y = 0) => { const t = imTor(x, z); if (t > .9) return t; const r = y > 5 && imRaum(x, -z, y); if (r) return r.hall; const b = B.zur(x, -z, B.BRUNN), n = B.zur(x, -z, B.NORD); let m = b.s > .2 && b.s < 3.5 && b.q < 0 && b.q > -2.7 && y < 9 ? .55 : 0; if (n.s > -3 && n.s < P.HOFTREPPE.lang && n.q > 0 && n.q < P.HOFTREPPE.tief) m = .45; else { const w = worauf(x, z, y); if (w === 'stein') m = .3; } return Math.max(t, m); };
+export const hallig = (x, z, y = 0) => { const t = imTor(x, z); if (t > .9) return t; const r = (y > 5 || imKeller(x, -z, y)) && imRaum(x, -z, y); if (r) return r.hall; const b = B.zur(x, -z, B.BRUNN), n = B.zur(x, -z, B.NORD); let m = b.s > .2 && b.s < 3.5 && b.q < 0 && b.q > -2.7 && y < 9 ? .55 : 0; if (n.s > -3 && n.s < P.HOFTREPPE.lang && n.q > 0 && n.q < P.HOFTREPPE.tief) m = .45; else { const w = worauf(x, z, y); if (w === 'stein') m = .3; } return Math.max(t, m); };
 /* Im Inneren der Burg, wo kein Nebel zieht und kein Regen tropft */
 export const drinnen = (x, z, y) => imHaus(x, -z, y);
 export const worauf = (x, z, y) => B.steht(x, -z, y)?.art || null;

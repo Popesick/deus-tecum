@@ -27,7 +27,7 @@ export class Meute {
   get lebend() { return this.alle.filter(z => z.lebt); }
   get lebendG() { return this.alle.filter(z => z.lebt && !z.posten); } // ohne die Bewohner
   /* Nie mehr als zwei schlagen zugleich, in der Hatz drei, und nie zwei im selben Augenblick */
-  darf(z) { if (z.gegner) return this.soeller.darf(z); const J = this.hatz.jagt; if (this.schlag > 0 || this.alle.filter(x => x !== z && !x.gegner && x.zustand === 'schlaegt').length > (J ? 2 : 1)) return false; this.schlag = J ? .32 : .45; return true; }
+  darf(z) { if (z.gegner) return this.soeller.darf(z); if (z.posten?.fass && !z.posten.fass.weg) return false; /* wer ein Pulverfass trägt, beißt nicht: js/pulver.js */ const J = this.hatz.jagt; if (this.schlag > 0 || this.alle.filter(x => x !== z && !x.gegner && x.zustand === 'schlaegt').length > (J ? 2 : 1)) return false; this.schlag = J ? .32 : .45; return true; }
   stelle(o, dreh, zustand = 'steht') { const z = this.gaeste.filter(x => !x.lebt).sort((a, b) => (b.zustand === 'weg') - (a.zustand === 'weg') || b.t - a.t)[0]; if (!z) return null; z.neu(o.x, o.z, dreh, o.y); z.zustand = zustand; z.pause = 1e9; return z; } // ist keiner frei, steht der auf, der am längsten liegt
   /* Auftritte: Ist der Spieler weit genug oder hat er eine Axt genommen, kommen die Nächsten. Wer noch keinen Platz hat, wartet. */
   wo(w) { return w.gang ? platz(w.gang) : { x: w.ort[0], z: -w.ort[1], y: hoehe(w.ort[0], -w.ort[1], w.ort[2] ?? 1e9) }; }

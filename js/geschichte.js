@@ -1,7 +1,7 @@
 // Wann wer was sagt: Diese Datei schaut fünfmal in der Sekunde nach, wo Kastl steht und was um ihn herum geschieht, und gibt dem Sprecher die passende Zeile.
 // Alles Gesprochene steht in worte.js. REGELN sind die Zeilen, die an einem Ort oder in einer Lage kommen, jede einmal. Dazu kommen Ereignisse (melde) und was sich mit E tun lässt (anlass: reden, lesen, klopfen, rütteln).
 import { fortschritt } from './meute.js';
-import { LEITER, GITTER, FUNDE, RIEGEL } from './welt.js';
+import { LEITER, GITTER, FUNDE, RIEGEL, KELLERTUER, FASSTOR } from './welt.js';
 import { BRUNN } from './boeden.js';
 import { TORE, KRATER, HATZ, ZETTEL, EIMER } from './plan.js';
 import { RAUM, GEBIETE, imRaum } from './raeume.js';
@@ -17,6 +17,8 @@ const ANKUNFT = [...bis('K4_ANK', 1, 5), .8, 'K4_ANK_09', 'K4_ANK_10', 'K4_ANK_1
 
 /* Orte, die Kastl ansehen kann */
 const BILDNIS = [ort('rittersaal', 8.12, -13.4, 2.1), ort('rittersaal', 8.12, -5.6, 2.1)], GEWAND = ort('weisser', 28.6, -12.2, 1.2), HERD = ort('kueche', 9, -9, 1), BRATEN = ort('kueche', 4.3, -12.4, .9), HOCHTAFEL = ort('duernitz', 30.4, -10.7, 1), ALTAR = ort('kapelle', 7.2, -10.3, 1.2), BETT = ort('stube', 41.6, -14.2, .8), SOELLERTUER = ort('vorraum', 43.2, -5.9, 1.2), FEUER = punkt([31.5, -121]);
+/* Der Keller: Schreiber und Schilder, die Spuren im Staub, die Tür hinter dem größten Fass */
+const KELLER = GEBIETE.find(g => g.tief).raeume, SCHREIBER = ort('archiv', -9.78, 3.6, 1), SCHILD = [ort('stollen', .7, -7.85, 1.4), ort('stollen2', 5.65, -.7, 1.4)], SPUR = ort('vorrat', -15.4, -4.35, 0), GEHEIM = ort('vorrat', -5.6, -8.4, 1), FAESSER = ort('vorrat', -15.75, -9.2, 1);
 
 const EIMERORT = (() => { const p = BRUNN.p(EIMER.s, EIMER.q); return { x: p[0], y: 5.6, z: -p[1] }; })();
 
@@ -44,6 +46,11 @@ export const REGELN = [
   R(['N_KAM_01', .3, 'N_KAM_02'], k => k.soeller === 'tobt', { egal: true, vor: 1 }), R(['N_KAM_03', 'N_KAM_04', 'N_KAM_05'], k => k.soeller === 'kampf', { egal: true, vor: .4 }),
   R(k => [...bis('K3_SOE', 2, 4), ...(k.wachen < 4 ? [.8, 'N_KAM_08'] : [])], k => k.soeller === 'gehalten' && k.seitSieg > 2.5 && k.wachen > 0 && (k.raum === 'vorraum' || k.raum === 'flez' || k.raum === 'stube' || k.raum === 'soeller'), { solange: k => ['vorraum', 'flez', 'stube', 'soeller', null].includes(k.raum) }), R('K3_SOE_01', k => k.soeller === 'gehalten' && k.raum === 'vorraum' && k.bei(SOELLERTUER, 2.6), { nachher: true }),
   R(k => [...ANKUNFT.map(i => i === 'K4_ANK_10' && k.wachen < 4 ? 'N_ANK_10' : i === 'K4_ANK_02' && !k.wachen ? 0 : i), ...(k.sauber && !k.hat('K4_AUF_03') ? ['K4_AUF_01', 'K4_AUF_02', ...bis('K4_FER', 1, 6), 'K4_AUF_04', 'K4_AUF_05', 'K4_AUF_06'] : AUFTRAG.filter(i => i !== 'K4_AUF_09' || k.hat('K3_INN_04')))], k => k.soeller === 'gehalten' && k.raum === 'soeller', { solange: k => k.raum === 'soeller' || (k.raum === null && k.y > 13) }),
+  // Der Keller
+  R('K4_SCH_05', k => k.raum === 'wendel' && k.y < 4.3, { nach: 'K4_SCH_04' }), R('K5_KEL_01', k => k.raum === 'vorrat' && k.sieht(FAESSER, 9, .3, true), { egal: true, vor: .6 }), R('K5_KEL_03', k => k.fass && k.fass.d < 8.5 && k.sieht(k.fass.z.o, 9, .6, true), { egal: true }), R('K5_KEL_06', k => k.fass && k.fass.d < 11 && k.sieht(k.fass.z.o, 12, .6, true), { egal: true, nach: 'K5_KEL_05' }),
+  R('K5_KEL_07', k => k.raum === 'vorrat' && k.bei(SPUR, 2.4) && k.ruhig > 1.5, { nach: 'K5_KEL_01' }), R('K5_KEL_08', k => k.raum === 'vorrat' && k.sieht(GEHEIM, 3.4, .55, true) && k.ruhig > 1.5, { nach: 'K5_KEL_01' }),
+  R('K5_ARC_01', k => k.raum === 'archiv', { vor: .8 }), R('K5_ARC_02', k => k.raum === 'archiv' && k.schreiber === 'schreibt' && k.sieht(SCHREIBER, 7.5, .7, true), { nach: 'K5_ARC_01', egal: true }), R('K5_ARC_03', k => k.raum === 'archiv' && k.schreiber === 'tot', { nach: 'K5_ARC_01', egal: true, vor: 1.2 }),
+  R('K5_GAN_01', k => k.raum === 'stollen' && !k.riss && k.s < -2.1, { egal: true }), R('K5_GAN_02', k => k.raum === 'stollen' && k.sieht(SCHILD[0], 2.8, .6)), R('K5_GAN_04', k => k.raum === 'stollen2' && k.sieht(SCHILD[1], 2.8, .6)),
   // Beim Säubern
   R('K4_SAU_07', k => k.raum && k.leer(k.raum) && k.ruhig > 4 && k.wieder && k.beauftragt),
 ];
@@ -57,9 +64,11 @@ export class Geschichte {
   get redet() { return this.sprecher.redet; }
   get beauftragt() { return this.sprecher.hat('K4_AUF_03') || this.sprecher.hat('K4_FER_01'); }
   get schluessel() { return this.merk.has('schluessel'); } // den Schlüssel zum Brunnenhaus rückt der Herzog erst nach dem Keller heraus (Kapitel 5)
-  get sauber() { return GEBIETE.every(g => g.zu || this.sauberWar.has(g.n)); } // alles, wo man hinkommt
+  get sauber() { return GEBIETE.every(g => g.zu || g.tief || this.sauberWar.has(g.n)); } // alles, wo man hinkommt; der Keller zählt extra
+  /* Sitzt der Schreiber noch über seinen Blättern? 'schreibt', 'wach' oder 'tot' */
+  schreiber() { const p = this.schreiberposten ||= this.meute()?.bewohner.posten.find(p => p.raum === 'archiv' && p.auf); return !p ? '' : p.tot ? 'tot' : p.z?.lebt && !p.z.lauert ? 'wach' : 'schreibt'; }
   /* Gebiete: gesäubert ist, wo jeder, der dort hingehört, erschlagen ist */
-  gebiete() { const P = this.meute()?.bewohner.posten || []; return GEBIETE.map(g => { const l = g.zu ? [] : P.filter(p => g.raeume ? g.raeume.includes(p.raum) : p.zone === g.zone && !p.raum); return { ...g, alle: l.length, uebrig: l.filter(p => !p.tot).length, l }; }); }
+  gebiete() { const P = this.meute()?.bewohner.posten || []; return GEBIETE.map(g => { if (g.tief && KELLERTUER.zu) g = { ...g, zu: 'verschlossen' }; const l = g.zu ? [] : P.filter(p => g.raeume ? g.raeume.includes(p.raum) : p.zone === g.zone && !p.raum); return { ...g, alle: l.length, uebrig: l.filter(p => !p.tot).length, l }; }); }
   lage() {
     const I = this.ich, M = this.meute(), S = this.sprecher, L = M.soeller, B = M.bewohner, g = this, raum = imRaum(I.x, -I.z, I.y + .3)?.n || null, H = L.lage;
     const wach = M.lebend.filter(z => !z.lauert && !z.ziel && !z.gegner && Math.abs(z.yo - I.y) < 2.6).map(z => [z, weit(z.o, I)]).sort((a, b) => a[1] - b[1]), nah = wach[0]?.[1] ?? 99, front = z => (-Math.sin(I.dreh) * (z.x - I.x) - Math.cos(I.dreh) * (z.z - I.z)) / (weit(z, I) || 1);
@@ -68,7 +77,7 @@ export class Geschichte {
     return this.k = { x: I.x, y: I.y, z: I.z, s, neig: I.neig, raum, zeit: this.zeit, unten: I.y < 7 && !raum, steht: STEIG.t < 0, f: fortschritt(I), nah, um: wach.filter(w => w[1] < 4.2).length, oben: wach.filter(w => w[0].yo > 6.5 && w[1] < 30).length, gast: wach.find(w => w[0] !== M.alle[0] && front(w[0].o) > .2)?.[1] ?? 99, holtAus: wach.some(w => w[1] < 2.6 && w[0].zustand === 'schlaegt'), ruhig: this.ruhig, erlegt: this.erlegt, brot: this.held.gepaeck.brot > 0,
       mitBogen: this.kampf.was === 'bogen' && this.kampf.bogen.da, pfeile: this.kampf.bogen.pfeile, geschossen: this.merk.has('geschossen'), burghof: !raum && G.s > 2.5 && I.z < 40 && I.y > 4 && I.y < 7 && GITTER.los, vorbei: M.hatz.lage === 'gerettet' || M.hatz.jagt, weise: M.hatz.lage === 'lauert', riegel: amRiegel(I),
       kniend: kap.filter(p => p.z?.lebt && p.z.lauert && p.tut === 'kniet').length, kniendAlle: kap.filter(p => !p.tot && p.tut === 'kniet').length, wachInKapelle: kap.filter(p => p.z?.lebt && !p.z.lauert).length, kapelleSchlaeft: !this.merk.has('kapelle-wach'), sitzend: B.posten.filter(p => p.raum === 'duernitz' && p.z?.lebt && p.z.lauert && p.auf).length,
-      soeller: H, seitSieg: this.seitSieg, wachen: Object.values(L.wache).filter(m => m.lebt).length, sauber: this.sauber, beauftragt: this.beauftragt, wieder: this.wieder, friede,
+      fass: this.keller?.pulver.naechster || null, riss: this.keller?.riss, schreiber: this.schreiber(), soeller: H, seitSieg: this.seitSieg, wachen: Object.values(L.wache).filter(m => m.lebt).length, sauber: this.sauber, beauftragt: this.beauftragt, wieder: this.wieder, friede,
       hat: id => S.hat(id), war: m => g.merk.has(m), punkt: ([x, z]) => ({ x, z }), bei: (p, d) => weit(p, I) < d, leer: n => B.posten.some(p => p.raum === n) && B.posten.every(p => p.raum !== n || p.tot),
       sieht: (p, d, eng, flach) => { const dx = p.x - I.x, dy = flach ? 0 : p.y - I.y - 1.6, dz = p.z - I.z, l = Math.hypot(dx, dy, dz) || 1, c = flach ? 1 : Math.cos(I.neig); return Math.hypot(dx, dz) < d && (l < .6 || (-Math.sin(I.dreh) * c * dx + (flach ? 0 : Math.sin(I.neig)) * dy - Math.cos(I.dreh) * c * dz) / l > eng); } }; }
   schritt(dt) {
@@ -76,23 +85,25 @@ export class Geschichte {
     /* Kapelle: Wer den Altar erreicht hat, ohne dass einer aufgestanden ist, darf stolz sein */
     if (k.raum === 'kapelle') { if (k.wachInKapelle) this.merk.add('kapelle-wach'); if (k.s > 5.2) this.merk.add('kapelle-altar'); }
     if (k.raum && k.raum !== this.raumWar) { const n = this.zuletztRaum[k.raum]; this.wieder = n !== undefined && this.zeit - n > 60; } if (k.raum) { this.zuletztRaum[k.raum] = this.zeit; this.raumWar = k.raum; }
-    this.saeubern(k); if (I.aus >= 0) return;
+    this.saeubern(k); M.soeller.schickt = S.hat('K4_FER_06'); if (S.hat('K4_SCH_04') && KELLERTUER.zu && !S.redet) this.keller?.oeffne(); if (I.aus >= 0) return;
     if (!S.redet || S.jetzt?.zufall) for (const r of REGELN) { const ids = typeof r.sagt[0] === 'function' ? r.sagt[0](k) : r.sagt; const offen = ids.filter(i => typeof i === 'string' && !S.hat(i)); if (!offen.length || (r.nach && !S.hat(r.nach)) || (!r.egal && k.ruhig < .6) || !r.wenn(k)) continue; if (S.sag(ids, { vor: r.vor, solange: r.solange && (() => r.solange(this.lage())) })) return; }
     /* Sprüche */
     const wund = I.wund; if (wund > .7) { if (!S.hat('WG_LEB_02') ? S.sag('WG_LEB_02') : S.zufall('not', GRUPPEN.not)) return; } else if (k.um >= 4) S.zufall('umzingelt', GRUPPEN.umzingelt); else if (this.kampf.fern > .9) S.zufall('abwehr', GRUPPEN.abwehr);
     const still = Math.hypot(I.vx, I.vz) < .1 && Math.abs(I.dreh - (this.dreh ?? 0)) < .01; this.dreh = I.dreh; this.unbewegt = still && k.ruhig > 5 ? this.unbewegt + .2 : 0; if (this.unbewegt > 45 && k.raum !== 'kapelle') { this.unbewegt = 0; S.zufall('leer', GRUPPEN.leer); } }
   saeubern(k) { const S = this.sprecher, B = this.meute().bewohner; for (const g of this.gebiete()) { if (!g.alle || this.sauberWar.has(g.n)) continue;
       /* Die letzten drei eines Gebiets verstecken sich nicht, sie kommen */
-      if (g.uebrig && g.uebrig <= 3 && this.beauftragt && (g.raeume ? g.raeume.includes(k.raum) : k.burghof)) { const l = g.l.filter(p => p.z?.lebt && p.z.lauert); for (const p of l) B.wecken(p.z); if (l.length && g.uebrig === 3) S.sag('K4_SAU_02', { vor: .8 }); }
-      if (g.uebrig) continue; this.sauberWar.add(g.n); const n = this.sauberWar.size; this.gesaeubert?.(g.n, n, GEBIETE.length); if (!this.beauftragt) continue; S.sag(this.sauber ? 'K4_SAU_06' : !S.hat('K4_SAU_01') ? 'K4_SAU_01' : n >= GEBIETE.length / 2 && !S.hat('K4_SAU_05') ? 'K4_SAU_05' : S.hat('K4_SAU_03') ? 'K4_SAU_04' : 'K4_SAU_03', { vor: 1.8 }); } }
+      if (g.uebrig && g.uebrig <= 3 && this.beauftragt && !g.tief && (g.raeume ? g.raeume.includes(k.raum) : k.burghof)) { const l = g.l.filter(p => p.z?.lebt && p.z.lauert); for (const p of l) B.wecken(p.z); if (l.length && g.uebrig === 3) S.sag('K4_SAU_02', { vor: .8 }); }
+      if (g.uebrig) continue; this.sauberWar.add(g.n); const n = this.sauberWar.size; this.gesaeubert?.(g.n, n, GEBIETE.length); if (!this.beauftragt) continue; S.sag(this.sauber && !g.tief ? 'K4_SAU_06' : !S.hat('K4_SAU_01') ? 'K4_SAU_01' : n >= GEBIETE.length / 2 && !S.hat('K4_SAU_05') ? 'K4_SAU_05' : S.hat('K4_SAU_03') ? 'K4_SAU_04' : 'K4_SAU_03', { vor: 1.8 }); } }
+  get kellerauftrag() { const S = this.sprecher, K = this.keller; if (!K || !(S.hat('K4_FER_06') || !KELLERTUER.zu)) return ''; if (KELLERTUER.zu) return 'Der Keller ist verschlossen. Die Herzogin hat einen Schlüssel, sie wartet zu ebener Erde im Gewölbe.'; if (K.amEnde) return 'Am Ende des vergessenen Ganges hämmert jemand hinter einer vernagelten Tür. Hier geht es in der nächsten Fassung weiter.'; if (FASSTOR.weg) return 'Wohin führt der vergessene Gang?'; return S.hat('K5_ARC_08') ? 'Georg ist tot. Irgendwo im Keller geht jemand umher, der noch lebt.' : 'Im Keller nachsehen, was man Kastl nicht gesagt hat.'; }
   /* Was als Nächstes zu tun ist, für die Seite im Gepäck */
-  get auftrag() { const S = this.sprecher, M = this.meute(), H = M?.soeller.lage, h = M?.hatz.lage; if (this.beauftragt) return this.sauber ? 'Alles sauber, wo man hinkommt. Bis auf den Keller.' : 'Der Herzog will die Burg gesäubert haben.'; if (H === 'gehalten') return 'Der Söller ist gerettet. Der Herzog wartet.'; if (S.hat('N_KAM_01')) return 'Vor dem Söller, hinter dem Weißen Saal, kämpft jemand.'; if (h === 'gerettet') return S.hat('K3_GAL_07') ? 'Ein Weg hinein: durch die Küche oder durch die Kapelle.' : 'Ins Haus. Irgendwo muss doch noch jemand leben.'; if (h === 'hatz') return 'Über die Brücke, und das Seil am Fallgitter kappen!'; if (S.hat('WG_ANK_02')) return 'Über den Wehrgang zur inneren Burg.'; return 'Das Tor ist vernagelt. Aber da steht eine Leiter.'; }
+  get auftrag() { const S = this.sprecher, M = this.meute(), H = M?.soeller.lage, h = M?.hatz.lage; if (this.beauftragt) return this.kellerauftrag || (this.sauber ? 'Die Burg ist sauber, bis auf den Keller. Der Herzog wartet auf dem Söller.' : 'Der Herzog will die Burg gesäubert haben.'); if (H === 'gehalten') return 'Der Söller ist gerettet. Der Herzog wartet.'; if (S.hat('N_KAM_01')) return 'Vor dem Söller, hinter dem Weißen Saal, kämpft jemand.'; if (h === 'gerettet') return S.hat('K3_GAL_07') ? 'Ein Weg hinein: durch die Küche oder durch die Kapelle.' : 'Ins Haus. Irgendwo muss doch noch jemand leben.'; if (h === 'hatz') return 'Über die Brücke, und das Seil am Fallgitter kappen!'; if (S.hat('WG_ANK_02')) return 'Über den Wehrgang zur inneren Burg.'; return 'Das Tor ist vernagelt. Aber da steht eine Leiter.'; }
 
   /* ---- Ereignisse aus dem Spiel ---- */
   melde(was, d = {}) {
     const S = this.sprecher, M = this.meute(), I = this.ich, tief = I.wund > .7, imGebet = this.k?.raum === 'kapelle';
     if (was === 'axt') S.sag(d.zahl > 1 ? 'WG_WAF_05' : 'WG_WAF_01', { vor: .5 }); else if (was === 'bogen') S.sag('WG_WAF_02', { vor: .5 }); else if (was === 'schuss') this.merk.add('geschossen'); else if (was === 'getroffen') S.sag('WG_WAF_03'); else if (was === 'pfeil') S.sag('WG_WAF_07');
-    else if (was === 'erlegt') { this.erlegt++; if (d.waechter) S.sag('WG_ERK_06', { vor: 1.8 }); if (tief || imGebet) return; if (d.sturz) S.erlegt('stoss', GRUPPEN.stoss); else if (d.womit === 'pfeil') S.erlegt('bogen', d.kopf ? ['WG_BOG_01', 'WG_BOG_04'] : d.weit > 16 ? ['WG_BOG_03', 'WG_BOG_04'] : ['WG_BOG_02', 'WG_BOG_04']); else S.erlegt('nah', GRUPPEN.nah); }
+    else if (was === 'lunte') { if (d.weit < 9) S.sag('K5_KEL_04', { vor: .1 }); } else if (was === 'knall') { if (I.aus >= 0) return; if (d.womit === 'pfeil' && d.weit > 8.5) S.sag('K5_PUK_01', { vor: 1.2 }); else if (d.nah > .45) S.sag('K5_KEL_05', { vor: 1.5 }); } else if (was === 'versengt') { /* der Knall redet für sich */ } else if (was === 'kostet') S.sag('K5_KEL_02', { vor: 1.7 }); else if (was === 'teufel') S.sag('K5_GAN_03', { vor: .35 });
+    else if (was === 'erlegt') { this.erlegt++; if (d.waechter) S.sag('WG_ERK_06', { vor: 1.8 }); if (tief || imGebet || d.womit === 'pulver') return; if (d.sturz) S.erlegt('stoss', GRUPPEN.stoss); else if (d.womit === 'pfeil') S.erlegt('bogen', d.kopf ? ['WG_BOG_01', 'WG_BOG_04'] : d.weit > 16 ? ['WG_BOG_03', 'WG_BOG_04'] : ['WG_BOG_02', 'WG_BOG_04']); else S.erlegt('nah', GRUPPEN.nah); }
     else if (was === 'verletzt') { if (S.hat('WG_ANK_05') && !S.hat('WG_ANK_08')) S.sag('WG_ANK_08'); else if (!tief && Math.random() < .5) S.zufall('treffer', GRUPPEN.treffer); }
     else if (was === 'ohnmacht') { if (!d.still) S.sofort(GRUPPEN.tod[Math.random() * 4 | 0]); else S.schweig(); } else if (was === 'erwacht') { if (S.hat('WG_TUR_03')) { if (!S.hat('WG_TUR_04')) { S.schweig(); S.sag('WG_TUR_04', { vor: .5 }); } } else S.schweig(); } else if (was === 'gitter') { S.schweig(); S.sag('K3_BRU_03', { vor: 1.8 }); }
     else if (was === 'isst') S.sag({ brot: 'WG_HEI_01', bier: 'WG_HEI_02', braten: 'WG_HEI_03', wein: 'N_WEI_01' }[d.was], { vor: .9 }); else if (was === 'kater') S.sag('N_WEI_02', { vor: .4 }); else if (was === 'schwert') S.sag('N_RUE_01', { vor: .5 }); else if (was === 'schild') S.sag('N_RUE_02', { vor: .5 }); else if (was === 'hellebarde') S.sag('N_RUE_03', { vor: .5 }); else if (was === 'ruestung') S.sag('N_RUE_04', { vor: .9 }); else if (was === 'pfeile') S.sag('N_RUE_05', { vor: .4 }); else if (was === 'satt') S.sag('WG_HEI_04');
@@ -102,14 +113,14 @@ export class Geschichte {
   /* Was gibt es hier zu tun? { art, text, wen, ids }; text mit * am Anfang ist nur ein Hinweis */
   anlass() {
     const I = this.ich, M = this.meute(), S = this.sprecher; if (I.aus >= 0 || !M) return null; const vor = (p, d, eng) => { const dx = p.x - I.x, dz = p.z - I.z, l = Math.hypot(dx, dz) || 1; return l < d && Math.abs((p.y ?? I.y) - I.y) < 2.4 && (l < .7 || (-Math.sin(I.dreh) * dx - Math.cos(I.dreh) * dz) / l > eng) ? l : 0; };
-    for (const z of ZETTELORTE()) if (!S.hat(z.sagt) && vor(z, z.weit || 1.7, .5)) return { art: 'lesen', text: z.text, ids: [z.sagt] };
+    for (const z of ZETTELORTE()) if ([z.sagt].flat().some(i => typeof i === 'string' && !S.hat(i)) && (!z.schreiber || this.schreiber() === 'tot') && vor(z, z.weit || 1.7, .5)) return { art: 'lesen', text: z.text, ids: [z.sagt].flat() };
     if (M.soeller.lage === 'gehalten' && S.hat('K4_ANK_01') && !S.redet) { let best = null, bd = 9; for (const m of M.menschen) { if (!m.lebt || !m.sichtbar) continue; const d = vor({ x: m.o.x, y: m.yo, z: m.o.z }, 2.4, .72); if (d && d < bd) { const ids = this.gespraech(m); if (ids) { bd = d; best = { art: 'reden', text: `Mit ${NAMEN[m.wer]} reden`, wen: m, ids }; } } } if (best) return best; }
     if (amRiegel(I) === 'aussen' && !S.hat('K3_GAL_07') && !S.redet && Object.values(M.soeller.wache).some(m => m.lebt)) return { art: 'klopfen', text: 'Anklopfen', ids: ['K3_GAL_01', ...bis('K3_GAL', 2, 7)] };
     if (!this.schluessel && anDerTuer(I)) { const id = ['K3_INN_02', 'K3_INN_03'].find(i => !S.hat(i)); return id ? { art: id === 'K3_INN_02' ? 'ruetteln' : 'lauschen', text: id === 'K3_INN_02' ? 'An der Tür rütteln' : 'An der Tür lauschen', ids: [id] } : { art: 'nichts', text: '*Abgeschlossen' }; }
     return null; }
   /* Was hat er als Nächstes zu sagen? */
   gespraech(m) { const S = this.sprecher, offen = ids => ids.some(i => typeof i === 'string' && !S.hat(i)) ? ids : null, erste = Object.values(this.meute().soeller.wache).find(w => w.lebt);
-    if (m.wer === 'emmeram') return offen(bis('K4_EMM', 1, 14)); if (m.wer === 'amalia') return (S.hat('K3_FUE_03') && offen(bis('K4_AMA', 1, 3))) || offen(bis('K4_AMA', 4, 6)); if (m.wer === 'ludwig') return (this.beauftragt && this.sauber && offen(bis('K4_FER', 2, 6))) || offen(bis('K4_LUD', 1, 4)); if (m === erste) return offen(['K4_SIX_01']) || offen(['K4_SIX_04']); return null; }
+    if (m.wer === 'emmeram') return offen(bis('K4_EMM', 1, 14)); if (m.wer === 'amalia') return (S.hat('K4_FER_06') && offen(bis('K4_SCH', 1, 4))) || (S.hat('K3_FUE_03') && offen(bis('K4_AMA', 1, 3))) || offen(bis('K4_AMA', 4, 6)); if (m.wer === 'ludwig') return (this.beauftragt && this.sauber && offen(bis('K4_FER', 2, 6))) || offen(bis('K4_LUD', 1, 4)); if (m === erste) return offen(['K4_SIX_01']) || offen(['K4_SIX_04']); return null; }
   tu(a = this.anlass()) { if (!a || a.art === 'nichts') return false; const S = this.sprecher, m = a.wen; if (!S.sag(a.ids, { solange: m ? () => m.lebt && weit(m.o, this.ich) < 7 : a.art === 'klopfen' ? () => weit({ x: RIEGEL.mitte[0], z: RIEGEL.mitte[1] }, this.ich) < 9 : null })) return false; this.tat?.(a.art); return true; }
 }
 export const NAMEN = { ludwig: 'dem Herzog', amalia: 'der Herzogin', emmeram: 'Pater Emmeram', hofdame: 'der Hofdame', kaemmerer: 'dem Kämmerer', sixt: 'Sixt', veit: 'Veit', lenz: 'Lenz', jobst: 'Jobst' };

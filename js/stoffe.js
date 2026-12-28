@@ -4,7 +4,7 @@ import { PI, HIMMEL, DUNST, LICHT, INNEN } from './glsl.js';
 import { OHNE_SONNE, LAMPEN } from './stimmung.js';
 
 export const U = {}; // gemeinsame Uniforms, von allen Materialien geteilt
-export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 40; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
+export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 44; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
 
 const BREIT = `#define SONNE_BREITE ${SONNE_BREITE}.
 #define SONNE_TIEFE ${SONNE_TIEFE}.
@@ -174,10 +174,11 @@ void main(){
 #elif !defined(FERN)
  for(int k=0;k<LAMPEN;k++){vec3 l=uLat[k].xyz-vP;float d2=dot(l,l),r=uLat[k].w;if(d2>r*r)continue;float d=sqrt(d2);l/=d;float gr=.20/(d+.25),n=(dot(N,l)+gr)/(1.+gr),w=durch>0.?.4:0.;if(n<=0.&&w==0.)continue;float ab=klemm(1.-pow(d/r,4.));ab*=ab/(d2+.75);float s=latS(k,vP,N0)*wesenL(k,vP,N0);vec3 S=uWarm*uLatF[k].x*ab*s;n=max(n,0.);
   licht+=S*(n+w*.5);vec3 H=normalize(V+l);float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);glanz+=S*n*D_GGX(nh,max(a,.012))*V_S(nv,n,a)*(F0+(1.-F0)*pow(klemm(1.-vh),5.))*PI;}
+ if(uIch.w>0.){vec3 l=uIch.xyz-vP;float d2=dot(l,l);if(d2<49.){float d=sqrt(d2);l/=d;float ab=klemm(1.-pow(d/7.,4.));ab*=ab/(d2+.8);vec3 S=uWarm*uIch.w*ab,H=normalize(V+l);float n=max(dot(N,l),0.),nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);licht+=S*(n*.85+.15*max(dot(N0,l),0.));glanz+=S*n*D_GGX(nh,max(a,.05))*V_S(nv,max(n,.001),a)*(F0+(1.-F0)*pow(klemm(1.-vh),5.))*PI;}} // die Laterne an Kastls Gürtel: so nah am Auge, dass man ihre Schatten nicht sähe
  float lam;vec3 G=gi(vP,N,lam);ao*=sao;licht+=(G+uWarm*lam*uLatF[0].y)*ao;
  vec3 rf=reflect(-V,N);rf=normalize(mix(rf,N,a*a));float lr=lam,frei=.8;vec3 sp=sonde(vP,rf,rau);if(uGuete>.5){vec3 Gr=gi(vP,rf,lr);frei=klemm(dot(Gr,vec3(.33))/(dot(sonde(vP,rf,1.),vec3(.33))+.02)*.85);}float so=klemm(pow(nv+ao,exp2(-16.*a-1.))-1.+ao);
 #if defined(MENSCH)||defined(WAFFE)
- {float l2,w=innen(vP);vec3 s1=sonde(vP,rf,1.),G1=gi(vP,rf,l2);G1+=uWarm*l2*uLatF[0].y;sp*=mix(vec3(1.),min(G1/(s1+.02),vec3(3.)),w);sp=mix(sp,vec3(dot(sp,vec3(.33,.5,.17)))*vec3(1.06,1.,.88),.9*w);} // drinnen spiegelt das Eisen den Kerzenschein, nicht den Nachthimmel
+ {float l2,w=innen(vP);vec3 s1=sonde(vP,rf,1.),G1=gi(vP,rf,l2);G1+=uWarm*l2*uLatF[0].y;sp*=mix(vec3(1.),min(G1/(s1+.02),vec3(3.)),w);sp=mix(sp,vec3(dot(sp,vec3(.33,.5,.17)))*vec3(1.06,1.,.88),.9*w);sp+=uWarm*uIch.w*(.050+.060*klemm(.5-.5*rf.y));} // drinnen spiegelt das Eisen den Kerzenschein, nicht den Nachthimmel
 #endif
  vec2 e=dfg(nv,rau);sp*=mix(frei,1.,metall*.35);
 #if !defined(BLATT)&&!defined(WAFFE)

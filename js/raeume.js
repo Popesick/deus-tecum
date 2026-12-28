@@ -3,15 +3,16 @@
 // Im Mittelgeschoss liegen über Kapelle und Dürnitz ein Gang mit der Empore (16), der Tanzsaal, eine Diele und zwei Kammern, über der Küche das Frauenzimmer. Auf den Plänen reicht der Weiße Saal durch beide Obergeschosse; hier trägt der Tanzsaal ihn.
 // Der Fürstenbau hat in jedem Geschoss zwei große Räume mehr, wie in den Plänen eingezeichnet. Wozu sie dienten, ist nicht überliefert; Namen und Einrichtung sind erfunden.
 // Im Westen hängen die Räume des Fürstenbaus und der Italienische Anbau mit der Narrentreppe an der inneren Treppe. Den Anbau gibt es erst seit 1575 bis 1579, hundert Jahre nach der Hochzeit; im Spiel steht er schon.
+// Der Keller unter dem Fürstenbau ist ganz erfunden: Aus dem Gewölbe führt eine Wendeltreppe zum Vorratskeller, dahinter liegen das Archiv und ein Gang, den alle vergessen haben.
 // Angenommen sind die innere Treppe, die Speisekammer, alle Raumhöhen und die Einrichtung. Kein DOM.
 import * as P from './plan.js';
 import { linie, zur } from './ebene.js'; import { misch } from './zufall.js';
 
 export const NORD = linie(P.HOFTREPPE.ecke, P.HOFTREPPE.nord), OST = linie(P.OSTGANG.a, P.OSTGANG.b);
-const EG = P.HOFTREPPE.y[0], ZW = P.HOFTREPPE.y[1], OG = P.HOFTREPPE.y[2];
+const EG = P.HOFTREPPE.y[0], ZW = P.HOFTREPPE.y[1], OG = P.HOFTREPPE.y[2]; export const KE = .9; // Fußboden des Kellers
 
 /* l: Maßlinie, s und q: von bis, y: Fußboden, h: Höhe der Decke im Scheitel.
-   decke: tonne (Kämpferhöhe k, läuft in s), kreuz (n Joche in s, m in q, Kämpfer k, rippen), balken (Abstand), kassetten; boden: platten, ziegel, sechseck, dielen; art: wie der Schritt klingt; hall: wie sehr es hallt */
+   decke: tonne (Kämpferhöhe k, läuft in s), kreuz (n Joche in s, m in q, Kämpfer k, rippen), balken (Abstand), kassetten; boden: platten, ziegel, sechseck, dielen; mauer: Backstein, auf dem noch so viel Putz sitzt (0 bis 1); art: wie der Schritt klingt; hall: wie sehr es hallt */
 export const RAEUME = Object.entries({
   flur: { l: NORD, s: [-4.7, 27], q: [-3.9, -1.2], y: EG, h: 3.55, decke: { art: 'tonne', k: 2.35 }, boden: 'platten', hall: .75 },
   kapelle: { l: NORD, s: [-5.2, 8], q: [-15.5, -5.1], y: EG, h: 8.5, decke: { art: 'kreuz', n: 3, m: 1, k: 4.6, rippen: true }, boden: 'platten', hall: 1 },
@@ -28,7 +29,7 @@ export const RAEUME = Object.entries({
   hofstube: { l: NORD, s: [-21.1, -11.1], q: [-10.8, 1.9], y: EG, h: 4.1, decke: { art: 'kreuz', n: 2, m: 2, k: 1.75 }, boden: 'platten', hall: .7, zone: 'west' },
   kanzlei: { l: NORD, s: [-21.1, -11.1], q: [-10.8, 1.9], y: ZW, h: 4.0, decke: { art: 'balken', ab: .95, unterzug: -4.45 }, boden: 'dielen', hall: .4, art: 'holz', zone: 'west' },
   zimmer: { l: NORD, s: [-21.1, -11.1], q: [-10.8, 1.9], y: OG, h: 3.6, decke: { art: 'kassetten', n: 9, m: 11 }, boden: 'dielen', hall: .35, art: 'holz', zone: 'west' },
-  gewoelbe: { l: NORD, s: [-26.4, -22.9], q: [-10.4, -2.6], y: EG, h: 3.5, decke: { art: 'tonne', k: 2.35, gemalt: true }, boden: 'ziegel', hall: .5, zone: 'west' },
+  gewoelbe: { l: NORD, s: [-26.4, -22.9], q: [-6.9, -2.6], y: EG, h: 3.5, decke: { art: 'tonne', k: 2.35, gemalt: true }, boden: 'ziegel', hall: .5, zone: 'west' },
   schreibkabinett: { l: NORD, s: [-26.4, -22.9], q: [-10.4, -2.6], y: ZW, h: 3.6, decke: { art: 'tonne', k: 2.35, gemalt: true }, boden: 'sechseck', hall: .35, zone: 'west' },
   kabinett: { l: NORD, s: [-26.4, -22.9], q: [-10.4, -2.6], y: OG, h: 3.6, decke: { art: 'tonne', k: 2.35, gemalt: true }, boden: 'sechseck', hall: .35, zone: 'west' },
   narren: { l: NORD, s: [-26.4, -22.9], q: [-2.1, 1.5], y: EG, h: OG + 2.95 - EG, decke: { art: 'gemalt' }, boden: 'ziegel', hall: .8, eigen: true, zone: 'narren' },
@@ -49,6 +50,12 @@ export const RAEUME = Object.entries({
   audienz: { l: NORD, s: [-20.5, -3.2], q: [2.7, 11.3], y: OG, h: 3.65, decke: { art: 'kassetten', n: 14, m: 7 }, boden: 'dielen', hall: .5, art: 'holz', zone: 'ost2' },
   kemenate: { l: NORD, s: [-19.8, -.4], q: [12.2, 22.9], y: OG, h: 3.6, decke: { art: 'balken', ab: .9, unterzug: 17.55 }, boden: 'dielen', hall: .3, art: 'holz', holz: 1.25, zone: 'ost2' },
   soeller: { l: OST, s: [-8.5, 2.4], q: [-13.7, -8.9], y: OG, h: 3.2, decke: { art: 'kassetten', n: 9, m: 4, dunkel: true }, boden: 'sechseck', hall: .3 },
+  // Der Keller. Die Wendeltreppe steht in einem eigenen Schacht, der oben noch über das Gewölbe reicht
+  wendel: { l: NORD, s: [-26.1, -23.2], q: [-10.4, -7.5], y: KE, h: EG + 3.3 - KE, decke: { art: 'tonne', k: EG + 2.35 - KE }, boden: 'platten', hall: .75, eigen: true, zone: 'keller', mauer: .45 },
+  vorrat: { l: NORD, s: [-21.6, -5.2], q: [-10.6, -1.4], y: KE, h: 3.5, decke: { art: 'kreuz', n: 4, m: 2, k: 1.35 }, boden: 'platten', hall: .85, zone: 'keller', mauer: .30 },
+  archiv: { l: NORD, s: [-20.6, -9.2], q: [.4, 6.8], y: KE, h: 3.35, decke: { art: 'tonne', k: 2.25 }, boden: 'ziegel', hall: .35, zone: 'keller', mauer: .72 },
+  stollen: { l: NORD, s: [-3.8, 9.6], q: [-9.3, -7.8], y: KE, h: 2.25, decke: { art: 'tonne', k: 1.45 }, boden: 'ziegel', hall: .7, zone: 'keller', mauer: .06 },
+  stollen2: { l: linie(NORD.p(11, -9.6), NORD.p(11, 2)), s: [0, 11.5], q: [-.75, .75], y: KE, h: 2.4, decke: { art: 'tonne', k: 1.86 }, boden: 'ziegel', hall: .7, zone: 'keller', mauer: .06 },
 }).map(([n, r], i) => ({ n, i, art: 'stein', ...r }));
 export const RAUM = Object.fromEntries(RAEUME.map(r => [r.n, r]));
 
@@ -98,6 +105,11 @@ export const TUEREN = [
   tuer('Flez zur Stube', ['flez', 's1', -12.6], ['stube', 's0', -12.6], 1.05, 2.05, .25),
   tuer('Stube zum Vorraum', ['stube', 'q1', 41.9], ['vorraum', 'q0', 41.9], 1.0, 2.05, .25),
   tuer('Vorraum zum Söller', ['vorraum', 's1', -5.9], ['soeller', 'q1', -3.1], 1.1, 2.1, .5),
+  tuer('Gewölbe zur Kellertreppe', ['gewoelbe', 'q0', -24.65], ['wendel', 'q1', -24.65], 1.1, 2.0, .35, { keller: true }),
+  tuer('Kellertreppe zum Vorratskeller', ['wendel', 's1', -8.95], ['vorrat', 's0', -8.95], 1.15, 2.05, .4, { stein: true }),
+  tuer('Vorratskeller zum Archiv', ['vorrat', 'q1', -18.6], ['archiv', 'q0', -18.6], 1.2, 2.1, .45, { stein: true, blatt: [1, 'archiv'] }),
+  tuer('Vorratskeller zum vergessenen Gang', ['vorrat', 's1', -8.55], ['stollen', 's0', -8.55], 1.1, 1.78, .35, { geheim: true }),
+  tuer('Knick im vergessenen Gang', ['stollen', 's1', -8.55], ['stollen2', 'q1', 1.05], 1.1, 1.8, .35),
 ].map(t => { const r = RAUM[t.von[0]], a = wand(r, t.von[1]), ta = a.t(t.von[2]), [n, x, y] = t.nach; t.y ??= r.y; t.a = a.l.p(ta); t.na = a.l.n;
   if (RAUM[n]) { const b = wand(RAUM[n], x); t.e = b.l.p(b.t(y)); t.ne = b.l.n; } else { const g = zur(...t.a, n === 'hof' ? NORD : x), l = n === 'hof' ? NORD : x; t.e = l.p(g.s, n === 'hof' ? 0 : y); t.ne = l.n; } return t; }); // a, e: Mitte der Öffnung auf beiden Seiten; na, ne: Richtung in den Raum dort
 
@@ -112,6 +124,16 @@ export const TREPPE = (() => { const r = RAUM.treppe, a = -7.12, b = -9.28, u = 
 export const NARREN = (() => { const r = RAUM.narren, w = 1.25, auge = { s: [r.s[0] + w, r.s[1] - w], q: [r.q[0] + w, r.q[1] - w] }, y = j => j <= 8 ? misch(EG, ZW, j / 8) : misch(ZW, OG, (j - 8) / 8), S = [r.s[0] + w / 2, r.s[1] - w / 2], Q = [r.q[0] + w / 2, r.q[1] - w / 2], ecken = [[S[1], Q[0]], [S[0], Q[0]], [S[0], Q[1]], [S[1], Q[1]]];
   /* Läufe: wo die erste Stufe beginnt und wo der Boden des nächsten Podests */
   const laeufe = Array.from({ length: 16 }, (_, j) => { const a = ecken[j % 4], b = ecken[(j + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { j, u, L: l - w, a: [a[0] + u[0] * w / 2, a[1] + u[1] * w / 2], ya: y(j), yb: y(j + 1) }; }); return { r, w, auge, y, ecken, laeufe, n: 16, st: 4, dick: .14, bruest: .85, oben: r.y + r.h }; })();
+
+/* Die Wendeltreppe zum Keller: Keilstufen um eine Spindel. Winkel in Grad, 0 zeigt nach s (zum Vorratskeller), 90 nach q (zum Gewölbe). Von oben (Winkel von) dreht sie sich anderthalbmal bis unten (Winkel bis).
+   oben, unten: die beiden Podeste; bei oben[0] steht eine Brüstung, bei unten[1] ist zugemauert */
+export const WENDEL = { r: RAUM.wendel, s: -24.65, q: -8.95, halb: 1.45, kern: .16, st: 22, grad: 25, von: 130, bis: 680, oben: [50, 130], unten: [-40, 40], mitte: .8 }; WENDEL.stufe = (EG - KE) / WENDEL.st; WENDEL.y = i => EG - WENDEL.stufe * i; // Stufe i (1 bis 22) beginnt bei von + (i - 1) * grad
+/* Unter der Erde: Hier zählt das Gelände nicht. Der Schacht reicht bis in das Gewölbe hinauf */
+const GRUBEN = [[[-27, -3.9], [-11.2, 7.5], 4.8], [[-4.5, 12.5], [-10, 2.7], 4.8], [[-26.12, -23.18], [-10.42, -7.35], 9.2]];
+export const imKeller = (x, y, h) => { if (h > 9.2 || h < -3) return false; const g = zur(x, y, NORD); return GRUBEN.some(([s, q, o]) => h < o && g.s > s[0] && g.s < s[1] && g.q > q[0] && g.q < q[1]); };
+/* Wirklich unter der Erde: überall im Keller, im Schacht der Treppe erst nach der ersten Kehre. Ab hier sieht man nichts mehr von der Burg */
+export const imTiefen = (x, y, h) => imKeller(x, y, h) && (h < 2.3 || (h < 4.6 && !imSchacht(x, y, .3)));
+export const imSchacht = (x, y, r = 0) => { const g = zur(x, y, NORD); return Math.abs(g.s - WENDEL.s) < WENDEL.halb + r && Math.abs(g.q - WENDEL.q) < WENDEL.halb + r; };
 
 /* ---- Möbel ---- */
 // Jedes steht als Kasten in seinem Raum: art, s, q (von bis), Höhe; rund: Mitte und Halbmesser. Dieselben Maße gelten für Bild und Hindernis. frei: kein Hindernis
@@ -141,7 +163,7 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   for (const [a, b, q] of [[-20.0, -17.2, -7.98], [-20.0, -17.2, -5.4], [-15.2, -12.4, -8.6]]) { stell('hofstube', 'tafel', [a, b], [q - .42, q + .42], .76, q === -7.98 ? {} : { leer: true }); for (const v of [-1, 1]) stell('hofstube', 'bank', [a + .1, b - .1], [q + v * .74 - .15, q + v * .74 + .15], .45); } stell('hofstube', 'tisch', [-15.2, -12.8], [-.4, .7], .82, { mit: 'geschirr' }); stell('hofstube', 'ofen', [-21.0, -19.6], [.4, 1.8], 2.6); stell('hofstube', 'kredenz', [-17.4, -14.4], [1.3, 1.85], 1.9, { wende: 2 }); for (const [s, q, r] of [[-11.6, -10.2, .38], [-11.65, -9.35, .36], [-12.45, -10.3, .33]]) rund('hofstube', 'fass', s, q, r, r * 2.7); stell('hofstube', 'scheite', [-21.0, -20.1], [-10.7, -9.4], .9);
   stell('kanzlei', 'pult', [-19.4, -18.85], [-9.9, -9.4], 1.25); stell('kanzlei', 'pult', [-16.3, -15.75], [-9.9, -9.4], 1.25); stell('kanzlei', 'pult', [-13.2, -12.65], [-9.9, -9.4], 1.25); stell('kanzlei', 'regal', [-19.6, -16.6], [1.36, 1.84], 2.0, { mit: 'buecher' }); stell('kanzlei', 'regal', [-15.6, -12.6], [1.36, 1.84], 2.0, { mit: 'buecher' }); stell('kanzlei', 'tisch', [-17.6, -15.0], [-3.4, -2.2], .76, { mit: 'wein' }); stell('kanzlei', 'zettel', [-15.75, -15.45], [-2.95, -2.6], .012, { auf: .762, frei: true, viele: 4 }); stell('kanzlei', 'stuhl', [-16.6, -16.05], [-1.9, -1.35], 1.2, { blick: 'q0' }); stell('kanzlei', 'truhe', [-21.0, -20.4], [-8.6, -7.0], .64, { laengs: true }); stell('kanzlei', 'truhe', [-21.0, -20.4], [-.9, .7], .64, { laengs: true }); for (const s of [-18.3, -13.9]) stell('kanzlei', 'pfosten', [s - .17, s + .17], [-4.62, -4.28], 3.4);
   stell('zimmer', 'bett', [-20.95, -18.6], [-10.6, -8.5], 2.4); stell('zimmer', 'ofen', [-12.6, -11.2], [.3, 1.7], 2.5); stell('zimmer', 'truhe', [-17.6, -16.0], [1.25, 1.84], .64); stell('zimmer', 'tisch', [-16.6, -14.4], [-5.6, -4.6], .76, { mit: 'wein' }); stell('zimmer', 'stuhl', [-15.8, -15.25], [-6.45, -5.9], 1.25, { blick: 'q1' }); stell('zimmer', 'stuhl', [-14.0, -13.45], [-5.4, -4.85], 1.25, { blick: 's0' }); stell('zimmer', 'truhe', [-11.75, -11.15], [-9.4, -7.8], .64, { laengs: true });
-  stell('gewoelbe', 'regal', [-26.2, -23.6], [-10.36, -9.9], 2.0); for (const [s, q, r] of [[-25.95, -7.0, .38], [-25.98, -6.15, .36]]) rund('gewoelbe', 'fass', s, q, r, r * 2.7); stell('gewoelbe', 'saecke', [-23.9, -22.98], [-8.6, -7.4], .7); stell('gewoelbe', 'truhe', [-26.32, -25.7], [-4.9, -3.4], .62, { laengs: true });
+  rund('gewoelbe', 'fass', -25.98, -6.45, .36, .97); stell('gewoelbe', 'saecke', [-23.75, -22.98], [-6.8, -5.7], .7); stell('gewoelbe', 'truhe', [-26.32, -25.7], [-4.9, -3.4], .62, { laengs: true });
   stell('schreibkabinett', 'pult', [-26.2, -25.65], [-5.9, -5.35], 1.25); stell('schreibkabinett', 'regal', [-26.2, -23.4], [-10.36, -9.9], 2.0, { mit: 'buecher' }); stell('schreibkabinett', 'stuhl', [-23.6, -23.05], [-7.6, -7.05], 1.2, { blick: 's0' }); stell('schreibkabinett', 'truhe', [-23.55, -22.96], [-9.7, -8.2], .62, { laengs: true });
   stell('kabinett', 'tisch', [-25.6, -24.2], [-8.0, -7.2], .76, { mit: 'wein' }); stell('kabinett', 'stuhl', [-25.2, -24.65], [-8.85, -8.3], 1.25, { blick: 'q1' }); stell('kabinett', 'kredenz', [-26.2, -23.4], [-10.36, -9.85], 1.9); rund('kabinett', 'standleuchter', -25.9, -4.0, .16, 1.55);
   // Mittelgeschoss. Gang und Empore: die Orgel, davor zwei Bänke
@@ -167,6 +189,17 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   // Flez, Vorraum, Stube, Söller
   stell('flez', 'kredenz', [31.95, 32.5], [-14.8, -12.2], 1.9, { laengs: true }); stell('flez', 'truhe', [32.6, 34.2], [-3.95, -3.43], .62); stell('vorraum', 'truhe', [37.4, 39.0], [-3.95, -3.43], .62); stell('vorraum', 'staender', [36.7, 37.3], [-8.5, -7.3], 1.7); stell('vorraum', 'stuhl', [42.55, 43.1], [-8.6, -8.05], 1.2, { blick: 's0' });
   stell('stube', 'bett', [40.9, 43.25], [-15.3, -13.2], 2.35); stell('stube', 'ofen', [36.6, 37.9], [-11.0, -9.8], 2.35); stell('stube', 'tisch', [38.9, 40.1], [-15.0, -14.3], .76, { mit: 'krank' }); stell('stube', 'stuhl', [39.9, 40.45], [-13.3, -12.75], 1.2, { blick: 's1' }); stell('stube', 'zettel', [39.62, 39.84], [-14.62, -14.42], .012, { auf: .772, frei: true });
+  // Vorratskeller: Weinfässer an beiden Wänden, um die Pfeiler, was sonst lagert. Das größte Fass liegt vor der Tür zum vergessenen Gang; es rollt und steht darum in welt.js
+  for (const [i, s] of [-17.6, -15.75, -13.9, -12.05, -10.2].entries()) stell('vorrat', 'lagerfass', [s - .82, s + .82], [-10.5, -9.15], 1.82, i === 1 ? { kreide: 4 } : {}); for (const [i, s] of [-15.5, -13.65, -11.8].entries()) stell('vorrat', 'lagerfass', [s - .82, s + .82], [-2.85, -1.5], 1.82, { wende: 2, kreide: i * 3 });
+  stell('vorrat', 'regal', [-21.55, -21.1], [-6.6, -3.8], 2.0, { wende: 3 }); stell('vorrat', 'regal', [-9.0, -6.4], [-1.9, -1.45], 1.75, { wende: 2 }); stell('vorrat', 'tisch', [-12.3, -10.5], [-4.95, -4.1], .76, { mit: 'wein' }); rund('vorrat', 'bottich', -12.05, -8.78, .27, .36); stell('vorrat', 'saecke', [-17.0, -16.05], [-7.2, -6.2], .7); stell('vorrat', 'scheite', [-21.5, -20.7], [-3.2, -1.6], .8);
+  for (const [s, q, r] of [[-12.65, -6.35, .37], [-14.2, -5.75, .35], [-13.7, -5.05, .33], [-8.55, -5.55, .37], [-18.2, -5.35, .36], [-18.35, -6.25, .34], [-5.75, -3.1, .38], [-5.8, -2.2, .34]]) rund('vorrat', 'fass', s, q, r, r * 2.65); stell('vorrat', 'truhe', [-10.1, -9.5], [-2.8, -1.6], .6, { laengs: true });
+  stell('vorrat', 'spuren', [-18.6, -8.0], [-9, -2], .01, { frei: true, weg: [[-18.5, -2.0], [-17.9, -4.0], [-15.4, -4.35], [-11.9, -5.75], [-10.3, -7.3], [-8.15, -7.15]] });
+  // Archiv: Regale voller Urkunden, dazwischen Pulte, am Ende der Tisch des Schreibers
+  for (const s of [-16.35, -14.15, -11.95]) for (const [a, b] of [[.45, 2.4], [4.8, 6.75]]) stell('archiv', 'regal', [s - .23, s + .23], [a, b], 2.05, { mit: 'buecher', wende: 3 }); stell('archiv', 'regal', [-20.3, -17.4], [6.32, 6.77], 2.05, { mit: 'buecher', wende: 2 }); stell('archiv', 'regal', [-20.57, -20.12], [1.0, 3.6], 2.05, { mit: 'buecher', wende: 3 });
+  for (const [s, q, w] of [[-15.25, .95, 0], [-15.25, 6.25, 2], [-13.05, .95, 0], [-13.05, 6.25, 2], [-20.1, 4.95, 3]]) stell('archiv', 'pult', [s - .28, s + .28], [q - .25, q + .25], 1.25, w ? { wende: w } : {}); stell('archiv', 'schreibtisch', [-11.0, -10.2], [2.75, 4.45], .76); stell('archiv', 'bank', [-9.93, -9.63], [3.1, 4.1], .45); stell('archiv', 'truhe', [-10.9, -9.5], [.45, 1.0], .62); stell('archiv', 'truhe', [-10.9, -9.5], [6.2, 6.75], .62);
+  // Der vergessene Gang: zwei Schilder, ein paar Kisten, am Ende eine vernagelte Tür mit Licht dahinter
+  stell('stollen', 'warnschild', [.25, 1.15], [-7.86, -7.8], .62, { auf: 1.05, frei: true, an: 'q1', saat: 5, zeilen: [[.42, .045, -.82, -.28], [.42, .045, -.18, .80], [.16, .034, -.6, .6]], weg: [[.42, -.88, -.24]] }); stell('stollen', 'truhe', [6.6, 7.5], [-9.26, -8.85], .5); rund('stollen', 'fass', 9.15, -9.0, .27, .7);
+  stell('stollen2', 'warnschild', [5.2, 6.1], [-.75, -.69], .62, { auf: 1.10, frei: true, an: 'q0', saat: 9, zeilen: [[.42, .045, -.8, .1], [.42, .045, .18, .8], [.16, .040, -.85, .85]] }); stell('stollen2', 'teufelskasten', [3.5, 3.9], [-.75, -.55], .5, { auf: 1.12, frei: true }); stell('stollen2', 'verschlag', [11.3, 11.5], [-.55, .55], 1.9);
   stell('soeller', 'tisch', [-6.6, -5.2], [-12.4, -11.6], .76, { mit: 'wein' }); stell('soeller', 'stuhl', [-6.2, -5.65], [-11.35, -10.8], 1.2, { blick: 'q0' }); stell('soeller', 'tragsessel', [.56, 1.24], [-11.75, -11.05], 1.32, { blick: 's0' });
 }
 
@@ -181,7 +214,7 @@ export const LEUTE = [
   ['rittersaal', 1.6, -6.2, 'schlurft'], ['rittersaal', 6.7, -13.4, 'steht', [8.1, -13.4]], ['rittersaal', -3.0, -11.9, 'steht', [-3.8, -14.6]],
   ['weisser', 27.0, -12.2, 'kniet', [28.6, -12.2]], ['weisser', 19.4, -8.0, 'schlurft'], ['weisser', 12.6, -7.6, 'steht', [11, -5]], ['weisser', 25.0, -8.2, 'steht', [28.6, -12.2]],
   ['hofstube', -18.4, -8.72, 'sitzt', [-18.4, -7.98], null, [-18.4, -9.24]], ['hofstube', -13.4, -5.6, 'schlurft'], ['hofstube', -16.2, .5, 'steht', [-15.8, 1.8]], ['kanzlei', -16.0, -8.6, 'steht', [-16.0, -9.8]], ['kanzlei', -12.9, -2.0, 'schlurft'],
-  ['zimmer', -17.8, -7.4, 'kniet', [-19.6, -9.0]], ['zimmer', -13.4, -2.2, 'steht', [-12, 1]], ['gewoelbe', -24.6, -8.6, 'steht', [-24.8, -10.2]], ['kabinett', -24.0, -5.6, 'schlurft'],
+  ['zimmer', -17.8, -7.4, 'kniet', [-19.6, -9.0]], ['zimmer', -13.4, -2.2, 'steht', [-12, 1]], ['gewoelbe', -24.5, -5.6, 'steht', [-24.65, -7]], ['kabinett', -24.0, -5.6, 'schlurft'],
   ['narren', NARREN.ecken[2][0], NARREN.ecken[2][1], 'steht', [-26.4, .9], NARREN.y(6)], ['narren', NARREN.ecken[1][0], NARREN.ecken[1][1], 'steht', [-25.8, -2.1], NARREN.y(13)],
   ['empore', -3.75, -10.3, 'steht', [-5, -10.3]], ['empore', -2.6, -7.0, 'kniet', [7.3, -10.3]], ['gang', 5.4, -4.0, 'steht', [8, -4]],
   /* Die Paare tanzen weiter, ohne Musik: immer zwei umeinander */
@@ -194,13 +227,20 @@ export const LEUTE = [
   /* Bittsteller vor dem leeren Thron */
   ...[[-7.0, 6.0], [-8.3, 8.1], [-9.7, 6.1], [-11.2, 7.8], [-12.9, 6.4]].map(([s, q]) => ['audienz', s, q, 'steht', [-4, 7]]), ['kemenate', -14.0, 15.2, 'schlurft'], ['kemenate', -3.8, 20.6, 'kniet', [-2, 20]], ['kemenate', -9.6, 21.2, 'steht', [-9.4, 22.8]],
   /* Flez und Vorraum gehören dem Kampf um den Söller (soeller.js) */
+  /* Der Keller. Wer ein Pulverfass trägt, steht in PULVERKNECHTE; der Schreiber sitzt noch an seinem Tisch */
+  ['vorrat', -19.6, -5.0, 'steht', [-21.4, -5.2]], ['vorrat', -15.6, -5.4, 'schlurft'], ['vorrat', -11.4, -7.4, 'schlurft'], ['vorrat', -11.4, -3.5, 'steht', [-11.4, -4.6]], ['vorrat', -14.6, -7.6, 'steht', [-13.9, -9.4]], ['vorrat', -7.6, -3.6, 'steht', [-5.6, -3]],
+  ['archiv', -9.78, 3.6, 'sitzt', [-10.6, 3.6], null, [-9.6, 4.8]], ['archiv', -13.1, 5.35, 'steht', [-13.05, 6.4]], ['stollen', 8.2, -8.5, 'steht', [9.6, -8.55]],
 ].map(([raum, s, q, tut, blick, h, auf]) => { const l = RAUM[raum].l, p = l.p(s, q); return { zone: 'raum', raum, ort: [...p, (h ?? RAUM[raum].y) + .3], tut, ...(auf ? { weckt: 1.7 } : raum === 'kapelle' ? { weckt: tut === 'kniet' ? 1 : 1.5 } : {}), /* die Betenden hören einen nur, wenn man rennt oder kämpft */ /* an der Tafel kommt man vorbei, wenn man in der Mitte bleibt */ blick: blick ? l.p(...blick) : null, auf: auf ? l.p(...auf) : null }; });
 
 /* Was es zu säubern gibt. Die acht Gebiete aus dem Konzept; sauber ist eines, wenn jeder erschlagen ist, der dort seinen Platz hat (js/geschichte.js). zu: dorthin kommt man nach dem Fallgitter noch nicht */
-export const GEBIETE = [{ n: 'Wehrgang', zu: 'hinter dem Gitter' }, { n: 'Großer Hof', zu: 'hinter dem Gitter' }, { n: 'Innerer Hof', zone: 'innenhof' }, { n: 'Küche', raeume: ['anrichte', 'speise', 'kueche'] }, { n: 'Georgskapelle', raeume: ['kapelle', 'empore'] }, { n: 'Dürnitz', raeume: ['flur', 'duernitz', 'gang', 'tanzsaal', 'diele', 'silber', 'gewandkammer', 'naehstube', 'frauenzimmer'] }, { n: 'Fürstenzimmer', raeume: ['treppe', 'rittersaal', 'weisser', 'hofstube', 'kanzlei', 'zimmer', 'gewoelbe', 'schreibkabinett', 'kabinett', 'narren', 'turnier', 'gesinde', 'trinkstube', 'gaestesaal', 'audienz', 'kemenate'] }, { n: 'Keller', zu: 'verschlossen' }];
+export const GEBIETE = [{ n: 'Wehrgang', zu: 'hinter dem Gitter' }, { n: 'Großer Hof', zu: 'hinter dem Gitter' }, { n: 'Innerer Hof', zone: 'innenhof' }, { n: 'Küche', raeume: ['anrichte', 'speise', 'kueche'] }, { n: 'Georgskapelle', raeume: ['kapelle', 'empore'] }, { n: 'Dürnitz', raeume: ['flur', 'duernitz', 'gang', 'tanzsaal', 'diele', 'silber', 'gewandkammer', 'naehstube', 'frauenzimmer'] }, { n: 'Fürstenzimmer', raeume: ['treppe', 'rittersaal', 'weisser', 'hofstube', 'kanzlei', 'zimmer', 'gewoelbe', 'schreibkabinett', 'kabinett', 'narren', 'turnier', 'gesinde', 'trinkstube', 'gaestesaal', 'audienz', 'kemenate'] }, { n: 'Keller', tief: true, raeume: ['wendel', 'vorrat', 'archiv', 'stollen', 'stollen2'] }]; // tief: zählt nicht mit, wenn der Herzog die Burg gesäubert haben will
+
+/* Die Pulverknechte: [Raum, s, q] wie in LEUTE. Sie tragen ein Fass auf dem Rücken, in dem eine Lunte steckt (js/pulver.js) */
+const PULVERKNECHTE = [['vorrat', -11.4, -7.4], ['vorrat', -7.6, -3.6], ['stollen', 8.2, -8.5]]; for (const [r, s, q] of PULVERKNECHTE) { const p = RAUM[r].l.p(s, q); LEUTE.find(m => m.raum === r && Math.hypot(m.ort[0] - p[0], m.ort[1] - p[1]) < .01).pulver = true; }
+{ const p = NORD.p(-24.6, -8.6); LEUTE.find(m => m.raum === 'gewoelbe').frueher = [p[0], p[1]]; } // dort stand er, bevor es die Kellertreppe gab: Ältere Spielstände kennen ihn von diesem Platz
 
 /* ---- Welcher Raum grenzt an welchen? ---- Türen als Wege; 'hof' und 'laube' heißen draußen. riegel: solange der Balken liegt, zählt die Tür nicht */
-export const NACHBARN = (offen = false) => { const N = Object.fromEntries(RAEUME.map(r => [r.n, []])); for (const t of TUEREN) { const a = t.von[0], b = t.nach[0]; if (RAUM[b]) { N[a].push(b); N[b].push(a); } } const weit = {}; for (const a in N) { const d = weit[a] = { [a]: 0 }, r = [a]; for (const x of r) for (const y of N[x]) if (d[y] === undefined) { d[y] = d[x] + 1; r.push(y); } } return { weit, hinaus: TUEREN.filter(t => !RAUM[t.nach[0]] && (offen || !t.riegel)).map(t => ({ raum: t.von[0], x: t.e[0], z: -t.e[1], y: t.y })) }; };
+export const NACHBARN = (offen = false, keller = true) => { const N = Object.fromEntries(RAEUME.map(r => [r.n, []])); for (const t of TUEREN) { const a = t.von[0], b = t.nach[0]; if (RAUM[b] && (keller || !t.keller)) { N[a].push(b); N[b].push(a); } } const weit = {}; for (const a in N) { const d = weit[a] = { [a]: 0 }, r = [a]; for (const x of r) for (const y of N[x]) if (d[y] === undefined) { d[y] = d[x] + 1; r.push(y); } } return { weit, hinaus: TUEREN.filter(t => !RAUM[t.nach[0]] && (offen || !t.riegel)).map(t => ({ raum: t.von[0], x: t.e[0], z: -t.e[1], y: t.y })) }; };
 
 /* ---- Lichter ---- [Raum, s, q, Höhe, Stärke, Reichweite, Art] Art: leuchter (Rad an der Kette), kerzen, arm (Kerze in einer Ecke), wand (Laterne; dazu die Wand), herd */
 export const LICHTER = [
@@ -213,7 +253,7 @@ export const LICHTER = [
   ['rittersaal', 1.5, -12.5, 2.6, 11, 11, 'leuchter'], ['rittersaal', 1.5, -6.4, 2.6, 9, 10, 'leuchter'], ['rittersaal', 7.7, -7.2, 1.9, 4.5, 7, 'wand', 's1'],
   ['weisser', 13.0, -9.6, 2.9, 12, 12, 'leuchter'], ['weisser', 20.0, -9.0, 2.9, 11, 12, 'leuchter'], ['weisser', 27.5, -13.2, 1.82, 8, 10, 'kerzen'],
   ['hofstube', -18.6, -7.98, 1.12, 5, 8, 'kerzen'], ['hofstube', -13.6, -7.6, 2.4, 7, 10, 'leuchter'], ['hofstube', -18.6, -1.4, 2.4, 6.5, 10, 'leuchter'], ['kanzlei', -16.1, -7.0, 2.5, 9, 10, 'leuchter'], ['kanzlei', -15.6, -2.8, 1.12, 5, 8, 'kerzen'], ['zimmer', -16.1, -7.6, 2.3, 9, 10, 'leuchter'], ['zimmer', -16.1, -1.3, 2.3, 8, 10, 'leuchter'],
-  ['gewoelbe', -24.65, -6.3, 2.35, 5, 7.5, 'laterne'], ['schreibkabinett', -24.65, -6.4, 2.35, 5, 7.5, 'laterne'], ['kabinett', -25.9, -4.0, 1.62, 3.5, 6, 'steht'], ['kabinett', -24.9, -7.6, 1.12, 4.5, 7, 'kerzen'],
+  ['gewoelbe', -24.65, -4.4, 2.35, 5, 7.5, 'laterne'], ['schreibkabinett', -24.65, -6.4, 2.35, 5, 7.5, 'laterne'], ['kabinett', -25.9, -4.0, 1.62, 3.5, 6, 'steht'], ['kabinett', -24.9, -7.6, 1.12, 4.5, 7, 'kerzen'],
   ...[2.0, 7.6].map((h, i) => ['narren', -24.65 + .12 * (i ? -1 : 1), -.3 + .15 * (i ? 1 : -1), h, 4.2, 6, 'laterne']), /* zwei Laternen im Auge, dazu Kerzenarme in den Ecken ohne Türen */ ...[1, 3, 5, 7, 9, 11, 13, 15].map(j => { const [s, q] = NARREN.ecken[j % 4], v = j % 4 === 1 ? -1 : 1; return ['narren', s + v * .44, q + v * .44, NARREN.y(j) - EG + 1.66, 3.0, 5, 'arm']; }), ['narren', NARREN.r.s[1] - .185, NARREN.auge.q[0] - .185, 1.66, 2.6, 5, 'arm', [NARREN.r.s[1], NARREN.auge.q[0]]],
   ['gang', -.6, -3.62, 2.0, 3.2, 7, 'wand', 'q1'], ['gang', 6.4, -3.62, 2.0, 2.8, 7, 'wand', 'q1'], ['empore', -3.3, -9.0, 2.2, 5, 8, 'laterne'], ['tanzsaal', 13.6, -9.4, 2.75, 10, 11, 'leuchter'], ['tanzsaal', 20.0, -9.4, 2.75, 10, 11, 'leuchter'], ['tanzsaal', 27.7, -13.1, 1.82, 6, 9, 'steht'], ['tanzsaal', 27.7, -6.9, 1.82, 6, 9, 'steht'], ['tanzsaal', 12.3, -14.95, 1.12, 3.5, 7, 'kerzen'],
   ['diele', 33.8, -9.6, 2.25, 4, 8, 'laterne'], ['silber', 38.9, -12.3, 1.12, 5, 7.5, 'kerzen'], ['gewandkammer', 40.0, -6.0, 2.2, 4.5, 8, 'laterne'], ['naehstube', -2.5, -12.9, 1.12, 5, 7, 'kerzen'], ['frauenzimmer', 6.8, -9.0, 2.4, 8, 10, 'leuchter'], ['frauenzimmer', 5.8, -7.7, 1.12, 4, 7, 'kerzen'],
@@ -221,10 +261,12 @@ export const LICHTER = [
   ['trinkstube', -14.0, 7.0, 2.5, 8, 10, 'leuchter'], ['trinkstube', -13.4, 9.2, 1.12, 4, 7, 'kerzen'], ['trinkstube', -7.0, 6.2, 2.3, 5, 8, 'laterne'], ['gaestesaal', -15.6, 17.0, 2.3, 5, 9, 'laterne'], ['gaestesaal', -12.6, 17.5, 1.12, 5, 8, 'kerzen'], ['gaestesaal', -5.3, 16.6, 2.3, 5, 9, 'laterne'],
   ['audienz', -15.0, 7.0, 2.35, 8, 10, 'leuchter'], ['audienz', -5.2, 5.4, 1.82, 5.5, 8, 'steht'], ['audienz', -5.2, 8.6, 1.82, 5.5, 8, 'steht'], ['kemenate', -14.0, 18.4, 2.3, 7, 10, 'leuchter'], ['kemenate', -8.6, 19.0, 1.12, 5, 8, 'kerzen'], ['kemenate', -3.6, 18.1, 1.82, 5, 8, 'steht'],
   ['flez', 34.0, -9.4, 2.2, 3.4, 8, 'laterne'], ['stube', 39.5, -14.6, 1.05, 4.2, 7.5, 'kerzen'], ['vorraum', 40.0, -6.1, 2.1, 3.2, 7.5, 'laterne'], ['soeller', -.4, -11.3, 2.15, 3.4, 7.5, 'laterne'], ['soeller', -5.6, -12.0, 1.12, 3.2, 7, 'kerzen'],
+  ['wendel', -24.65, -10.16, 5.35, 4.2, 6.5, 'wand', 'q0'], ['wendel', -25.86, -8.95, 3.05, 3.6, 6, 'wand', 's0'], ['vorrat', -19.4, -7.6, 2.3, 4.6, 8.5, 'laterne'], ['vorrat', -11.35, -7.9, 2.35, 4.6, 8.5, 'laterne'], ['vorrat', -11.8, -4.5, 1.12, 3.6, 7, 'kerzen'], ['vorrat', -7.0, -2.9, 2.2, 2.4, 6.5, 'laterne'],
+  ['archiv', -10.62, 3.0, .98, 6.5, 12, 'tisch'], ['archiv', -18.5, 3.55, 2.15, 3.0, 8, 'laterne'], ['stollen', 5.6, -8.0, 1.72, 2.4, 6, 'arm', [5.6, -7.8]], ['stollen2', 11.05, 0, .42, 3.2, 6.5, 'spalt'],
 ].map(([raum, s, q, h, i, r, art, an]) => { const R = RAUM[raum], p = R.l.p(s, q); return { raum, R, s, q, x: p[0], y: p[1], boden: R.y, h, i, r, art, an }; });
 
 /* Innen? Kästen über alles, was Räume und Mauern füllt: für Nebel, Nässe, Regen und Geräusche. [Linie, s, q, y] */
-export const DRINNEN = [[NORD, [-21.6, -11], [-11.2, 2.3], [EG - .3, OG + 4.4]], [NORD, [-27, -21.3], [-10.9, 2.0], [EG - .3, OG + 3.8]], [NORD, [-11, 44], [-16, -.35], [EG - .3, ZW - .4]], [NORD, [-11, 44], [-16, -2.7], [ZW - .4, OG + 5]], [NORD, [-11, -5.7], [-3, -1.1], [ZW - .4, OG + 5]], [OST, [-5, 13], [-15, -2.7], [EG - .3, ZW - .4]], [OST, [-8.75, 3], [-14, -8.2], [OG - .3, OG + 3.6]], [NORD, [43.9, 45.9], [-7, -4.5], [OG - .3, OG + 2.8]], [NORD, [43.9, 45.9], [-7.2, -4.6], [ZW - .4, ZW + 2.8]], [OST, [-5, 13], [-15, -2.7], [ZW - .4, OG - .4]], [NORD, [-21.3, -2.9], [2.2, 11.8], [EG - .3, OG + 4.2]], [NORD, [-21.3, .4], [11.7, 23.6], [EG - .3, OG + 4.2]]];
+export const DRINNEN = [[NORD, [-21.6, -11], [-11.2, 2.3], [EG - .3, OG + 4.4]], [NORD, [-27, -21.3], [-10.9, 2.0], [EG - .3, OG + 3.8]], [NORD, [-11, 44], [-16, -.35], [EG - .3, ZW - .4]], [NORD, [-11, 44], [-16, -2.7], [ZW - .4, OG + 5]], [NORD, [-11, -5.7], [-3, -1.1], [ZW - .4, OG + 5]], [OST, [-5, 13], [-15, -2.7], [EG - .3, ZW - .4]], [OST, [-8.75, 3], [-14, -8.2], [OG - .3, OG + 3.6]], [NORD, [43.9, 45.9], [-7, -4.5], [OG - .3, OG + 2.8]], [NORD, [43.9, 45.9], [-7.2, -4.6], [ZW - .4, ZW + 2.8]], [OST, [-5, 13], [-15, -2.7], [ZW - .4, OG - .4]], [NORD, [-27, -3.9], [-11.2, 7.5], [KE - .4, 5.05]], [NORD, [-4.5, 12.5], [-10, 2.7], [KE - .4, 4.4]], [NORD, [-21.3, -2.9], [2.2, 11.8], [EG - .3, OG + 4.2]], [NORD, [-21.3, .4], [11.7, 23.6], [EG - .3, OG + 4.2]]];
 export const drinnen = (x, y, h) => { for (const [l, s, q, v] of DRINNEN) { const g = zur(x, y, l); if (g.s > s[0] && g.s < s[1] && g.q > q[0] && g.q < q[1] && h > v[0] && h < v[1]) return true; } return false; };
 /* Liegt ein Raum im anderen (die Empore in der Kapelle), gilt der höhere Boden */
 export const imRaum = (x, y, h) => { let da = null; for (const r of RAEUME) { if (h < r.y - .6 || h > r.y + r.h || (da && da.y > r.y)) continue; const g = zur(x, y, r.l); if (g.s > r.s[0] && g.s < r.s[1] && g.q > r.q[0] && g.q < r.q[1]) da = r; } return da; };

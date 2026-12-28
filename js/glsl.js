@@ -15,7 +15,7 @@ export const LICHT = `
 uniform highp sampler2D tSonne,tLaubT,tSonneW; uniform mat4 mSonne,mSonneW; uniform sampler2D tBoden; uniform vec3 uBoden;
 // Karte des Bodens: Höhe, Kies, Erde, Abstand zur Mauer
 vec4 bodenK(vec2 p){return textureLod(tBoden,(p-uBoden.xy)*uBoden.z,0.);} float ueber(vec3 p){vec2 u=(p.xz-uBoden.xy)*uBoden.z;return any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))?20.:p.y-textureLod(tBoden,u,0.).r;}
- uniform highp sampler3D tGI; uniform vec3 uGIa,uGIn; uniform vec4 uLat[LAMPEN]; uniform vec4 uLatF[LAMPEN]; uniform highp sampler2DShadow tLat;
+ uniform highp sampler3D tGI; uniform vec3 uGIa,uGIn; uniform vec4 uLat[LAMPEN]; uniform vec4 uLatF[LAMPEN]; uniform vec4 uIch; uniform highp sampler2DShadow tLat;
 uniform highp sampler2D tSonden; uniform vec3 uSondK; uniform vec3 uSonnenlicht,uWarm; uniform float uZeit,uGuete;
 const vec2 VG[16]=vec2[](vec2(.1768,0.),vec2(-.2258,.2068),vec2(.0345,-.3939),vec2(.2846,.3711),vec2(-.5222,-.0924),vec2(.4940,-.3151),vec2(-.1642,.6155),vec2(-.3154,-.6076),vec2(.6845,.2500),vec2(-.7117,.2944),vec2(.3414,-.7345),vec2(.2535,.8089),vec2(-.7640,-.4433),vec2(.8980,-.1975),vec2(-.5470,.7788),vec2(-.1267,-.9761));
 float laubS(vec3 q,float dreh,float rad){float s=0.;float c=cos(dreh),i=sin(dreh);mat2 M=mat2(c,i,-i,c);int n=uGuete>1.5?5:3;for(int k=0;k<n;k++){vec2 u=q.xy+M*VG[k*3]*rad;s+=step(q.z,textureLod(tLaubT,u,0.).r);}return s/float(n);}

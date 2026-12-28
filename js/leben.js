@@ -5,7 +5,7 @@ import { blatt } from './blatt.js';
 import { wuerfel } from './zufall.js';
 import { U } from './stoffe.js';
 
-const N = 70, BLUT = [.075, .010, .008]; export const STAUB = [.115, .100, .080];
+const N = 70, BLUT = [.075, .010, .008]; export const STAUB = [.115, .100, .080], KELLERSTAUB = [.085, .058, .034];
 export class Funken { // jede Bahn wird im Shader aus Startgeschwindigkeit und Zeit berechnet, der Rechner setzt nur Ort und Zeitpunkt
   constructor(szene, dunkel = false) { // dunkel: zähe Tropfen und Staub statt Glut
     const g = new T.BufferGeometry(), v = new Float32Array(N * 12), s = new Float32Array(N * 16), i = [], R = wuerfel(31); for (let k = 0; k < N; k++) { const w = R() * 6.283, h = R(), a = Math.sqrt(1 - h * h), t = R.zw(.8, 4.6), l = R.zw(.12, .62) * (dunkel ? 1.5 : 1), eins = R(); for (let e = 0; e < 4; e++) { v.set([Math.cos(w) * a * t, Math.sin(w) * a * t, h * t], (k * 4 + e) * 3); s.set([e & 1 ? 1 : -1, e >> 1, l, eins], (k * 4 + e) * 4); } if (dunkel) for (let e = 0; e < 12; e++) v[k * 12 + e] *= .52; i.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4 + 1, k * 4 + 3, k * 4 + 2); }

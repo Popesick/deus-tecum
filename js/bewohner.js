@@ -1,22 +1,22 @@
 // Die Toten, die in der Burg geblieben sind: auf der Wiese, im Graben, im inneren Hof, in den Räumen. Jeder hat seinen Platz und eine Beschäftigung (stehen, schlurfen, knien, an der Tafel sitzen, zur Brücke hinaufrecken).
 // Es sind mehr Plätze als Leute: Besetzt werden immer die nächsten, und wer weit zurückbleibt, wird anderswo gebraucht. Wer erschlagen ist, bleibt es.
 import { BEWOHNER as PLAN } from './plan.js';
-import { hoehe, verdeckt, abstand, drinnen, RIEGEL } from './welt.js';
+import { hoehe, verdeckt, abstand, drinnen, RIEGEL, KELLERTUER } from './welt.js';
 import { LEUTE, NACHBARN, imRaum } from './raeume.js';
 import { U } from './stoffe.js';
 const zw = (a, b) => a + (b - a) * Math.random(), weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /* Schaut der Spieler in diese Richtung, oder liegt sie ihm im Rücken? */
 export const imBlick = (ich, o) => { const d = weit(ich, o); return d < 60 && (d < 1 || (-Math.sin(ich.dreh) * (o.x - ich.x) - Math.cos(ich.dreh) * (o.z - ich.z)) / d > .52); };
 /* In den Räumen zählt jede Wand: Steht zwischen zwei Augen etwas, das höher ist als ein Tisch? */
-const wand = (a, b) => { if (Math.abs(a.y - b.y) > 2.6) return true; const l = weit(a, b), n = Math.ceil(l / .35); for (let i = 1; i < n; i++) { const t = i / n; if (abstand(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t + 1.5) < -.06) return true; } return false; };
+export const wand = (a, b) => { if (Math.abs(a.y - b.y) > 2.6) return true; const l = weit(a, b), n = Math.ceil(l / .35); for (let i = 1; i < n; i++) { const t = i / n; if (abstand(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t + 1.5) < -.06) return true; } return false; };
 const zu = (a, b, haus) => haus ? wand(a, b) : verdeckt(a, b) >= .9, sieht = (ich, o, haus) => imBlick(ich, o) && !zu({ x: ich.x, y: ich.y, z: ich.z }, o, haus);
 const raumVon = (o, y, alt) => imRaum(o.x, -o.z, y + .3)?.n || (alt && drinnen(o.x, o.z, y + .5) ? alt : null); // auf einer Türschwelle bleibt man noch im alten Raum
 
 export class Bewohner {
-  constructor(meute, alle) { this.m = meute; this.alle = alle; this.takt = 0; this.raum = null; this.netz = NACHBARN(); this.offen = false; this.posten = [...PLAN.posten, ...LEUTE].map(p => { const [x, y, h] = p.ort, o = { x, z: -y, y: hoehe(x, -y, h ?? 1e9) }, b = p.blick; return { ...p, ...PLAN.zonen[p.zone], ...(p.weckt ? { weckt: p.weckt } : {}), o, dreh: b ? Math.atan2(b[0] - x, -b[1] - o.z) : null, z: null, tot: false }; }); }
+  constructor(meute, alle) { this.m = meute; this.alle = alle; this.takt = 0; this.raum = null; this.netz = NACHBARN(false, false); this.offen = ''; this.posten = [...PLAN.posten, ...LEUTE].map(p => { const [x, y, h] = p.ort, o = { x, z: -y, y: hoehe(x, -y, h ?? 1e9) }, b = p.blick; return { ...p, ...PLAN.zonen[p.zone], ...(p.weckt ? { weckt: p.weckt } : {}), o, dreh: b ? Math.atan2(b[0] - x, -b[1] - o.z) : null, z: null, tot: false }; }); }
   kennung(p) { return `${p.raum || p.zone}:${p.ort.slice(0, 2).map(v => v.toFixed(1))}`; }
   packen() { return this.posten.filter(p => p.tot || (p.z && !p.z.lebt)).map(p => this.kennung(p)); }
-  auspacken(tot) { const T = new Set(tot); for (const p of this.posten) { this.lass(p); p.tot = T.has(this.kennung(p)); } this.takt = 0; this.raum = null; this.offen = null; }
+  auspacken(tot) { const T = new Set(tot); for (const p of this.posten) { this.lass(p); p.tot = T.has(this.kennung(p)) || (!!p.frueher && T.has(this.kennung({ ...p, ort: p.frueher }))); } this.takt = 0; this.raum = null; this.offen = null; }
   get grenze() { return PLAN.viele[Math.min(3, Math.max(0, U.uGuete.value))]; }
   lass(p) { if (p.z) { this.m.fort(p.z); p.z.posten = null; } p.z = null; }
   /* Wie weit ist es zu jemandem? Draußen in gerader Linie, im Haus zählt jede Tür 8 m, und wer im anderen Raum ist, ist weit weg */
@@ -26,7 +26,7 @@ export class Bewohner {
   /* Räume kommen erst in Frage, wenn man höchstens zwei Türen davon entfernt ist */
   offenFuer(ich, p) { const a = this.raum, W = this.netz.weit; if (!p.raum) return true; if (a) return (W[a][p.raum] ?? 9) < 3; return this.netz.hinaus.some(t => (W[t.raum][p.raum] ?? 9) < 2 && weit(ich, t) < 17 && Math.abs(ich.y - t.y) < 3); }
   /* Die nächsten freien Plätze besetzen, nie vor den Augen des Spielers: entweder hinter einer Mauer, im Rücken oder so weit weg, dass er im Dunst erst auftaucht */
-  besetzen(ich) { this.raum = raumVon(ich, ich.y, this.raum); if (this.offen !== !RIEGEL.zu) { this.offen = !RIEGEL.zu; this.netz = NACHBARN(this.offen); } const fern = o => this.fern(ich, o, o.raum), wo = z => ({ x: z.o.x, y: z.yo, z: z.o.z, raum: z.raum });
+  besetzen(ich) { this.raum = raumVon(ich, ich.y, this.raum); { const o = `${+!RIEGEL.zu}${+!KELLERTUER.zu}`; if (this.offen !== o) { this.offen = o; this.netz = NACHBARN(!RIEGEL.zu, !KELLERTUER.zu); } } const fern = o => this.fern(ich, o, o.raum), wo = z => ({ x: z.o.x, y: z.yo, z: z.o.z, raum: z.raum });
     for (const p of this.posten) if (p.z?.lebt) p.z.raum = p.z.lauert && p.raum ? p.raum : raumVon(p.z.o, p.z.yo, p.z.raum);
     for (const p of this.posten) if (p.z && (p.z.zustand === 'weg' || p.z.posten !== p)) { p.tot = true; p.z = null; } else if (p.z && !p.z.lebt) p.tot = true; else if (p.z && fern(wo(p.z)) > PLAN.fort) this.lass(p);
     let da = this.posten.filter(p => p.z?.lebt).length; const frei = this.posten.filter(p => !p.tot && !p.z && this.offenFuer(ich, p)).map(p => [p, this.rang(ich, p.o, p.raum || null, p.auf)]).filter(([, d]) => d < PLAN.sicht).sort((a, b) => a[1] - b[1]);

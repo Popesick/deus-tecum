@@ -1,4 +1,4 @@
-// Was im Spiel gesprochen wird. Die Kennungen und Texte stammen aus dem Dialogbuch (Kapitel 1 bis 4); so heißen später auch die Tondateien.
+// Was im Spiel gesprochen wird. Die Kennungen und Texte stammen aus dem Dialogbuch (Kapitel 1 bis 5); so heißen später auch die Tondateien.
 // Kastl spricht ohne Namen, bei allen anderen steht er davor. Wache heißt: die erste, die noch steht. Wann welche Zeile kommt, sagt js/geschichte.js.
 export const WORTE = {
   // Der erste Gast auf dem Wehrgang
@@ -175,6 +175,40 @@ export const WORTE = {
   K4_SAU_05: 'Die Hälfte. Das ist bei jeder Arbeit der schönere Teil.',
   K4_SAU_06: 'Fertig. Bis auf den Keller. Es ist immer der Keller.',
   K4_SAU_07: 'Hier war ich schon. Da war mehr los.',
+  // Die Herzogin an der Kellertür
+  K4_SCH_01: ['Amalia', 'Diese Treppe führt in den Keller. Mein Mann weiß nicht, dass ich einen Schlüssel habe.'],
+  K4_SCH_02: 'Was ist da unten?',
+  K4_SCH_03: ['Amalia', 'Wein. Papier. Und einiges, was man Euch nicht gesagt hat.'],
+  K4_SCH_04: 'Wein ist ein Anfang.',
+  K4_SCH_05: 'Riecht es da nach Schießpulver?',
+  // Vorratskeller
+  K5_KEL_01: 'Der Weinkeller. Herr, ich danke dir.',
+  K5_KEL_02: 'Essig. Alles Essig. Hier ist sogar der Wein gestorben.',
+  K5_KEL_03: 'Der bringt ein Fass mit. Wie aufmerksam.',
+  K5_KEL_04: 'Das ist kein Wein.',
+  K5_KEL_05: 'Was? Ich höre nichts! Was?',
+  K5_KEL_06: 'Auf den schieße ich lieber von weitem. Von sehr weitem.',
+  K5_KEL_07: 'Stiefelspuren. Ganz frisch, und kein Schlurfen. Hier geht jemand, der noch lebt.',
+  K5_KEL_08: 'Hinter dem größten Fass ist eine Tür. Es ist immer das größte Fass.',
+  K5_PUK_01: 'Und das war noch von sehr weitem.',
+  // Archiv
+  K5_ARC_01: 'So viel Papier. Das brennt wie Zunder. Ich stelle die Laterne lieber weit weg.',
+  K5_ARC_02: 'Er schreibt noch. Sehr gewissenhaft.',
+  K5_ARC_03: 'Feierabend.',
+  K5_ARC_04: 'Er hat immer nur dasselbe Wort geschrieben. Georg. Georg. Georg.',
+  K5_ARC_05: 'Rechnung des Leibarztes. Letzter Besuch am Martinstag. Danach steht nur noch: entfällt.',
+  K5_ARC_06: 'An den Schneider. Das Gewand wird nicht mehr gebraucht. Durchgestrichen. Darunter steht: doch.',
+  K5_ARC_07: 'Der Herzog an den Magister. Ihr habt mir versprochen, dass er wieder aufsteht. Er ist aufgestanden.',
+  K5_ARC_08: 'Georg ist tot. Und sein Vater konnte es nicht glauben.',
+  K5_ARC_09: 'Das ist keine Seuche. Das ist ein Vater.',
+  K5_ARC_10: 'Ein Brief an die Braut. Liebe Hedwig, kehrt um. Mehr steht da nicht.',
+  K5_ARC_11: 'Sie hat ihn nie abgeschickt.',
+  K5_ARC_12: 'Ein neues Schloss für das Brunnenhaus. Bestellt von der Herzogin, nicht vom Herzog.',
+  // Der vergessene Gang
+  K5_GAN_01: 'Ein gespannter Faden. Da hat jemand etwas gegen Besuch.',
+  K5_GAN_02: 'Bitte umkehren. Das Bitte ist durchgestrichen.',
+  K5_GAN_03: 'Au! Wer baut denn so etwas?',
+  K5_GAN_04: 'Letzte Warnung. Darunter: Allerletzte Warnung. Der Mann hat Zeit.',
 };
 
 /* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller, Wein und Rüstraum */
