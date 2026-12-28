@@ -57,6 +57,7 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 | 1, 2, 4, 5 | Axt, Bogen, Schwert, Hellebarde; Q oder Mausrad: die nächste |
 | X | links Schild oder zweite Axt |
 | 3, 6 | essen, Wein trinken |
+| V | Vollbild an und aus, auch mit dem Knopf oben rechts |
 | K | Karte; Mausrad oder zwei Finger vergrößern, ziehen verschiebt |
 | I oder Tab | Gepäck, Werte, Ablegen, Speichern und Laden; das Spiel steht so lange |
 | U | Untertitel aus und wieder an |
@@ -123,6 +124,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/feuer.js` | Fackeln und Feuerkörbe, Flammen und Funkenflug |
 | `js/karte.js` | die Karte: was schon aufgedeckt ist, Kartengrund, Stockwerke, Schlösser und Schlüssel |
 | `js/leiter.js` | was `E` gerade tut, und der Aufstieg über die Leiter |
+| `js/vollbild.js` | Vollbild mit Knopf und Taste, und was Escape darin tut |
 | `js/hand.js`, `form.js` | Hand, Ärmel und Axt; weiche Körper aus Abstandsfunktionen |
 | `js/kampf.js`, `schlag.js` | die Regeln: Schaden, Kraft, Decken, Parade; und wie sich die Hände mit den Äxten bewegen |
 | `js/held.js` | Leben, Ausdauer, Last, Gepäck, Seelenheil und Stufen: alle Stellschrauben und Regeln |
@@ -174,6 +176,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/worte.mjs`: ob die Zeilen am richtigen Ort kommen, sich nicht drängeln und sich lesen und bereden lässt, was da ist
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
 - `test/raeume.mjs`: die Toten in den Räumen: Verteilung beim Durchgehen, Aufstehen von der Bank, Erschlagene an der Tafel, die verriegelte Tür
+- `test/vollbild.mjs`: Vollbild mit Knopf und Taste, Maus und Pause dabei
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, und steht keine fremde Mauer in einem Raum?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
