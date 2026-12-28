@@ -4,19 +4,24 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 
 ![Am vernagelten Tor](bilder/tor.jpg)
 
-**Stand:** Stimmung, Kampf, die Flucht in die innere Burg, deren Räume und der Kampf um den Söller stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
+**Stand:** Stimmung, Kampf, die Flucht in die innere Burg, Räume in drei Stockwerken, der Kampf um den Söller, Dialoge als Untertitel, Ausdauer, Gepäck, Aufstieg und Speichern stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
 
 - **Stimmung:** Abenddämmerung mit Nebel, Fackeln und Feuerkörbe, das vernagelte Tor mit Leiter und Krater, Tannengirlanden und Rautenbanner für die Hochzeit, ein erleuchtetes Fenster in der inneren Burg
-- **Kampf:** Beim Treffer stockt die Welt für einen Augenblick, die Klinge sitzt in der Wunde und wird herausgerissen. Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Bogen mit einsammelbaren Pfeilen, Brot gegen tiefe Wunden
+- **Kampf:** Beim Treffer stockt die Welt für einen Augenblick, die Klinge sitzt in der Wunde und wird herausgerissen. Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Brot gegen tiefe Wunden. Der Bogen arbeitet wie die Axt: Je weiter die Sehne gezogen ist, desto schneller, weiter und stärker fliegt der Pfeil; wer zu lange hält, dem zittert der Arm. Pfeile lassen sich wieder einsammeln
+- **Leben, Ausdauer, Aufstieg:** Vier starke oder acht leichte Schläge brauchen am Anfang die ganze Ausdauer auf. Rennen kostet je Meter, abhängig von der Last: im Festgewand reicht es für 250 Meter, mit Waffen und Gepäck für weniger. Wer Tote erlöst und Neues entdeckt, sammelt Seelenheil und steigt auf; jede Stufe gibt mehr Leben, Ausdauer und Tragkraft. Alle Werte stehen oben in `js/held.js`
+- **Gepäck und Speichern:** Brot und andere Vorräte kommen ins Gepäck und werden bei Bedarf gegessen. Das Spiel speichert an wichtigen Stellen von selbst, dazu gibt es einen eigenen Stand. Beide liegen nur im Browser auf diesem Rechner
+- **Dialoge:** Kastl, die Leibwache und der Hof sprechen als Untertitel, mit den Zeilen aus dem Dialogbuch. Mit `E` redet man mit den Leuten auf dem Söller und liest Zettel. Das Brunnenhaus ist verschlossen, bis man den Schlüssel hat
 - **Gegner:** der Wächter in der Gasse und fünf Hochzeitsgäste in Festkleidung, die nach und nach auf den Wehrgang kommen und sich übers Geländer stoßen lassen
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
 - **Bewohner:** Auf der Wiese, im Burggraben und im Innenhof sind Tote mit sich beschäftigt: Sie stehen herum, schlurfen, knien, scharren an Türen. Sie bemerken einen erst aus der Nähe oder wenn es laut wird
 - **Räume:** Flur, Georgskapelle, Dürnitz mit der gedeckten Hochzeitstafel, Anrichte, Speisekammer und Hofküche; über die innere Treppe Rittersaal, Weißer Saal mit Brautkleid und Geschenken, Flez, Söllerstube, Vorraum und der Söller mit Blick auf die Stadt. Die Tür vom Rittersaal zur Laube ist von innen verriegelt und wird, einmal geöffnet, zur Abkürzung in den Hof
+- **Mittelgeschoss:** Von der inneren Treppe führt ein Gang zur Empore der Kapelle mit der Orgel und in den Tanzsaal, in dem noch drei Paare tanzen. Dahinter Diele, Silberkammer, Gewandkammer, Nähstube und das Frauenzimmer über der Küche
+- **Osten des Fürstenbaus:** in jedem Stockwerk zwei große Räume mehr: Turnierkammer und Gesindestube, Trinkstube und Gästesaal, Audienzsaal mit Thron und die Kemenate der Herzogin
 - **Fürstenbau und Narrentreppe:** Westlich der inneren Treppe liegen Hofstube, Kanzlei und ein Schlafzimmer übereinander, dahinter ein Gewölbe und zwei bemalte Kabinette. Vom Gewölbe führt die Narrentreppe durch alle Stockwerke, ringsum bemalt mit lebensgroßen Figuren der Commedia dell’arte
 - **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
-- **Als Nächstes:** Kastls Zeilen, zuerst als Untertitel
+- **Als Nächstes:** Stimmen zu den Untertiteln, Rüstungen mit Gewicht, die Gebiete vor dem Fallgitter und der Keller
 
-Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau.
+Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau und im Mittelgeschoss. Auf den Plänen reicht der Weiße Saal durch beide Obergeschosse, hier liegt der Tanzsaal darunter.
 
 Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 1575 bis 1579, also hundert Jahre nach der Spielzeit. Das ist Absicht. Lauf, Säulen und Malerei sind frei nachempfunden: Welche Figur wo steht und wie sie aussieht, stimmt nicht mit dem Original überein.
 
@@ -28,18 +33,21 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 |---|---|
 | W A S D | gehen |
 | Maus | umsehen |
-| Umschalt | rennen |
-| E | Leiter hinaufsteigen, Axt oder Bogen nehmen, Brot essen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen |
-| Linksklick | schlagen, sobald man eine Axt hat; gehalten: ausholen und stark zuschlagen; mit dem Bogen: spannen und schießen |
+| Umschalt | rennen, solange die Ausdauer reicht |
+| E | Leiter hinaufsteigen, Axt oder Bogen nehmen, Vorräte einstecken, reden, lesen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen |
+| Linksklick | schlagen, sobald man eine Axt hat; gehalten: ausholen und stark zuschlagen; mit dem Bogen: spannen und loslassen |
 | Rechtsklick halten | decken; im letzten Moment gehoben ist es eine Parade, die den Gegner taumeln lässt |
 | dabei Linksklick | wegstoßen, auch vom Wehrgang hinunter; mit zwei Äxten hält die linke die Deckung und stößt von selbst, die rechte schlägt |
 | 1, 2, Q oder Mausrad | Axt oder Bogen |
+| 3 | essen |
+| I oder Tab | Gepäck, Werte, Speichern und Laden; das Spiel steht so lange |
+| U | Untertitel aus und wieder an |
 | M | Ton aus und wieder an |
 | F | Bildrate, Auflösung und Grafikkarte zeigen |
 
 Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Oben rechts lassen sich Lautstärke und Qualität einstellen.
 
-Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft das Brot auf den Wandbrettern. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Gleich dahinter ist rechts das Seil festgemacht: Ein Hieb darauf oder `E`, und das Gitter stürzt herab. In die Räume kommt man vom Innenhof aus durch die Hoftür unter der Laube. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
+Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft das Brot auf den Wandbrettern, das man einsteckt und mit `3` isst. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Gleich dahinter ist rechts das Seil festgemacht: Ein Hieb darauf oder `E`, und das Gitter stürzt herab. In die Räume kommt man vom Innenhof aus durch die Hoftür unter der Laube. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
 
 ![Rückblick in der Hatz](bilder/hatz.jpg)
 
@@ -56,6 +64,14 @@ Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch e
 ![Die Hochzeitstafel in der Dürnitz](bilder/tafel.jpg)
 
 ![Weißer Saal mit Brautgewand](bilder/saal.jpg)
+
+![Im Tanzsaal tanzen sie weiter, die Musik ist längst aus](bilder/tanzsaal.jpg)
+
+![Bittsteller vor dem leeren Thron](bilder/audienz.jpg)
+
+![Die Trinkstube](bilder/trinkstube.jpg)
+
+![Kemenate der Herzogin](bilder/kemenate.jpg)
 
 ![Die Narrentreppe](bilder/narrentreppe.jpg)
 
@@ -76,6 +92,10 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/leiter.js` | was `E` gerade tut, und der Aufstieg über die Leiter |
 | `js/hand.js`, `form.js` | Hand, Ärmel und Axt; weiche Körper aus Abstandsfunktionen |
 | `js/kampf.js`, `schlag.js` | die Regeln: Schaden, Kraft, Decken, Parade; und wie sich die Hände mit den Äxten bewegen |
+| `js/held.js` | Leben, Ausdauer, Last, Gepäck, Seelenheil und Stufen: alle Stellschrauben und Regeln |
+| `js/anzeige.js` | Anzeigen unten links und die Seite mit dem Gepäck |
+| `js/speicher.js` | Spielstände im Browser |
+| `js/worte.js`, `sprecher.js`, `geschichte.js` | alles Gesprochene; wer wann dran ist; welche Zeile an welchem Ort und bei welchem Ereignis kommt, was sich lesen lässt und welche Gebiete sauber sind |
 | `js/bogen.js`, `pfeile.js` | Bogen, Köcher und Brot; Flug der Pfeile, Steckenbleiben und Aufheben |
 | `js/meute.js`, `zombie.js`, `weg.js` | wer wann auftritt und wer angreifen darf; der einzelne Tote; Wegsuche |
 | `js/hatz.js`, `gitter.js` | die Menge im großen Hof: lauschen, jagen, nachrücken, drängen; das Fallgitter im Haupttor mit Haspel und Seil |
@@ -83,7 +103,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/soeller.js` | der Kampf um den Söller: Aufstellung, wann er zählt, wer wen angreift, Durchbruch, Sieg und Niederlage |
 | `js/mensch.js` | die Lebenden: Körper, Tracht, Haltung, Blick und die Hiebe der Leibwache; `modelle/*.bin` baut `werkzeuge/menschen.mjs` |
 | `js/raeume.js` | Grundriss der inneren Burg: Räume, Türen, Möbel, Lichter und Plätze der Toten in einer Liste |
-| `js/innen.js`, `moebel.js` | Wände, Gewölbe, Decken und Böden; Tafeln, Altar, Herd, Truhen, Geschenke, Leuchter |
+| `js/innen.js`, `moebel.js`, `hausrat.js` | Wände, Gewölbe, Decken und Böden; Tafeln, Altar, Herd, Truhen, Geschenke, Leuchter; Orgel, Webstuhl, Turniergerät, Ausschank, Thron und der übrige Hausrat der neueren Räume |
 | `js/narren.js` | die Narrentreppe: Läufe, Säulen, Gewölbe und welches Bild an welcher Wand ist; `texturen/narren.webp` malt `werkzeuge/malerei.mjs` |
 | `js/hausnetz.js` | Wegsuche im Haus, um Möbel herum und über die innere Treppe |
 | `js/tracht.js` | Festkleidung, Kranz und Barett der Hochzeitsgäste |
@@ -102,7 +122,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 
 ## Prüfen
 
-`PW` zeigt auf den Ordner, in dem `playwright-core` installiert ist. `weg.mjs`, `haus.mjs` und `lauben.mjs` brauchen keinen Browser.
+`PW` zeigt auf den Ordner, in dem `playwright-core` installiert ist. `weg.mjs`, `haus.mjs`, `held.mjs` und `lauben.mjs` brauchen keinen Browser.
 
 - `test/ankunft.mjs [Ordner]`: der Anfang im Browser: Leiter, Axt, Wehrgang, Gasse und zurück; Tor und Krater halten
 - `test/weg.mjs`: läuft die Wege ab und prüft Höhe, Stufen, Engstellen und dass man nicht hinauskommt
@@ -113,6 +133,9 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/hatz.mjs [Läufe]`: ein Bot flieht mehrmals durch den großen Hof, mal ausweichend, mal stur, mal zu Fuß; dazu Fallgitter, Ohnmacht und Rechenzeit
 - `test/bewohner.mjs`: die Toten auf Wiese, Graben und Hof: Plätze, Aufwachen, Verfolgung, Rechenzeit
 - `test/soeller.mjs`: der Kampf um den Söller ohne Hilfe, mit früher und mit später Hilfe; dazu Plätze, Füße, Ruckler und Rechenzeit
+- `test/held.mjs`: Ausdauer, Last, Sprint, Aufstieg und Gepäck, ohne Browser
+- `test/stand.mjs`: Speichern und Laden an verschiedenen Stellen des Spiels, dazu Anzeigen und Bogen
+- `test/worte.mjs`: ob die Zeilen am richtigen Ort kommen, sich nicht drängeln und sich lesen und bereden lässt, was da ist
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
 - `test/raeume.mjs`: die Toten in den Räumen: Verteilung beim Durchgehen, Aufstehen von der Bank, Erschlagene an der Tafel, die verriegelte Tür
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, und steht keine fremde Mauer in einem Raum?

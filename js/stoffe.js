@@ -4,7 +4,7 @@ import { PI, HIMMEL, DUNST, LICHT, INNEN } from './glsl.js';
 import { OHNE_SONNE, LAMPEN } from './stimmung.js';
 
 export const U = {}; // gemeinsame Uniforms, von allen Materialien geteilt
-export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 30; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
+export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 40; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
 
 const BREIT = `#define SONNE_BREITE ${SONNE_BREITE}.
 #define SONNE_TIEFE ${SONNE_TIEFE}.
