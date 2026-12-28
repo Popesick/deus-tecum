@@ -1,13 +1,13 @@
 // Böden über dem Gelände: Treppen, Wehrgang, Lauben. Jeder ist ein gerader Streifen von a nach b mit einer Höhe an beiden Enden; Treppen haben Stufen. Kein DOM, damit Prüfungen und Lichtbacken in Node laufen.
-import * as P from './plan.js'; import { gang, linie, zur } from './ebene.js'; import { klemm, misch } from './zufall.js'; import { NORD, OST, RAEUME, TUEREN, TREPPE } from './raeume.js';
+import * as P from './plan.js'; import { gang, linie, zur } from './ebene.js'; import { klemm, misch } from './zufall.js'; import { NORD, OST, RAEUME, TUEREN, TREPPE, NARREN } from './raeume.js';
 export { linie, zur, NORD, OST };
 
 export const WEST = linie(P.HOFTREPPE.west, P.HOFTREPPE.ecke), BRUNN = linie(P.BRUNNENHAUS.a, P.BRUNNENHAUS.b), WEHR = P.WEHRGANG.p.slice(1).map((b, i) => linie(P.WEHRGANG.p[i], b));
 export const TREPPEWEST = linie(P.WEHRGANG.treppeWest.a, P.WEHRGANG.treppeWest.b);
 export const wehrboden = (i, s) => misch(P.WEHRGANG.boden[i], P.WEHRGANG.boden[i + 1], klemm(s / WEHR[i].L));
 
-/* a, b: Mitte der Enden; halb: halbe Breite, in der noch Boden ist; vor, nach: so weit gilt er über die Enden hinaus; st: Stufen */
-export const BOEDEN = []; const leg = (n, a, b, halb, ya, yb, o = {}) => BOEDEN.push({ n, a, b, halb, ya, yb, vor: o.vor ?? 0, nach: o.nach ?? 0, st: o.st || 0, art: o.art || 'stein', unten: !!o.unten, raum: o.raum || null, i: BOEDEN.length });
+/* a, b: Mitte der Enden; halb: halbe Breite, in der noch Boden ist; vor, nach: so weit gilt er über die Enden hinaus; st: Stufen; rand: so weit trägt er einen Fuß über die Kante hinaus */
+export const BOEDEN = []; const leg = (n, a, b, halb, ya, yb, o = {}) => BOEDEN.push({ n, a, b, halb, ya, yb, vor: o.vor ?? 0, nach: o.nach ?? 0, st: o.st || 0, art: o.art || 'stein', unten: !!o.unten, raum: o.raum || null, rand: o.rand ?? .3, i: BOEDEN.length });
 { const H = P.HOFTREPPE, m = H.mitte, [y0, y1, y2] = H.y;
   leg('Hoftreppe, Lauf 1', NORD.p(H.lauf1[0], m), NORD.p(H.lauf1[1], m), 1.12, y0, y1, { st: H.lauf1[2], vor: 1, nach: 1.35, unten: true }); leg('Hoftreppe, Lauf 2', NORD.p(H.lauf2[0], m + .05), NORD.p(H.lauf2[1], m + .05), 1.34, y1, y2, { st: H.lauf2[2], vor: 1.05, nach: 1.35 });
   for (const y of [y1, y2]) { leg('Durchgang zur Dürnitzlaube', NORD.p(.87, 1.4), NORD.p(.87, -1.5), .53, y, y); leg('Durchgang zur Fürstenlaube', WEST.p(WEST.L - 1.6, 1.4), WEST.p(WEST.L - 1.6, -1.4), .6, y, y); leg('Dürnitzlaube', NORD.p(.4, -1.55), NORD.p(32.9, -1.55), 1.0, y, y); leg('Fürstenlaube', WEST.p(.4, -1.42), WEST.p(11.1, -1.42), .9, y, y); }
@@ -22,6 +22,9 @@ export const BOEDEN = []; const leg = (n, a, b, halb, ya, yb, o = {}) => BOEDEN.
   for (const r of RAEUME) if (!r.eigen) { const m = (r.q[0] + r.q[1]) / 2; leg(r.n, r.l.p(r.s[0], m), r.l.p(r.s[1], m), (r.q[1] - r.q[0]) / 2, r.y, r.y, { raum: r, art: r.art }); }
   for (const t of TUEREN) leg(t.n, [0, 1].map(i => t.a[i] + t.na[i] * .9), [0, 1].map(i => t.e[i] + t.ne[i] * .9), t.b / 2 - .05, t.y, t.y, { raum: t });
   const T = TREPPE, r = T.r, p = r.l.p, [s0, s1] = r.s, q = (a, b, y) => leg('Innere Treppe', p(s0, (a + b) / 2), p(s1, (a + b) / 2), Math.abs(b - a) / 2, y, y, { raum: r }); for (const y of T.hoehen) q(...T.flur, y); for (const l of [T.laeufe[0], T.laeufe[2]]) q(...T.podest, l[4]); for (const [s, a, b, ya, yb, st] of T.laeufe) leg('Innere Treppe, Lauf', p(s, a), p(s, b), T.halb, ya, yb, { st, vor: .8, nach: .8, raum: r }); }
+{ // Die Narrentreppe: Podeste als Quadrate; die vierte Stufe jedes Laufs ist schon das nächste Podest, darum reicht er ein Stück hinein
+  const N = NARREN, r = N.r, p = r.l.p; for (let j = 0; j <= N.n; j++) { const [s, q] = N.ecken[j % 4]; leg('Narrentreppe, Podest', p(s - N.w / 2, q), p(s + N.w / 2, q), N.w / 2, N.y(j), N.y(j), { raum: r, rand: .08 }); }
+  for (const { a, u, L, ya, yb } of N.laeufe) { const l = L * N.st / (N.st - 1); leg('Narrentreppe, Lauf', p(...a), p(a[0] + u[0] * l, a[1] + u[1] * l), N.w / 2, ya, yb, { st: N.st, vor: .6, nach: .3, raum: r, rand: .08 }); } }
 
 /* Rasterkiste: Welche Streifen liegen in der Nähe? */
 const Z = 4, kiste = new Map(); for (const b of BOEDEN) { const r = Math.max(b.halb, b.vor, b.nach) + 1.4; for (let i = Math.floor((Math.min(b.a[0], b.b[0]) - r) / Z); i <= Math.floor((Math.max(b.a[0], b.b[0]) + r) / Z); i++) for (let j = Math.floor((Math.min(b.a[1], b.b[1]) - r) / Z); j <= Math.floor((Math.max(b.a[1], b.b[1]) + r) / Z); j++) { const k = i * 4096 + j; (kiste.get(k) || kiste.set(k, []).get(k)).push(b); } }

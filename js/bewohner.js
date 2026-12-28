@@ -32,8 +32,8 @@ export class Bewohner {
       const z = this.alle.find(z => z.zustand === 'weg') || this.alle.filter(z => z.zustand === 'liegt' && z.t > 6 && !sieht(ich, { x: z.o.x, y: z.yo, z: z.o.z }, !!z.raum || haus)).sort((a, b) => b.t - a.t)[0]; if (!z) return; this.setz(p, z); if (d >= 24 && !haus && sieht(ich, p.o)) z.taucht = 1; da++; } }
   setz(p, z) { p.z = z; z.neu(p.o.x, p.o.z, p.dreh ?? zw(-3.1, 3.1), p.o.y, p.tut); z.raum = p.raum || null; z.folgt = false; z.platz = p.auf ? { x: p.o.x, z: p.o.z, ax: p.auf[0], az: -p.auf[1] } : null; z.posten = p; z.start = null; z.pause = 1e9; z.lauert = true; z.wach = -1; z.fern = 0; return z; }
   wecken(z, nach = zw(.35, .9)) { if (z.lauert && z.wach < 0) z.wach = nach; }
-  /* Die Gesellschaft an der Tafel starrt einen an. Wer sich zu lange in der Dürnitz aufhält, vor dem steht einer nach dem anderen auf */
-  tafel(dt, ich) { const l = this.raum === 'duernitz' ? this.alle.filter(z => z.lebt && z.lauert && z.platz && z.wach < 0) : []; if (!l.length) { this.geduld = zw(5, 8); return; } if ((this.geduld -= dt) > 0) return; this.geduld = zw(4.5, 9); this.wecken(l.sort((a, b) => weit(a.o, ich) - weit(b.o, ich))[Math.random() * Math.min(3, l.length) | 0], .9); }
+  /* Die Gesellschaft an der Tafel starrt einen an. Wer sich zu lange in der Dürnitz oder der Hofstube aufhält, vor dem steht einer nach dem anderen auf */
+  tafel(dt, ich) { const l = this.raum ? this.alle.filter(z => z.lebt && z.lauert && z.platz && z.wach < 0 && z.raum === this.raum) : []; if (!l.length) { this.geduld = zw(5, 8); return; } if ((this.geduld -= dt) > 0) return; this.geduld = zw(4.5, 9); this.wecken(l.sort((a, b) => weit(a.o, ich) - weit(b.o, ich))[Math.random() * Math.min(3, l.length) | 0], .9); }
   /* Lärm weckt die Nächsten: höchstens so viele, so weit weg. In den Räumen bleibt er hinter der Tür */
   laerm(o, r, n = 2, haus = false) { for (const z of this.alle.filter(z => z.lebt && z.lauert && (!haus || z.raum === this.raum) && weit(z.o, o) < r && Math.abs(z.yo - (o.y ?? z.yo)) < 4).sort((a, b) => weit(a.o, o) - weit(b.o, o)).slice(0, n)) this.wecken(z, zw(.6, 1.8)); }
   schritt(dt, ich) {

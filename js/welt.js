@@ -12,7 +12,7 @@ export function laden(puffer) {
   const v = new DataView(puffer), n = v.getUint32(0, true), k = JSON.parse(new TextDecoder().decode(new Uint8Array(puffer, 4, n))), T = { Int16Array, Int32Array, Uint8Array }; Object.assign(D, { kopf: k, F: k.fein, U: k.umland });
   for (const f in k.felder) { const [t, o, l] = k.felder[f]; D[f] = new T[t](puffer, 4 + n + o, l); }
   D.schnitt = new Map(); for (let i = 0, a = 0; i < D.schnittZ.length; i += 2) { D.schnitt.set(D.schnittZ[i], [a, a += D.schnittZ[i + 1]]); }
-  krater(); for (const l of LATERNEN) l.p[1] = hoehe(l.p[0], l.p[2], l.hoch ?? 1e9) + l.h; START.y = hoehe(START.x, START.z); return D;
+  krater(); for (const l of LATERNEN) l.p[1] = (l.innen ? l.innen.boden /* in Räumen zählt der Fußboden, auch wenn darüber eine Treppe läuft */ : hoehe(l.p[0], l.p[2], l.hoch ?? 1e9)) + l.h; START.y = hoehe(START.x, START.z); return D;
 }
 /* Der Sprengkrater in der Auffahrt: eine Mulde mit Wall im Höhenmodell, dahinter ist der Weg verschüttet */
 function krater() { const K = P.KRATER, F = D.F, r = Math.ceil(7 / F.s), i0 = Math.round((K.x - F.x0) / F.s), j0 = Math.round((-K.y - F.z0) / F.s); for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) { if (i < 0 || j < 0 || i >= F.nx || j >= F.nz) continue; const x = F.x0 + i * F.s, z = F.z0 + j * F.s, q = j * F.nx + i, d = Math.hypot(x - K.x, z + K.y) * (1 + .16 * fbm(x * .9, 7, z * .9, 2)), t = d / K.r; D.hoehe[q] += 100 * (t < 1 ? -K.tief * (1 - t * t) ** 1.2 : 0) + 24 * Math.exp(-(((t - 1.12) / .22) ** 2)); if (t < 1.9) { const w = sanft(1.9, 1.15, t); D.erde[q] = Math.max(D.erde[q], 255 * w); D.kies[q] *= 1 - w; } const frei = Math.min(d - K.r * 1.02, x > K.x ? K.x - x : 9); D.abstand[q] = klemm(Math.min(D.abstand[q], (frei + 1) / 6 * 255), 0, 255); } }
@@ -28,7 +28,7 @@ export const gelaende = (x, z) => imFeinen(x, z) ? lesen(x, z) : umland(x, z);
 const BR = P.BRUECKE; export const bruecke = (x, z) => { const g = gang(x, -z, BR); if (g.s < -.6 || g.s > g.L + .9 || Math.abs(g.q) > BR.halb + .4) return null; return { y: misch(BR.ya, BR.yb, klemm(g.s / g.L)), rand: BR.halb - Math.abs(g.q), s: g.s, L: g.L }; };
 const unten = (x, z, y) => { const g = gelaende(x, z), b = bruecke(x, z); return b && y > b.y - 1.4 ? Math.max(g, b.y) : g; };
 // Mit einer Höhe gefragt, zählen auch Treppen, Wehrgang und Lauben: der höchste Boden, der nicht über y liegt. glatt: Treppen als Rampe, sonst mit Stufen
-export const hoehe = (x, z, y = 1e9, glatt = false) => { let m = unten(x, z, y); if (y < 1e8) for (const b of B.dort(x, -z) || []) { const g = B.lage(b, x, -z); if (g.d < (glatt ? -.02 : -.3)) continue; const h = B.hoch(b, g, glatt); /* ein Fuß darf etwas über den Rand ragen */ if (h <= y + .12 && h > m) m = h; } return m; };
+export const hoehe = (x, z, y = 1e9, glatt = false) => { let m = unten(x, z, y); if (y < 1e8) for (const b of B.dort(x, -z) || []) { const g = B.lage(b, x, -z); if (g.d < (glatt ? -.02 : -b.rand)) continue; const h = B.hoch(b, g, glatt); /* ein Fuß darf etwas über den Rand ragen */ if (h <= y + .12 && h > m) m = h; } return m; };
 /* Abstand zum nächsten Hindernis in Metern, höchstens 5; negativ heißt: drin */
 // Am Brückenkopf beginnen zwei Mauern im freien Gelände: Dort zählt der Abstand zu ihnen, sonst spränge die Karte neben dem Geländeranfang, und man würde zur Seite versetzt
 const kopf = (s, q) => { const a = BR.halb, b = a + BR.wand, dq = q < a ? a - q : q > b ? q - b : 0, ds = s < 0 ? -s : 0; return dq || ds ? Math.hypot(dq, ds) : -Math.min(s, q - a, b - q); };

@@ -10,7 +10,7 @@ Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Axt, Bewegungen
 | Wege, Stützmauern und Durchfahrten in `js/plan.js`, Rohfassung in `werkzeuge/daten/wege_osm.json` | © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Lageplan mit Mauern und Türmen als Vorlage, `werkzeuge/daten/plan013.png` | A. Mitterwieser, [Die Residenzen von Landshut, 1927](https://commons.wikimedia.org/wiki/File:Die_Residenzen_von_Landshut_(1927)_-_013.jpg) | gemeinfrei |
 
-Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunnen sind nach Fotos auf Wikimedia Commons eingetragen. Die Fotos selbst sind nicht enthalten.
+Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunnen sind nach Fotos auf Wikimedia Commons eingetragen. Die Fotos selbst sind nicht enthalten. Die Bilder der Narrentreppe sind nach Beschreibungen der echten Treppe neu erfunden, kein Foto und kein altes Bild steckt darin.
 
 ## Oberflächen, Figuren und Ton
 
@@ -20,6 +20,7 @@ Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunn
 | Metall `Metal002`, Moos `Moss002`, Blätter `LeafSet027` und `LeafSet017` | [ambientCG](https://ambientcg.com) | CC0 |
 | Zombie: Grundkörper, Skelett, Gewichte, Formregler und Hautfoto `old_lightskinned_male` | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Herzog, Hof und Leibwache: Grundkörper, Skelett, Gewichte, Formregler und Hautfotos `middleage_lightskinned_male`, `middleage_lightskinned_female`, `young_lightskinned_male`, `young_lightskinned_female`; Kleidung, Rüstung und Haare sind eigene Arbeit (`werkzeuge/menschen.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
+| Gemalte Figuren der Narrentreppe: Grundkörper und Skelett; Haltung, Kostüme und Malweise sind eigene Arbeit (`werkzeuge/malerei.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Stimme des Zombies; Luftzug der Axt | [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) und [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) von artisticdude | CC0 |
 | Schritte auf Stein, schleifender Fuß | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) von Fantozzi | CC0 |
 | Stiefel, Aufprall, Gürtelschnalle | [Fantasy Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) von Vehicle | CC0 |

@@ -4,7 +4,7 @@ import { PI, HIMMEL, DUNST, LICHT, INNEN } from './glsl.js';
 import { OHNE_SONNE, LAMPEN } from './stimmung.js';
 
 export const U = {}; // gemeinsame Uniforms, von allen Materialien geteilt
-export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 22; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
+export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 30; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
 
 const BREIT = `#define SONNE_BREITE ${SONNE_BREITE}.
 #define SONNE_TIEFE ${SONNE_TIEFE}.
@@ -177,7 +177,7 @@ void main(){
  float lam;vec3 G=gi(vP,N,lam);ao*=sao;licht+=(G+uWarm*lam*uLatF[0].y)*ao;
  vec3 rf=reflect(-V,N);rf=normalize(mix(rf,N,a*a));float lr=lam,frei=.8;vec3 sp=sonde(vP,rf,rau);if(uGuete>.5){vec3 Gr=gi(vP,rf,lr);frei=klemm(dot(Gr,vec3(.33))/(dot(sonde(vP,rf,1.),vec3(.33))+.02)*.85);}float so=klemm(pow(nv+ao,exp2(-16.*a-1.))-1.+ao);
 #if defined(MENSCH)||defined(WAFFE)
- {float l2,w=innen(vP);vec3 s1=sonde(vP,rf,1.),G1=gi(vP,rf,l2);G1+=uWarm*l2*uLatF[0].y;sp*=mix(vec3(1.),min(G1/(s1+.02),vec3(3.)),w);sp=mix(sp,vec3(dot(sp,vec3(.33,.5,.17)))*vec3(1.04,1.,.93),.62*w);} // drinnen spiegelt das Eisen den Kerzenschein, nicht den Nachthimmel
+ {float l2,w=innen(vP);vec3 s1=sonde(vP,rf,1.),G1=gi(vP,rf,l2);G1+=uWarm*l2*uLatF[0].y;sp*=mix(vec3(1.),min(G1/(s1+.02),vec3(3.)),w);sp=mix(sp,vec3(dot(sp,vec3(.33,.5,.17)))*vec3(1.06,1.,.88),.9*w);} // drinnen spiegelt das Eisen den Kerzenschein, nicht den Nachthimmel
 #endif
  vec2 e=dfg(nv,rau);sp*=mix(frei,1.,metall*.35);
 #if !defined(BLATT)&&!defined(WAFFE)
@@ -429,6 +429,44 @@ void stoff(){
  else if(s==14){farbe=vec3(.24,.008,.014);rau=.06;glut=vec3(.02,.0006,.001)*(.4+pow(max(dot(N0,V),0.),6.)*2.);}
  else{float gr=abs(sin(vU.x*170.+vU.y*26.));farbe=mix(uTA,uTB,step(.5,ton))*mix(.5,1.2,gr);farbe=mix(farbe,vec3(.02),smoothstep(.06,.0,abs(vU.x-.5)));rau=.8;durch=.35;}
 }`,
+  fresko: `
+// Wandmalerei der Narrentreppe und der Kabinette. vU: Meter neben der Mitte des Feldes und über dem Boden (bei Läufen über der Schräge); vD.x: so viel höher steht die Figur, vD.z: halbe Breite, vD.w: Zufall; vE.x: Figur (ab 10 keine), vE.z: Art, vE.w: gespiegelt
+const vec4 PLATZ[10]=vec4[10](vec4(0.,0.,1.,1.),vec4(1.,0.,1.,1.),vec4(2.,0.,1.,1.),vec4(3.,0.,1.,1.),vec4(0.,1.,1.,1.),vec4(1.,1.,1.,1.),vec4(2.,1.,1.,1.),vec4(3.,1.,1.,1.),vec4(0.,2.,2.,.92),vec4(2.,2.,2.,.90));
+vec2 px2,py2;float px;
+vec4 figur(vec2 p,int i,float weich){vec4 q=PLATZ[i];vec2 m=vec2(q.w/.95,q.w/1.90),v=vec2(p.x*m.x/q.z+.5,(p.y+.04)*m.y);if(any(lessThan(v,vec2(.004)))||any(greaterThan(v,vec2(.996))))return vec4(0.);vec2 u=vec2((q.x+v.x*q.z)*.25,1.-(q.y+1.-v.y)/3.),s=vec2(m.x*.25,m.y/3.)*weich;return textureGrad(tF,u,px2*s,py2*s);}
+float strich(float d,float b){return 1.-smoothstep(b,b+px*1.2,abs(d));}
+// Eine eingerollte Ranke um d mit Blättern und einer Blüte in der Mitte
+void ranke(inout vec3 c,vec2 d,float R,float h,vec3 f){float r=length(d)+1e-4;if(r>R*1.25)return;float a=atan(d.y,d.x*h),l=log2(r/R),t=fract(l*.62-a/6.28319),e=abs(t-.5)*r*1.1,b=.0022+.0075*pow(r/R,1.5),w=smoothstep(R*1.05,R*.92,r);float m=(1.-smoothstep(b,b+px*1.2,e))*w,z=a*7.+l*9.,bl=1.-smoothstep(.9,1.,length(vec2((fract(z/6.28319)-.5)*2.1,(t-.5-sign(t-.5)*.13)*r*(12.+.35/R))));bl*=step(R*.32,r)*smoothstep(R*1.25,R*1.1,r);c=mix(c,f*1.15,bl*.85);c=mix(c,f*.8,m*.9);float bt=R*(.17+.05*cos(a*5.));c=mix(c,vec3(.38,.085,.05),(1.-smoothstep(bt,bt+px,r))*.95);c=mix(c,vec3(.60,.42,.14),1.-smoothstep(R*.06,R*.06+px,r));}
+// Grotesken: Stängel in der Mitte, Ranken spiegelgleich zu beiden Seiten
+vec3 groteske(vec2 p,vec3 c,float g){vec2 q=vec2(abs(p.x),mod(p.y,.48)-.24);vec3 gr=vec3(.14,.17,.075),ro=vec3(.34,.095,.055),oc=vec3(.44,.25,.075);ranke(c,q-vec2(.115,-.095)*g,.105*g,1.,gr);ranke(c,q-vec2(.125,.115)*g,.090*g,-1.,oc);float s=strich(q.x,.004);c=mix(c,gr,s*.8);float k=length(vec2(q.x,mod(q.y+.08,.16)-.08)*vec2(1.,.75));c=mix(c,ro,(1.-smoothstep(.013,.013+px,k))*.9);return c;}
+void stoff(){ vec4 g=R3(vP*.085),m=R3(vP*.6),k=R3(vP*3.1);px2=dFdx(vU);py2=dFdy(vU);px=max(length(px2),length(py2));vec2 p=vU;int art=int(vE.z*10.+.5),fi=int(vE.x*16.+.5);float B=vD.z,id=vD.w,um=vE.w>.5?-1.:1.;
+ vec3 grund=mix(vec3(.47,.40,.27),vec3(.57,.50,.36),g.r),rot=vec3(.27,.075,.045),ock=vec3(.50,.31,.11),umbra=vec3(.070,.042,.026),weiss=vec3(.66,.61,.48),c=grund;float fig=0.;
+ if(art==0||art==4){float h=p.y,x=p.x;
+  if(art==0&&fi<8){ // Nische mit Bogen, das Licht kommt von links
+   float a=.455,s=1.44,d=h<s?a-abs(x):a-length(vec2(x,h-s));float an=mix(x/a,x/max(a*sqrt(max(0.,1.-pow(klemm((h-s)/a),2.))),.05),step(s,h));vec3 in_=mix(vec3(.105,.075,.046),vec3(.36,.285,.175),smoothstep(-1.,.85,an+(m.r-.5)*.25));in_*=mix(1.,.62,smoothstep(s-.05,s+a,h));
+   float ri=klemm(-d/.075),li=.62+.5*smoothstep(-.4,.4,(h<s?-x:-(x-(h-s)*.8))/a);vec3 ra=weiss*li*mix(1.05,.80,ri);ra=mix(ra,umbra,strich(d+.022,.0025)*.55);c=mix(c,ra,step(-.075,d)*step(d,0.));c=mix(c,in_,smoothstep(-px,px,d));c=mix(c,umbra,strich(d,.004)*.8);c=mix(c,umbra,strich(d+.075,.003)*.6);
+   if(d<-.09&&h>1.45){vec2 z=vec2(abs(x)-.56,h-1.80);ranke(c,z,.055,1.,vec3(.34,.095,.055));}
+  }else if(fi<10){ // Landschaft hinter den großen Bildern
+   float w=vP.x+vP.z,hu=.62+.10*sin(w*2.3)+.05*sin(w*6.1+1.),hf=h-(vD.x-.5);vec3 hi=mix(vec3(.56,.52,.40),vec3(.30,.36,.36),smoothstep(.7,1.9,hf));hi=mix(hi,vec3(.62,.58,.48),smoothstep(.52,.72,R3(vec3(vP.x*.6,vP.y*1.6,vP.z*.6)).r)*.5);c=hi;c=mix(c,mix(vec3(.17,.20,.13),vec3(.27,.27,.16),m.g),smoothstep(px,-px,hf-hu));float hu2=.42+.06*sin(w*3.7+2.);c=mix(c,mix(vec3(.20,.16,.075),vec3(.30,.22,.10),k.g),smoothstep(px,-px,hf-hu2));
+  }else{ // Feld mit Grotesken
+   float o=art==4?1.50:1.60,e=min(B-abs(x)-.075,min(h-.27,o-h));c=mix(ock*mix(.72,1.05,m.r),weiss*.96,smoothstep(-px,px,e));if(e>.02)c=groteske(vec2(x,h-.31),c,min(1.,(B-.11)/.23));c=mix(c,rot,strich(e-.018,.006));c=mix(c,umbra,strich(e,.003)*.7);c=mix(c,umbra,strich(e+.035,.002)*.5);
+  }
+  float so=.135;vec3 sc=rot*mix(.65,1.05,m.g);sc=mix(sc,rot*.45,strich(mod(x+.21,.42)-.21,.004)*.6);c=mix(c,sc,smoothstep(so+px,so-px,h));c=mix(c,weiss,strich(h-so-.008,.008)*.9);c=mix(c,umbra,strich(h-so-.022,.003)*.6);
+  if(fi<10){vec2 f=vec2(um*x,h-(vD.x-.5)-.045)/.90;float sch=figur(f+vec2(-.055*um,.025),fi,9.).a;c*=1.-.52*sch;vec4 q=figur(f,fi,1.);c=mix(c,q.rgb*1.04,q.a);fig=max(sch,q.a);}
+ }else if(art==1){float ax=max(abs(p.x),abs(p.y)),mi=min(abs(p.x),abs(p.y)),r=length(p),dg=(ax-mi)*.7071;vec2 q=abs(p.x)>abs(p.y)?vec2(p.y,abs(p.x)):vec2(p.x,abs(p.y));c=weiss*.97;if(dg>.04&&r>.2){c=groteske(vec2(q.x,q.y-.20),c,klemm(ax*1.15));}
+  c=mix(c,ock*mix(.85,1.1,m.r),smoothstep(.036+px,.036-px,dg));c=mix(c,umbra,strich(dg-.036,.003)*.7);c=mix(c,rot,smoothstep(.560-px,.560+px,ax));c=mix(c,umbra,strich(ax-.560,.003)*.6);
+  vec2 z=mat2(.7071,.7071,-.7071,.7071)*p*vec2(1.25,.8)*11.;float ra=mod(floor(z.x)+floor(z.y),2.);vec3 wa=mix(weiss,vec3(.075,.135,.24),ra);c=mix(c,wa,smoothstep(.150+px,.150-px,r));c=mix(c,ock*1.1,smoothstep(.185+px,.185-px,r)*smoothstep(.150-px,.150+px,r));c=mix(c,umbra,max(strich(r-.150,.003),strich(r-.185,.003))*.7);
+ }else if(art==5){float e=.625-abs(p.y);c=weiss*.97;c=groteske(vec2(p.y,p.x+.24),c,1.35);c=mix(c,rot,smoothstep(.066+px,.066-px,e));c=mix(c,umbra,strich(e-.066,.003)*.6);c=mix(c,ock,strich(e-.092,.008)*.9);
+ }else if(art==2){float h=p.y,x=mod(p.x+.085,.17)-.085;
+  if(h>.10&&h<.755){float t=(h-.10)/.655,w=.019+.036*pow(abs(sin(t*6.28319)),1.5)*(t<.5?1.:.85);w=max(w,step(abs(t-.5),.030)*.040);w=max(w,step(min(t,1.-t),.045)*.052);c=mix(umbra*.9,vec3(.17,.115,.065),smoothstep(0.,1.,t)*.5);c=mix(c,umbra*.4,smoothstep(w+.03,w-.01,abs(x-.016))*.7);float li=mix(1.08,.38,smoothstep(-.9,1.,x/w));c=mix(c,weiss*li,smoothstep(w+px*.6,w-px*.6,abs(x)));}
+  else if(h>=.755)c=weiss*mix(.95,.70,smoothstep(.755,.80,h));else if(h>0.)c=ock*mix(1.05,.75,h/.10);
+  else{float hh=h+.29;c=mix(rot,ock,smoothstep(.195-px,.195+px,abs(hh)));float y=mod(p.x+.11,.22)-.11,r=length(vec2(y,hh));c=mix(c,ock*1.15,strich(r-.095,.010)*step(h,-.05));c=mix(c,ock*1.15,strich(length(vec2(abs(y)-.11,hh))-.095,.006)*step(h,-.05)*.8);c=mix(c,weiss,(1.-smoothstep(.022,.022+px,r))*step(h,-.05));c=mix(c,umbra,strich(abs(hh)-.195,.003)*.7);}
+  c=mix(c,umbra,(strich(h-.755,.0035)+strich(h-.10,.0035)+strich(h,.0035))*.6);
+ }else{vec2 q=mod(p+.23,.46)-.23,z=floor((p+.23)/.46);float e=.23-max(abs(q.x),abs(q.y)),r=length(q),a=atan(q.y,q.x),sw=mod(z.x+z.y,2.);vec2 aq=abs(q);float sei=aq.x>aq.y?(q.x>0.?1.18:.55):(q.y>0.?.95:.70);vec3 fe=mix(vec3(.055,.085,.135),vec3(.24,.060,.040),sw)*mix(.75,1.15,m.r);c=mix(fe,ock*sei,smoothstep(.078+px,.078-px,e));c=mix(c,weiss*mix(.85,1.02,m.g),smoothstep(.038+px,.038-px,e));c=mix(c,umbra,max(strich(e-.038,.003),strich(e-.078,.003))*.75);
+  float bl=.070+.022*cos(a*8.);c=mix(c,umbra*.6,smoothstep(bl+.022,bl-.01,length(q-vec2(.010,-.010)))*.7);c=mix(c,vec3(.66,.44,.14)*mix(1.15,.62,smoothstep(-.07,.07,q.x-q.y))*(.85+.15*cos(a*8.)),smoothstep(bl+px,bl-px,r));c=mix(c,rot*1.3,smoothstep(.022+px,.022-px,r));}
+ // Alter: ausgebleicht, fleckig, hier und da ist der Putz abgefallen
+ float al=smoothstep(.45,.80,g.b*.6+m.b*.4);c=mix(c,grund*mix(.9,1.1,m.g),.07+al*.26);c*=mix(.80,1.10,m.r)*mix(.90,1.07,k.b);float lo=m.g*.50+k.r*.22+g.a*.28-(art==2?.11:.035)-fig*.07,ab=smoothstep(.655,.668,lo);c=mix(c,c*.62,smoothstep(.640,.655,lo)*(1.-ab)*.6);c=mix(c,vec3(.50,.46,.38)*mix(.75,1.1,k.g),ab);c*=mix(1.,.90,smoothstep(.55,.8,R3(vec3(vP.x*1.7,vP.y*.13,vP.z*1.7)).r));
+ farbe=c;vec4 n=texture(tN,vU*.5);N=normalize(tbn(N0,vU)*vec3((n.xy*2.-1.)*mix(.22,.55,max(al*.5,ab)),1.));if(dot(N,N0)<0.)N=N0;rau=.84;}`,
   raum: `
 // Alles im Inneren der Burg, was nicht Putz, Stein oder Balken ist. vE.z wählt: 0 Platten, .1 Sechseckfliesen, .2 Ziegelplatten, .3 Dielen, .4 Leinen, .45 Schrift, .5 schwarzes Tuch, .6 Samt mit Goldmuster, .635 Wandteppich, .7 Zinn, .75 Altartafel, .8 Gold, .85 Bildnis, .9 Brot, .92 Braten, .95 Wachs, 1 Glasur. vE.y tönt. Muster in Metern
 float kreisR(vec2 p,float r,float b){return smoothstep(b+.012,b,abs(length(p)-r));}

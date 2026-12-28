@@ -12,10 +12,13 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
 - **Bewohner:** Auf der Wiese, im Burggraben und im Innenhof sind Tote mit sich beschäftigt: Sie stehen herum, schlurfen, knien, scharren an Türen. Sie bemerken einen erst aus der Nähe oder wenn es laut wird
 - **Räume:** Flur, Georgskapelle, Dürnitz mit der gedeckten Hochzeitstafel, Anrichte, Speisekammer und Hofküche; über die innere Treppe Rittersaal, Weißer Saal mit Brautkleid und Geschenken, Flez, Söllerstube, Vorraum und der Söller mit Blick auf die Stadt. Die Tür vom Rittersaal zur Laube ist von innen verriegelt und wird, einmal geöffnet, zur Abkürzung in den Hof
+- **Fürstenbau und Narrentreppe:** Westlich der inneren Treppe liegen Hofstube, Kanzlei und ein Schlafzimmer übereinander, dahinter ein Gewölbe und zwei bemalte Kabinette. Vom Gewölbe führt die Narrentreppe durch alle Stockwerke, ringsum bemalt mit lebensgroßen Figuren der Commedia dell’arte
 - **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
 - **Als Nächstes:** Kastls Zeilen, zuerst als Untertitel
 
-Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, die Raumhöhen und die ganze Einrichtung sind angenommen.
+Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau.
+
+Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 1575 bis 1579, also hundert Jahre nach der Spielzeit. Das ist Absicht. Lauf, Säulen und Malerei sind frei nachempfunden: Welche Figur wo steht und wie sie aussieht, stimmt nicht mit dem Original überein.
 
 ## Starten
 
@@ -54,6 +57,8 @@ Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch e
 
 ![Weißer Saal mit Brautgewand](bilder/saal.jpg)
 
+![Die Narrentreppe](bilder/narrentreppe.jpg)
+
 ![Die Leibwache hält die Tür zum Söller](bilder/leibwache.jpg)
 
 ![Blick vom Söller auf St. Martin](bilder/soeller.jpg)
@@ -79,6 +84,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/mensch.js` | die Lebenden: Körper, Tracht, Haltung, Blick und die Hiebe der Leibwache; `modelle/*.bin` baut `werkzeuge/menschen.mjs` |
 | `js/raeume.js` | Grundriss der inneren Burg: Räume, Türen, Möbel, Lichter und Plätze der Toten in einer Liste |
 | `js/innen.js`, `moebel.js` | Wände, Gewölbe, Decken und Böden; Tafeln, Altar, Herd, Truhen, Geschenke, Leuchter |
+| `js/narren.js` | die Narrentreppe: Läufe, Säulen, Gewölbe und welches Bild an welcher Wand ist; `texturen/narren.webp` malt `werkzeuge/malerei.mjs` |
 | `js/hausnetz.js` | Wegsuche im Haus, um Möbel herum und über die innere Treppe |
 | `js/tracht.js` | Festkleidung, Kranz und Barett der Hochzeitsgäste |
 | `daten/burg.bin` | Gelände, Gebäude, Stadt und Bäume, gebaut von `werkzeuge/gelaende.mjs` |
