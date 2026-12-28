@@ -40,7 +40,7 @@ export class Bewohner {
   /* Lärm weckt die Nächsten: höchstens so viele, so weit weg. In den Räumen bleibt er hinter der Tür */
   laerm(o, r, n = 2, haus = false) { for (const z of this.alle.filter(z => z.lebt && z.lauert && (!haus || z.raum === this.raum) && weit(z.o, o) < r && Math.abs(z.yo - (o.y ?? z.yo)) < 4).sort((a, b) => weit(a.o, o) - weit(b.o, o)).slice(0, n)) this.wecken(z, zw(.6, 1.8)); }
   schritt(dt, ich) {
-    if ((this.takt -= dt) < 0) { this.takt = .25; this.besetzen(ich); } this.tafel(dt, ich); const J = this.m.hatz.jagt;
+    if ((this.takt -= dt) < 0) { this.takt = .25; this.besetzen(ich); } this.tafel(dt, ich); const J = this.m.hatz.jagt; if (this.raum && Math.hypot(ich.vx, ich.vz) > 3.4 && (this.stampft = (this.stampft || 0) - dt) < 0) { this.stampft = .8; this.laerm(ich, 6.5, 2, true); } /* wer drinnen rennt, ist nicht zu überhören */
     for (const z of this.alle) { const p = z.posten; if (!p || !z.lebt) continue; const d = weit(ich, z.o), dy = ich.y - z.yo, haus = !!(z.raum || this.raum);
       if (!z.lauert) { z.fern = d > 30 || (d > 16 && Math.abs(dy) > 3) || (haus && z.raum !== this.raum && this.fern(ich, { x: z.o.x, y: z.yo, z: z.o.z }, z.raum) > 27) ? z.fern + dt : 0; if (z.fern > 7 && z.zustand === 'kommt') { z.zustand = 'steht'; z.lauert = true; z.wach = -1; z.tut = 'schlurft'; z.heimat = { x: z.o.x, z: z.o.z }; z.hetzt = 0; } continue; } // verloren: Er bleibt, wo er ist, und schlurft umher
       z.reckt = z.tut === 'schaut' && dy > 2.2 && d < 13; // Er sieht jemanden über sich auf der Brücke

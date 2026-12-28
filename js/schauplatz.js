@@ -1,7 +1,7 @@
 // Was der Büchsenmeister und das Fest hinterlassen haben: das vernagelte Tor mit der Leiter daneben, der Krater in der Auffahrt, Girlanden und Banner.
 import * as P from './plan.js';
 import { gelaende, FUNDE } from './welt.js';
-import { WEHR, wehrboden } from './boeden.js';
+import { WEHR, BRUNN, wehrboden } from './boeden.js';
 import { rahmen, balken, bretter } from './bauteile.js';
 import { ebene, holm } from './treppen.js';
 import { dreh, block, flaeche } from './netz.js';
@@ -73,6 +73,10 @@ function fest(W) {
   const T = torwand(), y0 = TOR.yb + TOR.hoch + .42; girlande(W, T.p(-2.15, y0 + .2, .10), T.p(0, y0 + .35, .14), .30, R, .15); girlande(W, T.p(0, y0 + .35, .14), T.p(1.95, y0 + .2, .10), .30, R, .15); for (const s of [-2.1, 0, 1.92]) schleife(W, T, s, y0 + (s ? .2 : .35), .14, R, .6);
   for (const f of FUNDE) if (f.art === 'essen') { const { h, tief, lang } = P.BRETT, D = [f.U, [0, 1, 0], f.N]; block(W.netz('holz'), { h: [lang / 2, .014, tief / 2], A: D, c: f.ort(0, h, tief / 2 + .035), r: .003, rau: .001, bruch: 1, ton: .5, moos: 0 }); for (const s of [-1, 1]) { block(W.netz('holz'), { h: [.018, .09, .016], A: D, c: f.ort(s * lang * .34, h - .10, .05), r: .003, bruch: 0, ton: .4, moos: 0 }); balkenSchraeg(W, f.ort(s * lang * .34, h - .18, .05), f.ort(s * lang * .34, h - .015, tief - .02), f.U); }
     flaeche(W.netz('schmuck'), 10, 6, (a, t) => { const x = (a - .5) * lang * .8, v = t * (tief + .16), k = v < tief ? 0 : v - tief; return f.ort(x, h + .0165 + (k ? -k : 0) + .002 * Math.sin(a * 17), Math.min(v, tief) + .04 + (k ? .006 + .012 * Math.sin(a * 14) * k * 6 : 0)); }, { uv: (a, t) => [a, t * .4], z: (a, t) => [t, 1, 0, .3, 0, 0, .3, 0] }); }
+  /* Die Speisenliste, mit zwei Nägeln an die Mauer geheftet: 323 Ochsen */
+  { const f = FUNDE[P.ZETTEL[0].fund], e = (a, h, n) => f.ort(a + .03, h, n), z = () => [.45, 1, 0, 0, 0, .5, 0, 0]; flaeche(W.netz('schmuck'), 3, 8, (a, t) => e((a - .5) * .24, 1.78 - .40 * t, .012 + .035 * t * t), { uv: (a, t) => [a, t], z: () => [0, 1, 0, 0, 0, 0, 0, 0] }); for (const a of [-.1, .1]) dreh(W.netz('laterne'), e(a, 1.765, .012), [[.007, 0], [.006, .006], [.001, .009]], 6, { A: [f.U, f.N, [0, 1, 0]] }); }
   for (const [o, u, s, y, b, h] of P.BANNER) banner(W, rahmen([o[0], 0, -o[1]], u), s, y, b, h, R);
 }
-export function schauplatz(W) { if (W.grob) return; tor(W); leiter(W); krater(W); fest(W); fuehrung(W); haspel(W); }
+/* Der Schöpfeimer vor dem Brunnenhaus: Dauben, zwei Reifen, ein Bügel und das aufgerollte Seil daneben. Trocken bis auf den Boden */
+function eimer(W) { const E = P.EIMER, p = BRUNN.p(E.s, E.q), y = gelaende(p[0], -p[1]), o = [p[0], y, -p[1]], r = E.r, h = E.h; dreh(W.netz('holz'), o, [[r * .82, 0], [r, h], [r * .92, h], [r * .74, .05], [.001, .05]], 18, { uvs: .62, id: .3, z: (a, t) => [.16, 1, 0, Math.floor(t * 14) * .13 % 1, 0, .3, 0, 0] }); for (const t of [.16, .78]) dreh(W.netz('laterne'), [o[0], y + h * t, o[2]], [[r * (.82 + .18 * t) + .002, 0], [r * (.82 + .18 * t) + .007, .002], [r * (.82 + .18 * t) + .008, .026], [r * (.82 + .18 * t) + .003, .028]], 18); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI, b = (i + 1) / 10 * Math.PI, k = w => [o[0] + Math.cos(w) * r * .97, y + h - .03 + Math.sin(w) * r * .95, o[2] + Math.sin(w) * r * .35]; stab(W, k(a), k(b), .006, 5); } }
+export function schauplatz(W) { if (W.grob) return; tor(W); leiter(W); krater(W); fest(W); fuehrung(W); haspel(W); eimer(W); }

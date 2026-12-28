@@ -162,6 +162,10 @@ export const START = { x: 132.4, y: -111.2, blick: [118, -110.6] }, ZOMBIE = { x
 
 /* Fundstücke am Wehrgang. gang: Mauerstück, Meter. Der Bogen lehnt an der Mauer, die Brotzeit liegt auf einem Wandbrett. */
 export const FUNDE = [{ art: 'bogen', gang: [1, 24.7] }, { art: 'essen', gang: [0, 17.0] }, { art: 'essen', gang: [1, 10.7] }, { art: 'essen', gang: [2, 5.35] }];
+/* Was sich lesen lässt: wo es liegt (Raum und Stelle, oder das Fundstück daneben), was E anbietet und welche Zeile Kastl dazu sagt */
+export const ZETTEL = [{ fund: 1, sagt: 'WG_ERK_08', text: 'Speisenliste lesen' }, { raum: 'flur', s: 14.32, q: -3.64, sagt: 'K3_DUE_07', text: 'Sitzliste lesen' }, { raum: 'stube', s: 39.75, q: -14.5, sagt: 'K3_FUE_03', text: 'Notiz des Arztes lesen', weit: 1.9 }, { raum: 'kanzlei', s: -15.6, q: -2.75, sagt: 'K3_FUE_05', text: 'Rechnung lesen', weit: 1.9 }];
+/* Der Schöpfeimer neben der Tür zum Brunnenhaus: Stelle an der Hauswand, Abstand davon, Halbmesser, Höhe */
+export const EIMER = { s: .38, q: .34, r: .17, h: .31 };
 export const BRETT = { h: .98, tief: .24, lang: .66 };
 
 /* Auftritte der Hochzeitsgäste. ab: so viele Meter auf dem Wehrgang vom Tor her, axt: sobald man so viele Äxte hat. gang: Mauerstück, Meter, quer; ort: Karte (Osten, Norden, Höhe). gleich: läuft sofort los */

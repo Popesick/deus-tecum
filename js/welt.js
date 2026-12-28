@@ -83,4 +83,4 @@ export const LATERNEN = [...P.LATERNEN.map(([x, y, h, i, r, decke]) => ({ p: [x,
 LATERNEN.forEach(l => { const g = gang(l.p[0], -l.p[2], P.BRUECKE); if (g.s > 0 && g.s < g.L && Math.abs(g.q) < 3) l.hoch = 9; });
 export const START = { x: P.START.x, z: -P.START.y, y: 0, dreh: Math.atan2(P.START.x - P.START.blick[0], -P.START.y + P.START.blick[1]), neig: .05 };
 export const ZOMBIEORT = { x: P.ZOMBIE.x, z: -P.ZOMBIE.y };
-export const DINGE = [[P.BRUNNEN[0], -P.BRUNNEN[1], .78, .9], (() => { const [s, q, , h] = P.BRUNNENHAUS.kranz, p = B.BRUNN.p(s, q); return [p[0], -p[1], .60, h]; })(), [SEIL.x, SEIL.z, .24, 1.2], ...P.FEUER.filter(f => f[5] === 'korb').map(([x, y]) => [x, -y, .36, 1.25])]; // runde Hindernisse: x, z, Halbmesser, Höhe
+export const DINGE = [[P.BRUNNEN[0], -P.BRUNNEN[1], .78, .9], (() => { const [s, q, , h] = P.BRUNNENHAUS.kranz, p = B.BRUNN.p(s, q); return [p[0], -p[1], .60, h]; })(), [SEIL.x, SEIL.z, .24, 1.2], (() => { const p = B.BRUNN.p(P.EIMER.s, P.EIMER.q); return [p[0], -p[1], P.EIMER.r + .02, P.EIMER.h]; })(), ...P.FEUER.filter(f => f[5] === 'korb').map(([x, y]) => [x, -y, .36, 1.25])]; // runde Hindernisse: x, z, Halbmesser, Höhe

@@ -9,7 +9,7 @@ export const ERHOLT = { pause: 1.3, leer: 2.1, stehen: 17, gehen: 12, deckung: .
 export const MEHRLAST = 25; // so viele Kilo über dem Festgewand verdoppeln, was ein Meter Rennen kostet
 export const WARE = { gewand: { name: 'Festgewand', kg: 3 }, axt: { name: 'Axt', kg: 1.6 }, bogen: { name: 'Bogen', kg: .9 }, pfeil: { name: 'Pfeil', kg: .06 }, brot: { name: 'Brot', kg: .8, isst: { tief: 45, leben: 50 } }, braten: { name: 'Braten', kg: .7, isst: { tief: 70, leben: 80 } }, bier: { name: 'Krug Bier', kg: 1.1, isst: { tief: 15, leben: 25, ausdauer: 60 } } };
 /* Seelenheil: Erlöste bringen wenig, was man entdeckt oder vollbringt, mehr */
-export const HEIL = { toter: 10, waechter: 15, fund: 15, raum: 5, gitter: 60, balken: 20, soeller: 100 };
+export const HEIL = { toter: 10, waechter: 15, fund: 15, raum: 5, gebiet: 40, gitter: 60, balken: 20, soeller: 100 };
 
 export class Held {
   constructor(traegt = () => ({})) { this.traegt = traegt; this.neu(); } // traegt(): was außer dem Gepäck an ihm hängt, etwa { axt: 2, pfeil: 7 }
