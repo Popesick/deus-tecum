@@ -2,7 +2,7 @@
 // Kastl spricht ohne Namen, bei allen anderen steht er davor. Wache heißt: die erste, die noch steht. Wann welche Zeile kommt, sagt js/geschichte.js.
 export const WORTE = {
   // Der erste Gast auf dem Wehrgang
-  WG_ANK_01: 'Eine Leiter. Neben einem vernagelten Tor. Das nenne ich Gastfreundschaft.',
+  WG_ANK_01: 'Eine Leiter. Neben einem vernagelten Tor. Das nenn ich mal Gastfreundschaft. Typisch Landshut.',
   WG_ANK_02: 'Moosburg entbietet seinen Gruß! Ist noch etwas vom Braten da?',
   WG_ANK_03: 'Grüß Gott!',
   WG_ANK_04: ['Hochzeitsgast', 'Hnnnrgh.'],
@@ -228,6 +228,7 @@ export const EIGENE = {
   N_RUE_03: 'Zwei Meter Abstand. So lässt sich feiern.',
   N_RUE_04: 'Von wessen Großvater die wohl ist. Aber darin kann man noch laufen.',
   N_RUE_05: 'Dreißig Stück. Da hat jemand mit schlechten Schützen gerechnet.',
+  N_ORG_01: 'Ich glaube, ich bleibe lieber bei Schwert und Axt.',
   N_ANK_10: ['Amalia', 'Drei Walnüsse. Wir waren zu neunt.'],
 };
 Object.assign(WORTE, EIGENE);

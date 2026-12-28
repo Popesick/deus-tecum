@@ -1,0 +1,33 @@
+// Macht aus eingesprochenen Sätzen die Stimmen des Spiels: node werkzeuge/stimmen.mjs <Ordner mit WG_ANK_01.m4a und so weiter>   Braucht ffmpeg mit rubberband
+// Jede Datei heißt wie ihre Zeile in js/worte.js; daraus ergibt sich auch, wer spricht. Zwei Zeilen gibt es mehrfach: N_KAM_06_VEIT, _LENZ, _JOBST und _SIXT je nach Gefallenem, und mit _B spricht Jobst, falls Sixt gefallen ist. Heraus kommen stimmen/<Kennung>.mp3 und die Längen in js/stimmen.js. Schon vorhandene Zeilen, die nicht im Ordner liegen, bleiben.
+// Was geschieht: Stille und das Tippen auf den Aufnahmeknopf weg, Brummen und Rauschen leiser, Lautstärke angleichen, und wer nicht Kastl ist, bekommt einen anderen Körper.
+import { spawnSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+import { WORTE } from '../js/worte.js'; import { dauer } from '../js/sprecher.js';
+const HIER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), ZIEL = path.join(HIER, 'stimmen'), LISTE = path.join(HIER, 'js/stimmen.js'), R = 48000, LAUT = -19, TIPP = .16;
+
+/* Alle Rollen spricht derselbe Mensch. koerper verschiebt Stimme und Klangfarbe zusammen, wie bei einem größeren (unter 1) oder kleineren Menschen; dabei wird Ludwig auch langsamer und Amalia zügiger. Die Länge auszugleichen (tempo: 1 ganz, 0 gar nicht) kostet hörbar Deutlichkeit, darum bleibt es aus, wo es geht */
+const ROLLEN = { Kastl: {}, Ludwig: { koerper: .95 }, Amalia: { koerper: 1.1, klar: 1.5 }, Wache: { koerper: .93, rau: true }, 'Eine Stimme': { koerper: .93, rau: true }, Sixt: { koerper: .93, rau: true }, Jobst: { koerper: 1.05 }, Emmeram: { koerper: .97 }, Hochzeitsgast: { koerper: .88, tempo: .5, rau: true } };
+
+const ffmpeg = (args, ein) => { const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args], { input: ein, maxBuffer: 1e9 }); if (r.status) throw new Error(String(r.stderr).slice(-600)); return r; };
+const roh = ['-f', 'f32le', '-ar', R, '-ac', 1], zahlen = b => new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~3))), bytes = x => Buffer.from(x.buffer, x.byteOffset, x.byteLength);
+const filter = (x, f) => zahlen(ffmpeg([...roh, '-i', 'pipe:0', '-af', f, ...roh, 'pipe:1'], bytes(x)).stdout);
+const pegel = x => { const n = R * .01, l = []; for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let k = 0; k < n; k++) s += x[i + k] ** 2; l.push(10 * Math.log10(s / n + 1e-12)); } return l; }, rang = (l, p) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, l.length * p | 0)];
+/* Wo wird gesprochen? Kurzes, leises Tippen am Rand ist der Finger auf dem Knopf */
+export function stuecke(x) { const l = pegel(x), laut = rang(l, .95), t = []; let a = -1, still = 0; l.forEach((v, i) => { if (v > laut - 32) { if (a < 0) a = i; still = 0; } else if (a >= 0 && ++still > 15) { t.push([a, i - still + 1]); a = -1; } }); if (a >= 0) t.push([a, l.length]); const spitze = ([a, e]) => Math.max(...l.slice(a, e)); const tipp = q => (q[1] - q[0]) * .01 < TIPP && spitze(q) < laut - 8; while (t.length > 1 && tipp(t[0])) t.shift(); while (t.length > 1 && tipp(t.at(-1))) t.pop();
+  /* auch in der Mitte: ein vereinzeltes Tippen zwischen zwei Sätzen bleibt, es stört nicht */ return { von: t[0][0] * .01, bis: t.at(-1)[1] * .01, laut, boden: rang(l, .06), teile: t.map(q => q.map(v => v * .01)) }; }
+const lautheit = x => { const l = x.length < R * 3 ? new Float32Array(R * 3).map((_, i) => x[i % x.length]) : x, m = [...String(ffmpeg([...roh, '-i', 'pipe:0', '-af', 'ebur128', '-f', 'null', '-'], bytes(l)).stderr).matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1); return +m[1]; };
+
+const stamm = id => id.replace(/_[A-Z]+$/, '');
+function mache(datei, id) {
+  const Z = WORTE[stamm(id)], wer = /_(B|SIXT)$/.test(id) ? 'Jobst' : typeof Z === 'string' ? 'Kastl' : Z[0], text = [Z].flat().at(-1), rolle = ROLLEN[wer] || {}; let x = zahlen(ffmpeg(['-i', datei, '-af', 'highpass=f=75:p=2', ...roh, 'pipe:1']).stdout); const s = stuecke(x);
+  x = x.slice(Math.max(0, (s.von - .05) * R | 0), Math.min(x.length, (s.bis + .16) * R | 0)); const kette = [`afftdn=nr=6:nf=${Math.max(-80, Math.min(-25, s.boden + 3)).toFixed(0)}:tn=1`], f = rolle.koerper;
+  if (f) kette.push(`asetrate=${Math.round(R * f)}`, `aresample=${R}`, ...(rolle.tempo ? [`rubberband=tempo=${((1 / f) ** rolle.tempo).toFixed(4)}:pitchq=quality:transients=smooth`] : []));
+  if (rolle.klar) kette.push(`highshelf=f=5000:g=${rolle.klar}`); if (rolle.rau) kette.push('equalizer=f=1600:t=q:w=1:g=2.5', 'asoftclip=type=tanh:threshold=0.9');
+  kette.push('acompressor=threshold=-26dB:ratio=2.2:attack=8:release=140:knee=6'); x = filter(x, kette.join(',')); const vor = lautheit(x), g = LAUT - vor;
+  x = filter(x, `volume=${g.toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=60:level=false`); const n = x.length, ein = R * .012 | 0, weg = R * .11 | 0; for (let i = 0; i < ein; i++) x[i] *= i / ein; for (let i = 0; i < weg; i++) x[n - 1 - i] *= i / weg;
+  ffmpeg([...roh, '-i', 'pipe:0', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '72k', '-ar', R, '-y', path.join(ZIEL, id + '.mp3')], bytes(x)); const sek = n / R, plan = dauer(text), zeichen = text.length / sek;
+  console.log(`${id}  ${wer.padEnd(8)} ${sek.toFixed(1).padStart(4)} s  (Untertitel sonst ${plan.toFixed(1)})  Lautheit ${vor.toFixed(0)} → ${lautheit(x).toFixed(0)} LUFS  Grundrauschen ${(s.laut - s.boden).toFixed(0)} dB darunter${zeichen > 24 || zeichen < 4 ? '  LÄNGE PRÜFEN' : ''}`); return +sek.toFixed(2); }
+
+const ordner = process.argv[2]; if (ordner && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  fs.mkdirSync(ZIEL, { recursive: true }); const alt = fs.existsSync(LISTE) ? (await import(LISTE)).STIMMEN : {}, neu = { ...alt }; for (const d of fs.readdirSync(ordner).sort()) { const m = /^((?:WG|K\d|N)_[A-Z]{3}_\d\d(?:_B|_VEIT|_LENZ|_JOBST|_SIXT)?)\.(m4a|mp3|wav|aac|ogg|flac)$/.exec(d); if (!m) { if (!d.startsWith('.')) console.log('übergangen: ' + d); continue; } if (!WORTE[stamm(m[1])]) { console.log('keine solche Zeile: ' + d); continue; } try { neu[m[1]] = mache(path.join(ordner, d), m[1]); } catch (e) { console.log(`${d}: ${e.message}`); process.exitCode = 1; } }
+  const da = Object.keys(WORTE).flatMap(i => Object.keys(neu).filter(k => stamm(k) === i).sort()).filter(k => fs.existsSync(path.join(ZIEL, k + '.mp3'))); fs.writeFileSync(LISTE, `// Welche Zeilen eine Stimme haben und wie lange sie dauert, in Sekunden. Geschrieben von werkzeuge/stimmen.mjs, nicht von Hand ändern\nexport const STIMMEN = {\n${da.map(i => `  ${i}: ${neu[i]},`).join('\n')}\n};\n`); console.log(`${da.length} von ${Object.keys(WORTE).length} Zeilen haben eine Stimme`); }

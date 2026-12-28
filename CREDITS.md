@@ -1,6 +1,6 @@
 # Quellen
 
-Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Waffen, Rüstung, Karte, Bewegungen sowie Wind, Tropfen, Feuergeräusch, Knall, Lunte, Schellen und Hall sind für dieses Spiel und seine Vorgänger „Bergstadt“ und „Burg Trausnitz“ entstanden. Fremd sind:
+Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Waffen, Rüstung, Karte, Bewegungen sowie Wind, Tropfen, Feuergeräusch, Knall, Lunte, Schellen, Orgel und Hall sind für dieses Spiel und seine Vorgänger „Bergstadt“ und „Burg Trausnitz“ entstanden. Fremd sind:
 
 ## Die Burg
 
@@ -21,6 +21,7 @@ Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunn
 | Zombie: Grundkörper, Skelett, Gewichte, Formregler und Hautfoto `old_lightskinned_male` | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Herzog, Hof und Leibwache: Grundkörper, Skelett, Gewichte, Formregler und Hautfotos `middleage_lightskinned_male`, `middleage_lightskinned_female`, `young_lightskinned_male`, `young_lightskinned_female`; Kleidung, Rüstung und Haare sind eigene Arbeit (`werkzeuge/menschen.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Gemalte Figuren der Narrentreppe: Grundkörper und Skelett; Haltung, Kostüme und Malweise sind eigene Arbeit (`werkzeuge/malerei.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
+| Stimmen von Kastl, Ludwig, Amalia und der Wache (`stimmen/`) | für dieses Spiel vom Autor eingesprochen, bearbeitet mit `werkzeuge/stimmen.mjs` | eigene Aufnahme |
 | Stimme des Zombies; Luftzug der Axt | [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) und [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) von artisticdude | CC0 |
 | Schritte auf Stein, schleifender Fuß | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) von Fantozzi | CC0 |
 | Stiefel, Aufprall, Gürtelschnalle | [Fantasy Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) von Vehicle | CC0 |

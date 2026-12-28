@@ -23,14 +23,14 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Rüstraum:** Im Erdgeschoss des Fürstenbaus liegen Schwert, Schild, Hellebarde, dreißig Pfeile und eine leichte Rüstung. Das Schwert ist schnell und trifft zwei auf einmal. Der Schild in der Linken fängt Hiebe ab und schiebt weg, was zu nah kommt, während die Rechte weiterschlägt. Die Hellebarde braucht beide Hände: Sie reicht weiter und trifft mehrere, in der Abwehr drängt sie zurück, schlagen geht dabei nicht, und in engen Gängen sticht sie nur nach vorn
 - **Rüstung:** wie um 1350, also die Zeit zwischen Kettenhemd und Plattenharnisch: Steppwams, Kettenhemd, Plattenrock und Beckenhaube, 12 kg. Sie nimmt Hieben zwei Fünftel der Wucht, dafür rennt man nicht mehr so weit
 - **Essen und Wein:** Auf den Tafeln und in den Küchenräumen stehen Brot, Braten, Bier und Wein zum Mitnehmen. Wein gibt fünf Minuten lang ein Fünftel mehr Ausdauer, danach fünf Minuten lang ein Fünftel weniger: der Kater
-- **Karte:** Sie zeigt nur, was man schon gesehen hat, draußen und in jedem Stockwerk. Verschlossene Türen stehen darauf, sobald man davorstand, und wenn man den Schlüssel hat, auch das
+- **Karte:** Sie zeigt nur, was man schon gesehen hat, draußen und in jedem Stockwerk. Verschlossene Türen stehen darauf, sobald man davorstand, und wenn man den Schlüssel hat, auch das. Soll die Burg sauber werden, zeigt sie auch die letzten fünf Toten jedes Gebiets
 - **Gepäck und Speichern:** Vorräte kommen ins Gepäck und werden bei Bedarf gegessen oder getrunken, Waffen und Rüstung lassen sich ablegen und bleiben dort liegen. Das Spiel speichert an wichtigen Stellen von selbst, dazu gibt es einen eigenen Stand. Beide liegen nur im Browser auf diesem Rechner
-- **Dialoge:** Kastl, die Leibwache und der Hof sprechen als Untertitel, mit den Zeilen aus dem Dialogbuch. Mit `E` redet man mit den Leuten auf dem Söller und liest Zettel. Das Brunnenhaus ist verschlossen, bis man den Schlüssel hat
+- **Dialoge:** Kastl, die Leibwache und der Hof sprechen mit den Zeilen aus dem Dialogbuch, als Untertitel und nach und nach auch mit eigener Stimme. Mit `E` redet man mit den Leuten auf dem Söller und liest Zettel. Das Brunnenhaus ist verschlossen, bis man den Schlüssel hat
 - **Gegner:** der Wächter in der Gasse und fünf Hochzeitsgäste in Festkleidung, die nach und nach auf den Wehrgang kommen und sich übers Geländer stoßen lassen
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
 - **Bewohner:** Auf der Wiese, im Burggraben und im Innenhof sind Tote mit sich beschäftigt: Sie stehen herum, schlurfen, knien, scharren an Türen. Sie bemerken einen erst aus der Nähe oder wenn es laut wird
 - **Räume:** Flur, Georgskapelle, Dürnitz mit der gedeckten Hochzeitstafel, Anrichte, Speisekammer und Hofküche; über die innere Treppe Rittersaal, Weißer Saal mit Brautkleid und Geschenken, Flez, Söllerstube, Vorraum und der Söller mit Blick auf die Stadt. Die Tür vom Rittersaal zur Laube ist von innen verriegelt und wird, einmal geöffnet, zur Abkürzung in den Hof
-- **Mittelgeschoss:** Von der inneren Treppe führt ein Gang zur Empore der Kapelle mit der Orgel und in den Tanzsaal, in dem noch drei Paare tanzen. Dahinter Diele, Silberkammer, Gewandkammer, Nähstube und das Frauenzimmer über der Küche
+- **Mittelgeschoss:** Von der inneren Treppe führt ein Gang zur Empore der Kapelle mit der Orgel, die sich noch spielen lässt, und in den Tanzsaal, in dem noch drei Paare tanzen. Dahinter Diele, Silberkammer, Gewandkammer, Nähstube und das Frauenzimmer über der Küche
 - **Osten des Fürstenbaus:** in jedem Stockwerk zwei große Räume mehr: Rüstraum und Gesindestube, Trinkstube und Gästesaal, Audienzsaal mit Thron und die Kemenate der Herzogin
 - **Fürstenbau und Narrentreppe:** Westlich der inneren Treppe liegen Hofstube, Kanzlei und ein Schlafzimmer übereinander, dahinter ein Gewölbe und zwei bemalte Kabinette. Vom Gewölbe führt die Narrentreppe durch alle Stockwerke, ringsum bemalt mit lebensgroßen Figuren der Commedia dell’arte
 - **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
@@ -50,7 +50,7 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 | W A S D | gehen |
 | Maus | umsehen |
 | Umschalt | rennen, solange die Ausdauer reicht |
-| E | Leiter hinaufsteigen, Waffen und Rüstung nehmen, Vorräte einstecken, reden, lesen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen; im Keller Fass wegrollen, Wein kosten, Faden durchschneiden |
+| E | Leiter hinaufsteigen, Waffen und Rüstung nehmen, Vorräte einstecken, reden, lesen, Orgel spielen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen; im Keller Fass wegrollen, Wein kosten, Faden durchschneiden |
 | Linksklick | schlagen, sobald man eine Waffe hat; gehalten: ausholen und stark zuschlagen; mit dem Bogen: spannen und loslassen |
 | Rechtsklick halten | decken; im letzten Moment gehoben ist es eine Parade, die den Gegner taumeln lässt |
 | dabei Linksklick | wegstoßen, auch vom Wehrgang hinunter; mit zweiter Axt oder Schild hält die Linke die Deckung und stößt von selbst, die Rechte schlägt; die Hellebarde stößt nur |
@@ -151,6 +151,8 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/stoffe.js`, `glsl.js` | der große Oberflächen-Shader und seine Bausteine |
 | `js/licht.js`, `bild.js` | Himmel, Schatten, Laternen, Spiegelungen; Nebel, Glättung, Bloom |
 | `js/klang.js`, `leben.js` | alles Hörbare; Funken und fallende Blätter |
+| `js/stimme.js`, `stimmen.js`, `stimmen/` | die eingesprochenen Sätze: abspielen am Ort des Sprechers, welche es gibt und wie lange sie dauern |
+| `werkzeuge/stimmen.mjs` | macht aus Aufnahmen Stimmen: schneiden, entrauschen, Lautstärke angleichen, jede Rolle mit eigenem Körper |
 | `texturen/licht.bin` | vorberechnetes indirektes Licht aus `werkzeuge/backen.mjs` |
 
 Koordinaten in `plan.js`: x nach Osten, y nach Norden, in Metern, gezählt ab UTM 32 E 732696 / N 5380213. Höhe 0 liegt auf 460 m über dem Meer. In der Szene ist z = −y.
@@ -181,5 +183,5 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, steht keine fremde Mauer in einem Raum, und wird überall das Geschoss gezeichnet, in dem man gerade ist?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
-- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `4` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
+- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `6` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
 - `test/schau.mjs`: Bilder von festen Blickpunkten

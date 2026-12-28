@@ -1,9 +1,9 @@
 // Wer gerade spricht und wer noch warten muss. Kein Bild, kein Ton: zeigt(zeile) meldet, was als Untertitel stehen soll, null heißt nichts.
 // Regeln aus dem Dialogbuch: Feste Szenen kommen einmal und gehen vor. Zufällige Sprüche liegen mindestens 20 Sekunden auseinander, beim Erschlagen kommt höchstens bei jedem Dritten einer, und nichts wiederholt sich, bevor die Gruppe durch ist.
-import { WORTE } from './worte.js';
+import { WORTE } from './worte.js'; import { STIMMEN } from './stimmen.js';
 export const ABSTAND = 20, JEDER = 3, ATEM = .3; // Sekunden zwischen zwei Sprüchen; Erschlagene je Spruch; Pause zwischen zwei Zeilen
 export const dauer = text => Math.max(1.7, .9 + .062 * text.length); // so lange steht eine Zeile
-const zeile = (id, setz = {}) => { const w = WORTE[id], [wer, text] = typeof w === 'string' ? ['Kastl', w] : w; return { id, wer, text: text.replace(/\{(\w+)\}/g, (_, n) => setz[n] ?? '') }; };
+const zeile = (id, setz = {}) => { const w = WORTE[id], [wer, text] = typeof w === 'string' ? ['Kastl', w] : w; return { id, laut: setz.wen ? `${id}_${setz.wen.toUpperCase()}` : id, /* so heißt die Aufnahme dazu */ wer, text: text.replace(/\{(\w+)\}/g, (_, n) => setz[n] ?? '') }; };
 
 export class Sprecher {
   constructor(zeigt = () => {}) { this.zeigt = zeigt; this.neu(); }
@@ -21,7 +21,7 @@ export class Sprecher {
   zufall(gruppe, ids, abstand = ABSTAND) { if (this.redet || this.spruch < abstand || this.stille < 3) return false; const alt = this.beutel[gruppe] || []; let frei = ids.filter(i => !alt.includes(i)); if (!frei.length) { frei = ids.length > 1 ? ids.filter(i => i !== alt.at(-1)) : ids; this.beutel[gruppe] = alt.filter(i => !ids.includes(i)); } const id = frei[Math.random() * frei.length | 0]; (this.beutel[gruppe] ||= []).push(id); this.los({ ...zeile(id), zufall: true, oft: true }); return true; }
   /* Einer liegt: Höchstens bei jedem Dritten fällt Kastl etwas ein */
   erlegt(gruppe, ids) { if (++this.tote < JEDER) return false; if (!this.zufall(gruppe, ids)) return false; this.tote = 0; return true; }
-  los(z) { this.jetzt = { ...z, t: 0, bis: dauer(z.text) }; if (!z.zufall && !z.oft) this.war.add(z.id); this.zeigt(this.jetzt); }
+  los(z) { this.jetzt = { ...z, t: 0, bis: STIMMEN[z.laut] ? STIMMEN[z.laut] + .3 : dauer(z.text) }; /* mit Stimme steht die Zeile, solange gesprochen wird */ if (!z.zufall && !z.oft) this.war.add(z.id); this.zeigt(this.jetzt); }
   ende() { if (!this.jetzt) return; if (this.jetzt.zufall) this.spruch = 0; this.jetzt = null; this.stille = 0; this.zeigt(null); }
   schweig() { this.reihe = []; this.ende(); }
   schritt(dt) {
