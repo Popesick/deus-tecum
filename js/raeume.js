@@ -85,7 +85,7 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   // Flez, Vorraum, Stube, Söller
   stell('flez', 'kredenz', [31.95, 32.5], [-14.8, -12.2], 1.9, { laengs: true }); stell('flez', 'truhe', [32.6, 34.2], [-3.95, -3.43], .62); stell('vorraum', 'truhe', [37.4, 39.0], [-3.95, -3.43], .62); stell('vorraum', 'staender', [36.7, 37.3], [-8.5, -7.3], 1.7); stell('vorraum', 'stuhl', [42.55, 43.1], [-8.6, -8.05], 1.2, { blick: 's0' });
   stell('stube', 'bett', [40.9, 43.25], [-15.3, -13.2], 2.35); stell('stube', 'ofen', [36.6, 37.9], [-11.0, -9.8], 2.35); stell('stube', 'tisch', [38.9, 40.1], [-15.0, -14.3], .76, { mit: 'krank' }); stell('stube', 'stuhl', [39.9, 40.45], [-13.3, -12.75], 1.2, { blick: 's1' });
-  stell('soeller', 'tisch', [-6.6, -5.2], [-12.4, -11.6], .76, { mit: 'wein' }); stell('soeller', 'stuhl', [-6.2, -5.65], [-11.35, -10.8], 1.2, { blick: 'q0' });
+  stell('soeller', 'tisch', [-6.6, -5.2], [-12.4, -11.6], .76, { mit: 'wein' }); stell('soeller', 'stuhl', [-6.2, -5.65], [-11.35, -10.8], 1.2, { blick: 'q0' }); stell('soeller', 'tragsessel', [.56, 1.24], [-11.75, -11.05], 1.32, { blick: 's0' });
 }
 
 /* ---- Wer in den Räumen umgeht ---- [Raum, s, q, was er tut, wohin er schaut (s, q), Höhe]. Wer an der Tafel sitzt, hat dahinter seinen Platz zum Aufstehen */
@@ -98,7 +98,7 @@ export const LEUTE = [
   ['treppe', -7.6, -10.2, 'steht', [-7.1, -6], EG + 2.4], ['treppe', -7.4, -2.6, 'steht', [-9.3, -5], OG],
   ['rittersaal', 1.6, -6.2, 'schlurft'], ['rittersaal', 6.7, -13.4, 'steht', [8.1, -13.4]], ['rittersaal', -3.0, -11.9, 'steht', [-3.8, -14.6]],
   ['weisser', 27.0, -12.2, 'kniet', [28.6, -12.2]], ['weisser', 19.4, -8.0, 'schlurft'], ['weisser', 12.6, -7.6, 'steht', [11, -5]], ['weisser', 25.0, -8.2, 'steht', [28.6, -12.2]],
-  ['flez', 33.6, -9.2, 'steht', [31.9, -6.2]], ['vorraum', 40.6, -6.6, 'steht', [36.5, -5.6]],
+  /* Flez und Vorraum gehören dem Kampf um den Söller (soeller.js) */
 ].map(([raum, s, q, tut, blick, h, auf]) => { const l = RAUM[raum].l, p = l.p(s, q); return { zone: 'raum', raum, ort: [...p, (h ?? RAUM[raum].y) + .3], tut, ...(auf ? { weckt: 1.7 } : {}), /* an der Tafel kommt man vorbei, wenn man in der Mitte bleibt */ blick: blick ? l.p(...blick) : null, auf: auf ? l.p(...auf) : null }; });
 
 /* ---- Welcher Raum grenzt an welchen? ---- Türen als Wege; 'hof' und 'laube' heißen draußen. riegel: solange der Balken liegt, zählt die Tür nicht */

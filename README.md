@@ -4,7 +4,7 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 
 ![Am vernagelten Tor](bilder/tor.jpg)
 
-**Stand:** Stimmung, Kampf, die Flucht in die innere Burg und deren Räume stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
+**Stand:** Stimmung, Kampf, die Flucht in die innere Burg, deren Räume und der Kampf um den Söller stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
 
 - **Stimmung:** Abenddämmerung mit Nebel, Fackeln und Feuerkörbe, das vernagelte Tor mit Leiter und Krater, Tannengirlanden und Rautenbanner für die Hochzeit, ein erleuchtetes Fenster in der inneren Burg
 - **Kampf:** Beim Treffer stockt die Welt für einen Augenblick, die Klinge sitzt in der Wunde und wird herausgerissen. Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Bogen mit einsammelbaren Pfeilen, Brot gegen tiefe Wunden
@@ -12,6 +12,7 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
 - **Bewohner:** Auf der Wiese, im Burggraben und im Innenhof sind Tote mit sich beschäftigt: Sie stehen herum, schlurfen, knien, scharren an Türen. Sie bemerken einen erst aus der Nähe oder wenn es laut wird
 - **Räume:** Flur, Georgskapelle, Dürnitz mit der gedeckten Hochzeitstafel, Anrichte, Speisekammer und Hofküche; über die innere Treppe Rittersaal, Weißer Saal mit Brautkleid und Geschenken, Flez, Söllerstube, Vorraum und der Söller mit Blick auf die Stadt. Die Tür vom Rittersaal zur Laube ist von innen verriegelt und wird, einmal geöffnet, zur Abkürzung in den Hof
+- **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
 - **Als Nächstes:** Kastls Zeilen, zuerst als Untertitel
 
 Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, die Raumhöhen und die ganze Einrichtung sind angenommen.
@@ -53,6 +54,8 @@ Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch e
 
 ![Weißer Saal mit Brautgewand](bilder/saal.jpg)
 
+![Die Leibwache hält die Tür zum Söller](bilder/leibwache.jpg)
+
 ![Blick vom Söller auf St. Martin](bilder/soeller.jpg)
 
 ## Wie es gebaut ist
@@ -72,6 +75,8 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/meute.js`, `zombie.js`, `weg.js` | wer wann auftritt und wer angreifen darf; der einzelne Tote; Wegsuche |
 | `js/hatz.js`, `gitter.js` | die Menge im großen Hof: lauschen, jagen, nachrücken, drängen; das Fallgitter im Haupttor mit Haspel und Seil |
 | `js/bewohner.js` | die Toten auf der Wiese, im Graben, im Innenhof und in den Räumen: wer wo steht, was er tut, wann er einen bemerkt |
+| `js/soeller.js` | der Kampf um den Söller: Aufstellung, wann er zählt, wer wen angreift, Durchbruch, Sieg und Niederlage |
+| `js/mensch.js` | die Lebenden: Körper, Tracht, Haltung, Blick und die Hiebe der Leibwache; `modelle/*.bin` baut `werkzeuge/menschen.mjs` |
 | `js/raeume.js` | Grundriss der inneren Burg: Räume, Türen, Möbel, Lichter und Plätze der Toten in einer Liste |
 | `js/innen.js`, `moebel.js` | Wände, Gewölbe, Decken und Böden; Tafeln, Altar, Herd, Truhen, Geschenke, Leuchter |
 | `js/hausnetz.js` | Wegsuche im Haus, um Möbel herum und über die innere Treppe |
@@ -101,9 +106,10 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/kampf.mjs`: Regeln des Kampfs in festen Schritten: Aufladen, Decken, Parade, Stoßen, Sturz vom Wehrgang, Pfeile, Brot, Auftritte
 - `test/hatz.mjs [Läufe]`: ein Bot flieht mehrmals durch den großen Hof, mal ausweichend, mal stur, mal zu Fuß; dazu Fallgitter, Ohnmacht und Rechenzeit
 - `test/bewohner.mjs`: die Toten auf Wiese, Graben und Hof: Plätze, Aufwachen, Verfolgung, Rechenzeit
+- `test/soeller.mjs`: der Kampf um den Söller ohne Hilfe, mit früher und mit später Hilfe; dazu Plätze, Füße, Ruckler und Rechenzeit
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
 - `test/raeume.mjs`: die Toten in den Räumen: Verteilung beim Durchgehen, Aufstehen von der Bank, Erschlagene an der Tafel, die verriegelte Tür
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, und steht keine fremde Mauer in einem Raum?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
-- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` oder `TEIL=2` nimmt nur die eine Hälfte
+- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1`, `2` oder `3` nimmt nur einen Teil
 - `test/schau.mjs`: Bilder von festen Blickpunkten
