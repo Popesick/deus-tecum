@@ -96,6 +96,12 @@ Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch e
 
 ![Blick vom Söller auf St. Martin](bilder/soeller.jpg)
 
+![Im Rüstraum steht eine leichte Rüstung zwischen schweren Harnischen](bilder/ruestraum.jpg)
+
+![Mit der Hellebarde im Tanzsaal](bilder/hellebarde.jpg)
+
+![Die Karte zeigt nur, was man schon gesehen hat](bilder/karte.jpg)
+
 ## Wie es gebaut ist
 
 Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Rechner. Quellen und Lizenzen stehen in [CREDITS.md](CREDITS.md).

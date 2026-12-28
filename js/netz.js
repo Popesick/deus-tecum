@@ -14,6 +14,9 @@ export class Netz {
     this.t[k * 2] = u; this.t[k * 2 + 1] = v; const f = q => q <= 0 ? 0 : q >= 1 ? 255 : q * 255; this.d[b] = f(d0); this.d[b + 1] = f(d1); this.d[b + 2] = f(d2); this.d[b + 3] = f(d3); this.e[b] = f(e0); this.e[b + 1] = f(e1); this.e[b + 2] = f(e2); this.e[b + 3] = f(e3); return k;
   }
   drei(a, b, c) { this.i[this.k++] = a; this.i[this.k++] = b; this.i[this.k++] = c; }
+  /* Wo eine Fläche in einen Punkt zusammenläuft, kommt beim Rechnen keine Normale heraus. Solche Ecken bekommen die ihrer Dreiecke, sonst blitzt es dort */
+  heile() { const n = this.n, o = this.o, I = this.i, leer = a => !n[a * 4] && !n[a * 4 + 1] && !n[a * 4 + 2], neu = new Map(); for (let i = 0; i < this.k; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (!leer(a) && !leer(b) && !leer(c)) continue; const A = a * 3, B = b * 3, C = c * 3, x = o[B] - o[A], y = o[B + 1] - o[A + 1], z = o[B + 2] - o[A + 2], u = o[C] - o[A], v = o[C + 1] - o[A + 1], w = o[C + 2] - o[A + 2]; for (const e of [a, b, c]) if (leer(e)) { const s = neu.get(e) || neu.set(e, [0, 0, 0]).get(e); s[0] += y * w - z * v; s[1] += z * u - x * w; s[2] += x * v - y * u; } }
+    for (const [e, s] of neu) { const l = 32767 / (Math.hypot(...s) || 1); if (l < 32767e12) for (let k = 0; k < 3; k++) n[e * 4 + k] = s[k] * l; } return neu.size; }
   get ecken() { return this.v; }
   get dreiecke() { return this.k / 3; }
 }
