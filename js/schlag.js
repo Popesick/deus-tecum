@@ -6,8 +6,11 @@ import { GELENK, ARM } from './hand.js';
 const E = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ'));
 // Lage aus Klingenrichtung und Richtung der führenden Schneide (Knöchelseite), beides im Kamera-Raum: +x rechts, +y oben, -z nach vorn
 const K = (kl, vor) => { const y = new T.Vector3(...kl).normalize(), z = new T.Vector3(...vor).multiplyScalar(-1); z.addScaledVector(y, -z.dot(y)).normalize(); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(y, z), y, z)); }, V = (...a) => new T.Vector3(...a);
-export const RUHE = { o: V(.178, -.132, -.385), q: E(.20, -1.05, .62) }, RUHEL = { o: V(.225, -.190, -.375), q: E(.36, -.90, .06) }, RENN = { o: V(.20, -.25, -.36), q: E(.30, -.30, 1.02) };
-const ELLBOGEN = V(.33, -.44, .06), ARMR = V(...ARM), GEL = V(...GELENK), EINS = V(1, 1, 1);
+const ELLBOGEN = V(.33, -.44, .06);
+// Locker gehalten: Die Knöchel zeigen vom Ellbogen weg, um "roll" Grad um den Griff gedreht. So liegt der Unterarm hinter der Hand, und das Handgelenk hat nichts zu halten
+const LOCKER = (o, kl, roll = 0) => ({ o: V(...o), q: K(kl, V(...o).sub(ELLBOGEN).normalize().applyAxisAngle(V(...kl).normalize(), roll / 57.3).toArray()) });
+export const RUHE = LOCKER([.188, -.168, -.415], [-.33, .87, -.37], 12), RUHE_S = LOCKER([.186, -.164, -.420], [-.34, .87, -.36], 8), RUHEL = LOCKER([.230, -.205, -.400], [-.20, .91, -.37], 10), RENN = { o: V(.20, -.25, -.36), q: E(.30, -.30, 1.02) };
+const ARMR = V(...ARM), GEL = V(...GELENK), EINS = V(1, 1, 1);
 // Handlage im Hieb: die Knöchel zeigen vom Ellbogen weg, um "roll" zur Bewegungsrichtung hin verdreht. So bleibt das Handgelenk in seinen Grenzen.
 const H = (o, kl, vor, roll = .35) => { const d = o.clone().sub(ELLBOGEN).normalize().multiplyScalar(1 - roll).addScaledVector(V(...vor).normalize(), roll); return K(kl, d.toArray()); };
 const P = (t, o, kl, vor, roll) => [t, V(...o), H(V(...o), kl, vor, roll)], F = (t, o, kl, vor) => [t, V(...o), K(kl, vor)]; // F: Lage genau so wie angegeben
@@ -66,9 +69,9 @@ const BAHN_S = {
   rueck: { treff: .275, ende: .80, frei: .54, zisch: .18, oben: .135, schub: .18, weich: [2, 3, 1, 4, 4, 5], p: [
     [0],
     P(.135, [-.10, -.085, -.42], [-.82, .54, -.16], [.35, .35, -.87], .5),
-    P(.215, [-.03, -.080, -.53], [-.56, .46, -.69], [.70, -.20, -.68], .6),
-    P(.275, [.075, -.120, -.57], [.08, .22, -.97], [.90, -.30, -.10], .6),
-    P(.365, [.195, -.165, -.50], [.74, .04, -.67], [.70, -.45, .55], .4),
+    P(.215, [-.03, -.080, -.53], [-.56, .50, -.66], [.70, -.20, -.68], .35),
+    P(.275, [.075, -.120, -.57], [.06, .34, -.94], [.90, -.30, -.10], .30),
+    P(.365, [.195, -.165, -.50], [.74, .12, -.66], [.70, -.45, .55], .25),
     P(.520, [.235, -.205, -.42], [.78, .16, -.60], [.55, -.50, .30], .3),
     [.80]] },
   stark: { treff: .185, ende: 1.0, frei: .72, zisch: .09, weich: [2, 3, 1, 4, 4, 5, 5], p: [
@@ -125,14 +128,15 @@ const SITZ = { steckt: .15, stecktTief: .215 }, SCHNEIDE = V(0, .43, -.112), _p 
 const lad = (o, kl, vor) => ({ o: V(...o), q: K(kl, vor) }), OHNE = {};
 const SATZ = {
   axt: { bahn: BAHN, r: RUHE, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
-  schwert: { bahn: BAHN_S, r: RUHE, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
-  schild: { bahn: BAHN_T, r: lad([.255, -.285, -.40], [.10, .97, -.22], [-.90, .10, -.42]), l: lad([.262, -.305, -.40], [.10, .97, -.22], [-.90, .10, -.42]), renn: lad([.27, -.33, -.37], [.25, .95, -.15], [-.75, .15, -.64]), deck: lad([.075, -.205, -.46], ...TAFEL), ell: V(.44, -.34, -.16) },
+  schwert: { bahn: BAHN_S, r: RUHE_S, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
+  schild: { bahn: BAHN_T, r: lad([.255, -.285, -.40], [.10, .97, -.22], [-.90, .10, -.42]), l: lad([.262, -.305, -.40], [.10, .97, -.22], [-.90, .10, -.42]), renn: lad([.27, -.33, -.37], [.25, .95, -.15], [-.75, .15, -.64]), deck: lad([.075, -.205, -.46], ...TAFEL), ell: V(.44, -.34, -.16), biegt: .10 }, // der Schild ist am Unterarm festgeschnallt
   hellebarde: { bahn: BAHN_H, r: { ...lad([.245, -.375, -.185], [-.36, .62, -.70], [-.30, -.76, -.58]), ab: .33 }, renn: { ...lad([.250, -.400, -.200], [-.52, .74, -.42], [-.45, -.60, -.66]), ab: .34 }, deck: { ...lad([.255, -.205, -.470], [-.88, .46, -.08], [-.10, -.02, -1]), ab: .54 }, lade: { ...lad([.240, -.370, -.350], [.10, .99, .04], [0, .04, -1]), ab: .26 }, ladeTief: { ...lad([.220, -.275, .010], [-.14, .11, -.98], [-.10, -.98, -.11]), ab: .37 }, ell: V(.40, -.34, .16) },
 }, WIRD = { leicht: 'stark', rueck: 'stark', stich: 'stichTief' }; // was aus dem gehaltenen Hieb wird
 const BINDET = { leicht: .6, stark: .6, stoss: 0, steckt: .22, stecktTief: .32, rueck: .42, stich: .4, stichTief: .4 }, FOLGT = { rueck: .4, stich: .5, stichTief: .5, leicht: .5, stark: .5, stoss: .5, steckt: .10, stecktTief: .20 }; // so lange ist diese Hand für die Deckung nicht zu haben, und so lange muss die andere warten
 export const lageAus = K;
-// Unterarm: beugt sich im Handgelenk zum Ellbogen hin, höchstens etwa 70 Grad. Ergebnis: der Winkel
-export function unterarm(o, q, ellbogen, aus) { const d = ellbogen.clone().sub(GEL.clone().applyQuaternion(q).add(o)).normalize().applyQuaternion(q.clone().invert()), b = new T.Quaternion().setFromUnitVectors(ARMR, d), w = 2 * Math.acos(klemm(Math.abs(b.w))); if (w > 1.2) b.slerp(new T.Quaternion(), 1 - 1.2 / w); aus.makeRotationFromQuaternion(b).setPosition(GEL.clone().sub(GEL.clone().applyQuaternion(b))).premultiply(new T.Matrix4().compose(o, q, EINS)); return w; }
+// Unterarm: beugt sich im Handgelenk zum Ellbogen hin, aber nur so weit, wie es bequem geht: etwa 42 Grad, zur Elle hin gut 60, denn im Hieb liegt die Klinge fast in einer Linie mit dem Arm. Den Rest holt der Ellbogen. Ergebnis: der Winkel, den es ohne diese Grenze bräuchte
+export const BEUGT = .74, ELLE = .36; const ZUR_ELLE = V(0, -1, 0).addScaledVector(ARMR, ARMR.y).normalize(), _t = V();
+export function unterarm(o, q, ellbogen, aus, bis = BEUGT) { const d = ellbogen.clone().sub(GEL.clone().applyQuaternion(q).add(o)).normalize().applyQuaternion(q.clone().invert()), b = new T.Quaternion().setFromUnitVectors(ARMR, d), w = 2 * Math.acos(klemm(Math.abs(b.w))); bis += ELLE * (bis < BEUGT ? 0 : Math.max(0, _t.copy(d).addScaledVector(ARMR, -d.dot(ARMR)).normalize().dot(ZUR_ELLE)) ** 2); if (w > bis) b.slerp(new T.Quaternion(), 1 - bis / w); aus.makeRotationFromQuaternion(b).setPosition(GEL.clone().sub(GEL.clone().applyQuaternion(b))).premultiply(new T.Matrix4().compose(o, q, EINS)); return w; }
 const WEICH = [, f => f, f => 1 - (1 - f) ** 2, f => f * f, f => 1 - (1 - f) ** 1.6, f => f * f * (3 - 2 * f)], OBEN = .262;
 export const TREFFER = BAHN.leicht.treff, LADEZEIT = .75, AB_STARK = .34;
 export class Waffe {
@@ -173,15 +177,15 @@ export class Waffe {
     if (this.fest && SITZ[this.art] && schlag) { // Die Schneide sitzt in der Wunde und geht mit ihr mit, bis die Axt herausgerissen wird
       this.sitz = Math.min(1, this.sitz + echt / .035); const g = this.sitz * (1 - sanft(SITZ[this.art], SITZ[this.art] + .07, this.t)); this.fest.z.stelleAm(this.fest.k, this.fest.r, _p).applyMatrix4(kam.matrixWorldInverse); if (this.links) _p.x *= -1; _e.copy(SCHNEIDE).applyQuaternion(this.q).add(this.o); if (_p.z < -.3) { _p.multiplyScalar(klemm(_e.z / _p.z, .4, 1.3)).sub(_e).setZ(0); if (_p.length() > .20) _p.setLength(.20); this.o.addScaledVector(_p, g); } } else this.fest = null;
     this.stelle(kam); return hat; }
-  stelle(kam) { this.beuge = unterarm(this.o, this.q, this.satz.ell, this.ma); this.m.compose(this.o, this.q, EINS); if (this.links) for (const M of [this.m, this.ma]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1; this.m.premultiply(kam.matrixWorld); this.ma.premultiply(kam.matrixWorld); }
+  stelle(kam) { this.beuge = unterarm(this.o, this.q, this.satz.ell, this.ma, this.satz.biegt); this.m.compose(this.o, this.q, EINS); if (this.links) for (const M of [this.m, this.ma]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1; this.m.premultiply(kam.matrixWorld); this.ma.premultiply(kam.matrixWorld); }
 }
 /* Die Hellebarde führen beide Hände. Bewegt wird der Schaft, die Hände folgen ihm: die rechte hinten, die linke um gw weiter vorn */
-const VOR_R = V(.42, .30, -.86), ELL_L = V(.40, -.50, .04), auf = (o, k, v, aus) => { const y = k, z = v.clone().multiplyScalar(-1); z.addScaledVector(y, -z.dot(y)).normalize(); return aus.setFromRotationMatrix(_M.makeBasis(_x.crossVectors(y, z), y, z)); }, _M = new T.Matrix4(), _x = V();
+const ELL_L = V(.40, -.50, .04), auf = (o, k, v, aus) => { const y = k, z = v.clone().multiplyScalar(-1); z.addScaledVector(y, -z.dot(y)).normalize(); return aus.setFromRotationMatrix(_M.makeBasis(_x.crossVectors(y, z), y, z)); }, _M = new T.Matrix4(), _x = V();
 export class Stange extends Waffe {
   constructor() { super(false, 'hellebarde'); this.weg = 1; for (const k of ['hl', 'al', 'hr', 'ar']) this[k] = new T.Matrix4(); }
   stelle(kam) {
     this.m.compose(this.o, this.q, EINS).premultiply(kam.matrixWorld); const k = V(0, 1, 0).applyQuaternion(this.q), quer = this.deck * (this.t < 0 || this.art === 'stoss' ? 1 : 0), q = new T.Quaternion();
-    auf(this.o, k, VOR_R, q); if (quer) q.slerp(auf(this.o, k, V(.15, .25, -.95), new T.Quaternion()), quer); unterarm(this.o, q, this.satz.ell, this.ar); this.hr.compose(this.o, q, EINS);
+    auf(this.o, k, this.o.clone().sub(this.satz.ell), q); if (quer) q.slerp(auf(this.o, k, V(.15, .25, -.95), new T.Quaternion()), quer); unterarm(this.o, q, this.satz.ell, this.ar); this.hr.compose(this.o, q, EINS);
     const ol = this.o.clone().addScaledVector(k, this.gw); ol.x *= -1; k.x *= -1; const ql = auf(ol, k, ol.clone().sub(ELL_L), new T.Quaternion()); /* die Knöchel zeigen vom Ellbogen weg, so knickt das Gelenk am wenigsten */ if (quer) ql.slerp(auf(ol, k, V(.15, .25, -.95), new T.Quaternion()), quer); unterarm(ol, ql, ELL_L, this.al); this.hl.compose(ol, ql, EINS); for (const M of [this.hl, this.al]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1;
     for (const M of [this.hr, this.ar, this.hl, this.al]) M.premultiply(kam.matrixWorld); }
 }

@@ -176,6 +176,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/worte.mjs`: ob die Zeilen am richtigen Ort kommen, sich nicht drängeln und sich lesen und bereden lässt, was da ist
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
 - `test/raeume.mjs`: die Toten in den Räumen: Verteilung beim Durchgehen, Aufstehen von der Bank, Erschlagene an der Tafel, die verriegelte Tür
+- `test/hand.mjs`: Handgelenk und Griff bei jeder Waffe und in jedem Hieb, ohne Browser
 - `test/vollbild.mjs`: Vollbild mit Knopf und Taste, Maus und Pause dabei
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, und steht keine fremde Mauer in einem Raum?

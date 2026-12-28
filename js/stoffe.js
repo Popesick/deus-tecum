@@ -42,6 +42,9 @@ in vec4 kn,kg;uniform highp sampler2D tKn;uniform mat4 uPVg,uPVvor;uniform vec4 
 void knochen(int z,out vec4 a,out vec4 b,out vec4 c){a=b=c=vec4(0.);for(int i=0;i<4;i++){float w=kg[i];if(w<=0.)continue;int k=int(kn[i]+.5)*3;a+=w*texelFetch(tKn,ivec2(k,z),0);b+=w*texelFetch(tKn,ivec2(k+1,z),0);c+=w*texelFetch(tKn,ivec2(k+2,z),0);}}
 #endif
  out vec3 vP,vN; out vec2 vU; out vec4 vD,vE; uniform mat4 uPW;
+#ifdef WAFFE
+uniform mat4 uBeuge; // Lage des Unterarms von der Hand aus gesehen; e.w sagt, wie weit die Haut ihm folgt
+#endif
 void main(){
 #ifdef KNOCHEN
 #ifdef MENSCH
@@ -57,7 +60,11 @@ vec4 p=vec4(dot(a,r),dot(b,r),dot(c,r),1.);vN=vec3(dot(a.xyz,normal),dot(b.xyz,n
 #else
  mat4 MM=modelMatrix;
 #endif
- vec4 p=MM*vec4(position,1.); vN=mat3(MM)*normal;
+ vec4 p=vec4(position,1.);vec3 n0=normal;
+#ifdef WAFFE
+ if(e.w>0.){p=mix(p,uBeuge*p,e.w);n0=mix(n0,mat3(uBeuge)*n0,e.w);}
+#endif
+ p=MM*p; vN=mat3(MM)*n0;
 #endif
 #ifdef GRAS
  // Grasfeld, das mit dem Auge mitwandert: Büschel sitzen auf einem festen Raster und rücken am Rand nach
