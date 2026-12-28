@@ -2,7 +2,7 @@
 import * as T from '../lib/three.module.js';
 import { hoehe } from './welt.js';
 import { PFEIL } from './bogen.js';
-const V = (...a) => new T.Vector3(...a), HART = new Set(['ziegel', 'fassade', 'stein', 'ziegeldach', 'kupfer', 'glas', 'laterne', 'metall']), LUFT = new Set(['boden', 'fern', 'flamme', 'schmuck', 'tanne', 'axt', 'fund', 'pfeil']), VOR = V(0, 0, -1), MEHR = 24;
+const V = (...a) => new T.Vector3(...a), HART = new Set(['ziegel', 'fassade', 'stein', 'ziegeldach', 'kupfer', 'glas', 'laterne', 'metall']), LUFT = new Set(['boden', 'fern', 'flamme', 'schmuck', 'tanne', 'axt', 'fund', 'pfeil']), VOR = V(0, 0, -1), MEHR = 48;
 /* Trifft die Strecke von p in Richtung d etwas Gebautes? Sucht in den Netzstücken, durch deren Kasten sie läuft. */
 export function strahl(netze, p, d, len) {
   const q = [p.x + d.x * len, p.y + d.y * len, p.z + d.z * len], a = [p.x, p.y, p.z], lo = a.map((v, i) => Math.min(v, q[i]) - .002), hi = a.map((v, i) => Math.max(v, q[i]) + .002), [lx, ly, lz] = lo, [hx, hy, hz] = hi, { x: dx, y: dy, z: dz } = d; let best = len, was = null, nx = 0, ny = 0, nz = 0;

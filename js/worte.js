@@ -177,7 +177,7 @@ export const WORTE = {
   K4_SAU_07: 'Hier war ich schon. Da war mehr los.',
 };
 
-/* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller */
+/* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller, Wein und Rüstraum */
 export const EIGENE = {
   N_KAM_01: ['Eine Stimme', 'Haltet die Tür! Nicht zurückweichen!'],
   N_KAM_02: 'Da kämpft jemand. Und zwar jemand, der reden kann.',
@@ -187,6 +187,13 @@ export const EIGENE = {
   N_KAM_06: ['Wache', '{wen} ist gefallen! Schließt die Lücke!'],
   N_KAM_07: ['Jobst', 'Sie sind durch! Zum Herzog!'],
   N_KAM_08: ['Wache', 'Wir waren vier.'],
+  N_WEI_01: 'Auf das Brautpaar. Einer muss ja.',
+  N_WEI_02: 'Und da ist er, der Kater. Pünktlich wie ein Zöllner.',
+  N_RUE_01: 'Ein Schwert. Endlich etwas, das nicht aus dem Stall kommt.',
+  N_RUE_02: 'Weiß und blau. Jetzt weiß wenigstens jeder, zu wem ich gehöre.',
+  N_RUE_03: 'Zwei Meter Abstand. So lässt sich feiern.',
+  N_RUE_04: 'Von wessen Großvater die wohl ist. Aber darin kann man noch laufen.',
+  N_RUE_05: 'Dreißig Stück. Da hat jemand mit schlechten Schützen gerechnet.',
   N_ANK_10: ['Amalia', 'Drei Walnüsse. Wir waren zu neunt.'],
 };
 Object.assign(WORTE, EIGENE);

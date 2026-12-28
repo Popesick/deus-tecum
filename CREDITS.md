@@ -1,6 +1,6 @@
 # Quellen
 
-Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Axt, Bewegungen sowie Wind, Tropfen, Feuergeräusch und Hall sind für dieses Spiel und seine Vorgänger „Bergstadt“ und „Burg Trausnitz“ entstanden. Fremd sind:
+Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Waffen, Rüstung, Karte, Bewegungen sowie Wind, Tropfen, Feuergeräusch und Hall sind für dieses Spiel und seine Vorgänger „Bergstadt“ und „Burg Trausnitz“ entstanden. Fremd sind:
 
 ## Die Burg
 

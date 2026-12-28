@@ -1,10 +1,10 @@
 // Einrichtung der Räume: Tafeln, Bänke, Altar, Herd, Truhen, Geschenke, Betten, Leuchter. Jedes Stück entsteht aus den Maßen in raeume.js, sein Hindernis ist derselbe Kasten.
 // Stoff 'raum': vE.z wählt (.4 Leinen, .5 schwarzes Tuch, .6 Samt mit Goldmuster, .7 Zinn, .8 Gold, .85 Bildnis, .9 Brot und Braten, .95 Wachs, 1 Glasur), vE.y tönt.
 import { ebene, holm } from './treppen.js';
-import { block, flaeche, dreh } from './netz.js';
+import { Netz, block, flaeche, dreh } from './netz.js';
 import { eck, quader } from './bau.js';
 import { stab, laterne } from './laterne.js';
-import { MOEBEL, LICHTER, RAUM, wand } from './raeume.js';
+import { MOEBEL, LICHTER, RAUM, wand } from './raeume.js'; import { FUNDE } from './plan.js';
 import { hausrat } from './hausrat.js';
 import { wuerfel, misch, klemm, sanft, rausch } from './zufall.js';
 
@@ -18,12 +18,14 @@ const flamme = (W, p, h = .055) => D(W, 'flamme', p, [[.001, 0], [.010, h * .18]
 /* 'kerze' ist derselbe Stoff wie 'raum', wirft aber keinen Schatten im Lampenlicht: Das Licht kommt ja aus ihr */
 export const kerze = (W, p, l, r = .013, an = true) => { D(W, 'kerze', p, [[r * 1.05, 0], [r, l * .7], [r * 1.02, l - .012], [r * .8, l], [.001, l - .004]], 8, (s) => [klemm(s * 1.3 - .3), 1, 0, .5, 0, an ? .8 : .1, .95, 0]); if (an) flamme(W, [p[0], p[1] + l + .004, p[2]]); };
 const leuchterklein = (W, p, l, an = true) => { D(W, 'raum', p, [[.055, 0], [.055, .008], [.018, .022], [.012, .05], [.020, .07], [.012, .09], [.012, .13], [.032, .15], [.030, .158], [.001, .158]], 10, z(.7, .5)); kerze(W, [p[0], p[1] + .155, p[2]], l, .012, an); };
-const teller = (W, p, r = .105, art = .7) => D(W, 'raum', p, [[.001, .006], [r * .6, .006], [r * .72, .014], [r, .020], [r * 1.0, .016], [r * .7, .004], [r * .55, 0]], 14, z(art, .5));
-const krug = (W, p, h = .20, art = 1, ton = .3) => { const r = h * .36; D(W, 'raum', p, [[r * .62, 0], [r * .92, h * .22], [r, h * .42], [r * .72, h * .74], [r * .56, h * .86], [r * .66, h], [r * .58, h], [r * .45, h * .8]], 12, z(art, ton)); };
-const becher = (W, p, art = .7) => D(W, 'raum', p, [[.026, 0], [.030, .03], [.036, .085], [.033, .085], [.026, .03], [.001, .022]], 10, z(art, .5));
-const kelch = (W, p) => D(W, 'raum', p, [[.042, 0], [.040, .008], [.010, .025], [.009, .06], [.018, .068], [.010, .078], [.034, .10], [.042, .15], [.038, .15], [.020, .105]], 12, z(.8, .5));
-const brot = (W, p, r = .085, R = W.zuf) => D(W, 'raum', p, [[r * .8, 0], [r, r * .28], [r * .86, r * .62], [r * .45, r * .82], [.001, r * .86]], 12, z(.9, .25 + .5 * R()), { fn: (q, w) => { const k = 1 + .08 * Math.sin(w * 2 + p[0] * 9) + .05 * Math.sin(w * 5); return [q[0] * k, q[1], q[2] * k]; } });
-const schuessel = (W, p, r = .17) => { D(W, 'raum', p, [[r * .5, 0], [r * .85, .05], [r, .085], [r * .94, .085], [r * .7, .05]], 14, z(.7, .4)); for (let i = 0; i < 5; i++) { const w = i * 1.26 + 1, q = r * .48; brot(W, [p[0] + Math.cos(w) * q, p[1] + .05, p[2] + Math.sin(w) * q], .052); } };
+/* Wo Essen zum Mitnehmen steht, bleibt das übrige Geschirr weg. Gewürfelt wird trotzdem, sonst sähe der Rest der Tafel anders aus */
+const BELEGT = FUNDE.filter(f => f.art === 'speise').map(f => { const r = RAUM[f.raum[0]], o = r.l.p(f.raum[1], f.raum[2]); return [o[0], r.y + f.h, -o[1]]; }), wenn = (W, p) => BELEGT.some(b => Math.hypot(b[0] - p[0], b[2] - p[2]) < .27 && Math.abs(b[1] - p[1]) < .2) ? { ...W, netz: () => new Netz(256) } : W;
+export const teller = (W, p, r = .105, art = .7) => D(wenn(W, p), 'raum', p, [[.001, .006], [r * .6, .006], [r * .72, .014], [r, .020], [r * 1.0, .016], [r * .7, .004], [r * .55, 0]], 14, z(art, .5));
+export const krug = (W, p, h = .20, art = 1, ton = .3) => { const r = h * .36; D(wenn(W, p), 'raum', p, [[r * .62, 0], [r * .92, h * .22], [r, h * .42], [r * .72, h * .74], [r * .56, h * .86], [r * .66, h], [r * .58, h], [r * .45, h * .8]], 12, z(art, ton)); };
+export const becher = (W, p, art = .7) => D(wenn(W, p), 'raum', p, [[.026, 0], [.030, .03], [.036, .085], [.033, .085], [.026, .03], [.001, .022]], 10, z(art, .5));
+export const kelch = (W, p) => D(wenn(W, p), 'raum', p, [[.042, 0], [.040, .008], [.010, .025], [.009, .06], [.018, .068], [.010, .078], [.034, .10], [.042, .15], [.038, .15], [.020, .105]], 12, z(.8, .5));
+export const brot = (W, p, r = .085, R = W.zuf) => D(wenn(W, p), 'raum', p, [[r * .8, 0], [r, r * .28], [r * .86, r * .62], [r * .45, r * .82], [.001, r * .86]], 12, z(.9, .25 + .5 * R()), { fn: (q, w) => { const k = 1 + .08 * Math.sin(w * 2 + p[0] * 9) + .05 * Math.sin(w * 5); return [q[0] * k, q[1], q[2] * k]; } });
+export const schuessel = (W, p, r = .17) => { W = wenn(W, p); D(W, 'raum', p, [[r * .5, 0], [r * .85, .05], [r, .085], [r * .94, .085], [r * .7, .05]], 14, z(.7, .4)); for (let i = 0; i < 5; i++) { const w = i * 1.26 + 1, q = r * .48; brot(W, [p[0] + Math.cos(w) * q, p[1] + .05, p[2] + Math.sin(w) * q], .052); } };
 
 /* Tuch über einer Tafel: liegt auf und hängt an beiden Längsseiten in Falten */
 function tuch(W, G, [s0, s1], [q0, q1], y, hang, art, ton = .5, quer = false) { const b = quer ? s1 - s0 : q1 - q0, l = quer ? q1 - q0 : s1 - s0, ges = b + 2 * hang, id = W.zuf() * 9, nl = W.grob ? 1 : Math.ceil(l / .14), n = W.grob ? 4 : 16; const f = (a, t) => { const x = a * l, u = t * ges - hang, h = u < 0 ? -u : u > b ? u - b : 0, v = klemm(u, 0, b), aus = h ? .012 + .035 * klemm(h / hang) * (.6 + .6 * Math.sin(x * 9 + id) * Math.sin(x * 3.7 + id * 2)) : 0, o = u < 0 ? v - aus : u > b ? v + aus : v, yy = y - h + (h ? 0 : .003 * Math.sin(x * 7 + v * 9)); return quer ? G.p(s0 + o, yy, q0 + x) : G.p(s0 + x, yy, q0 + o); }, p = f(.5, .5), d1 = f(.52, .5), d2 = f(.5, .52), n2 = kreuz([0, 1, 2].map(i => d1[i] - p[i]), [0, 1, 2].map(i => d2[i] - p[i]))[1]; flaeche(W.netz('raum'), nl, n, f, { um: n2 < 0, uv: (a, t) => [a * l, t * ges], z: z(art, ton) }); }

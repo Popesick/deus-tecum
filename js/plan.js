@@ -161,7 +161,11 @@ export const BRUNNEN = [-8.95, -45.9];
 export const START = { x: 132.4, y: -111.2, blick: [118, -110.6] }, ZOMBIE = { x: 40, y: -118 };
 
 /* Fundstücke am Wehrgang. gang: Mauerstück, Meter. Der Bogen lehnt an der Mauer, die Brotzeit liegt auf einem Wandbrett. */
-export const FUNDE = [{ art: 'bogen', gang: [1, 24.7] }, { art: 'essen', gang: [0, 17.0] }, { art: 'essen', gang: [1, 10.7] }, { art: 'essen', gang: [2, 5.35] }];
+export const FUNDE = [{ art: 'bogen', gang: [1, 24.7] }, { art: 'essen', gang: [0, 17.0] }, { art: 'essen', gang: [1, 10.7] }, { art: 'essen', gang: [2, 5.35] },
+  /* Im Rüstraum. wie: liegt (Klinge längs), lehnt (an der Wand auf der Seite wand, -1 bei q0, 1 bei q1), steht */
+  { art: 'schwert', raum: ['turnier', -16.55, 9.50], h: .82, wie: 'liegt' }, { art: 'schild', raum: ['turnier', -11.2, 2.72], wie: 'lehnt', wand: -1 }, { art: 'hellebarde', raum: ['turnier', -13.05, 11.26], wie: 'lehnt', wand: 1 }, { art: 'ruestung', raum: ['turnier', -11.95, 9.7], wie: 'steht', wand: 1 }, { art: 'pfeile', raum: ['turnier', -3.56, 5.8], h: .64, wie: 'quer' },
+  /* Essen und Wein stehen dort, wo gefeiert und gekocht wurde */
+  ...[['braten', 'duernitz', 12.3, -7.40, .76], ['wein', 'duernitz', 20.3, -7.42, .76], ['brot', 'duernitz', 25.6, -12.72, .76], ['wein', 'duernitz', 29.78, -9.3, .80], ['braten', 'kueche', 8.9, -5.0, .82], ['brot', 'kueche', 3.5, -12.2, .82], ['braten', 'anrichte', 41.7, -11.75, .82], ['bier', 'speise', -3.0, -11.5, .891], ['brot', 'hofstube', -18.4, -7.74, .76], ['wein', 'tanzsaal', 12.4, -14.74, .76], ['braten', 'tanzsaal', 22.7, -14.74, .76], ['bier', 'trinkstube', -5.65, 5.3, 1.05], ['wein', 'trinkstube', -13.6, 8.98, .76], ['brot', 'gaestesaal', -12.05, 17.35, .76], ['bier', 'gesinde', -6.3, 17.5, .76], ['wein', 'kemenate', -7.75, 18.8, .76]].map(([was, n, s, q, h]) => ({ art: 'speise', was, raum: [n, s, q], h }))];
 /* Was sich lesen lässt: wo es liegt (Raum und Stelle, oder das Fundstück daneben), was E anbietet und welche Zeile Kastl dazu sagt */
 export const ZETTEL = [{ fund: 1, sagt: 'WG_ERK_08', text: 'Speisenliste lesen' }, { raum: 'flur', s: 14.32, q: -3.64, sagt: 'K3_DUE_07', text: 'Sitzliste lesen' }, { raum: 'stube', s: 39.75, q: -14.5, sagt: 'K3_FUE_03', text: 'Notiz des Arztes lesen', weit: 1.9 }, { raum: 'kanzlei', s: -15.6, q: -2.75, sagt: 'K3_FUE_05', text: 'Rechnung lesen', weit: 1.9 }];
 /* Der Schöpfeimer neben der Tür zum Brunnenhaus: Stelle an der Hauswand, Abstand davon, Halbmesser, Höhe */
