@@ -31,7 +31,7 @@ export class Musik {
   weg(sek, ausser = null) { for (const d of this.decks.values()) if (d.n !== ausser && d.soll) { d.soll = 0; d.dauer = sek; } }
   rest(d) { return d.el.duration > 1 ? d.el.duration - d.el.currentTime : 1e9; }
   /* Sofort still, etwa weil neben einem etwas in die Luft fliegt. sek: So lange klingt danach alles wie unter Wasser */
-  schnitt(sek = 0) { if (!this.c) return; const l = this.laufend; for (const d of this.decks.values()) if (d.laeuft) { if (d !== l) { d.h = d.soll = 0; continue; } d.h = 0; d.soll = 1; d.dauer = Math.max(4, sek); d.g.gain.setTargetAtTime(0, this.c.currentTime, .01); } if (sek) { const f = this.dumpf.frequency, n = this.c.currentTime; f.cancelScheduledValues(n); f.setValueAtTime(240, n); f.setValueAtTime(240, n + sek * .45); f.exponentialRampToValueAtTime(20000, n + sek * 1.6); } }
+  schnitt(sek = 0) { if (!this.c) return; const l = this.laufend; for (const d of this.decks.values()) if (d.laeuft) { if (d !== l) { d.h = d.soll = 0; continue; } d.h = 0; d.soll = 1; d.dauer = Math.max(4, sek); d.v = 0; d.g.gain.setTargetAtTime(0, this.c.currentTime, .01); } if (sek) { const f = this.dumpf.frequency, n = this.c.currentTime; f.cancelScheduledValues(n); f.setValueAtTime(240, n); f.setValueAtTime(240, n + sek * .45); f.exponentialRampToValueAtTime(20000, n + sek * 1.6); } }
 
   /* ---- Was gerade passt ---- */
   passend(dt, L) {
@@ -60,8 +60,8 @@ export class Musik {
     if (art === 'wind' && L.bald && !this.liegt) { this.liegt = 'kampf1'; this.hole('kampf1', STUECKE.kampf1.anlauf); } else if (art === 'erkunden' && !this.liegt && (!this.kampfStueck || this.kampfWar > ZEIT.noch)) { const e = this.einsatz; this.liegt = e.n; this.hole(e.n, e.ab); }
     const D = this.dran; if (D && !D.da) { if ((D.warte -= dt) <= 0) { D.da = true; this.an(D.n, D.ein, D.ab, D.pegel); } } else this.weiter();
     /* Wer spricht, geht vor. Auch im Gepäck und in der Ohnmacht tritt die Musik zurück, und neben der Orgel schweigt sie fast */
-    this.leise = (L.pause ? .45 : 1) * (L.redet ? .5 : 1) * (L.orgel ? .06 : 1) * (L.tot ? .3 : 1); const n = this.c.currentTime; this.misch.gain.setTargetAtTime(this.leise, n, L.orgel ? .25 : .4);
-    for (const d of this.decks.values()) { if (!d.geholt) continue; if (d.h > d.soll || (d.h < d.soll && !d.el.paused && d.el.readyState > 2)) d.h = d.soll > d.h ? Math.min(d.soll, d.h + dt / d.dauer) : Math.max(d.soll, d.h - dt / d.dauer); d.g.gain.setTargetAtTime(d.h ** 1.6 * d.pegel, n, .03);
+    this.leise = (L.pause ? .45 : 1) * (L.redet ? .5 : 1) * (L.orgel ? .06 : 1) * (L.tot ? .3 : 1); const n = this.c.currentTime; if (this.leise !== this.leiseWar) { this.leiseWar = this.leise; this.misch.gain.setTargetAtTime(this.leise, n, L.orgel ? .25 : .4); }
+    for (const d of this.decks.values()) { if (!d.geholt) continue; if (d.h > d.soll || (d.h < d.soll && !d.el.paused && d.el.readyState > 2)) d.h = d.soll > d.h ? Math.min(d.soll, d.h + dt / d.dauer) : Math.max(d.soll, d.h - dt / d.dauer); const v = d.h ** 1.6 * d.pegel; if (v !== d.v) { d.v = v; d.g.gain.setTargetAtTime(v, n, .03); }
       if (d.laeuft && !d.soll && !d.h) { d.laeuft = false; if (d.n === this.zurueck) { d.el.currentTime = 0; this.zurueck = null; } } const soll = d.laeuft && this.v > 0; if (!soll && !d.el.paused) d.el.pause(); else if (soll && d.el.paused && !d.el.ended && (d.bitte -= dt) <= 0) { d.bitte = 1; d.el.play().catch(() => {}); } } }
   /* Was man gerade hört, für die Tests */
   get stand() { return { art: this.art, v: this.v, leise: this.leise, dran: this.dran && { ...this.dran }, decks: [...this.decks.values()].filter(d => d.laeuft).map(d => ({ n: d.n, h: +d.h.toFixed(3), t: +d.el.currentTime.toFixed(2), an: !d.el.paused })) }; }

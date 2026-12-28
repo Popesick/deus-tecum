@@ -16,7 +16,7 @@ export class Bewohner {
   constructor(meute, alle) { this.m = meute; this.alle = alle; this.takt = 0; this.raum = null; this.netz = NACHBARN(false, false); this.offen = ''; this.posten = [...PLAN.posten, ...LEUTE].map(p => { const [x, y, h] = p.ort, o = { x, z: -y, y: hoehe(x, -y, h ?? 1e9) }, b = p.blick; return { ...p, ...PLAN.zonen[p.zone], ...(p.weckt ? { weckt: p.weckt } : {}), o, dreh: b ? Math.atan2(b[0] - x, -b[1] - o.z) : null, z: null, tot: false }; }); }
   kennung(p) { return `${p.raum || p.zone}:${p.ort.slice(0, 2).map(v => v.toFixed(1))}`; }
   packen() { return this.posten.filter(p => p.tot || (p.z && !p.z.lebt)).map(p => this.kennung(p)); }
-  auspacken(tot) { const T = new Set(tot); for (const p of this.posten) { this.lass(p); p.tot = T.has(this.kennung(p)) || (!!p.frueher && T.has(this.kennung({ ...p, ort: p.frueher }))); } this.takt = 0; this.raum = null; this.offen = null; }
+  auspacken(tot) { const T = new Set(tot); for (const p of this.posten) { this.lass(p); p.leer = 0; p.tot = T.has(this.kennung(p)) || (!!p.frueher && T.has(this.kennung({ ...p, ort: p.frueher }))); } this.takt = 0; this.raum = null; this.offen = null; }
   get grenze() { return PLAN.viele[Math.min(3, Math.max(0, U.uGuete.value))]; }
   lass(p) { if (p.z) { this.m.fort(p.z); p.z.posten = null; } p.z = null; }
   /* Wie weit ist es zu jemandem? Draußen in gerader Linie, im Haus zählt jede Tür 8 m, und wer im anderen Raum ist, ist weit weg */
