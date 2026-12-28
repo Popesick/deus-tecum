@@ -1,9 +1,9 @@
-// Der Bogen: Form und Sehne biegen sich mit dem Zug, dazu die Haltung beider Hände. Halten spannt, Loslassen schießt, die rechte Maustaste setzt ab.
+// Der Bogen: Form und Sehne biegen sich mit dem Zug, dazu die Haltung beider Hände. Halten spannt: je weiter die Sehne, desto härter und weiter der Schuss. Loslassen schießt, die rechte Maustaste setzt ab.
 // Modellraum: Griff im Ursprung, Bogen längs +y, der Schütze steht bei +z. Ein Pfeil zeigt mit der Spitze nach -z, die Spitze ist sein Ursprung.
 import * as T from '../lib/three.module.js';
 import { Netz, flaeche, dreh } from './netz.js';
 import { klemm, sanft, misch } from './zufall.js';
-import { unterarm, lageAus } from './schlag.js';
+import { unterarm, lageAus } from './schlag.js'; import { KOSTET } from './held.js';
 const V = (...a) => new T.Vector3(...a), E = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ')), EINS = V(1, 1, 1);
 const LANG = .56, SEHNE = .165, AUSZUG = .33, NOCKE = .046, LEINEN = .3, BROT = .64, EISEN = .93, LEDER = .965, ESCHE = 1; export const PFEIL = .74;
 const wurf = (a, z) => { const b = Math.abs(a); return [Math.sign(a) * LANG * b * (1 - .16 * z * b * b), (SEHNE + .15 * z) * b ** 1.8 - .040 * sanft(.8, 1, b)]; }; // a: -1 unten, 1 oben; z: Zug
@@ -20,23 +20,25 @@ export function koecher(N = new Netz(4096), n = 7) { dreh(N, [0, 0, 0], [[.0001,
 export function brotzeit(N = new Netz(4096), saat = 1) { const z = (k, a, b) => [k, a, 0, b, 0, b, BROT, 0]; dreh(N, [0, 0, 0], [[.0001, .001], [.080, .002], [.104, .018], [.108, .036], [.094, .060], [.062, .078], [.030, .084], [.0001, .085]], 40, { uvs: 1, fn: (q, w, s) => { const b = .006 * Math.sin(w * 3 + saat) + .004 * Math.sin(w * 7 + s * 5), k = s > .45 ? -.009 * Math.max(Math.exp(-((q[0] / .008) ** 2)), Math.exp(-((q[2] / .008) ** 2))) * sanft(.5, .75, s) : 0; return [q[0] * (1 + b * 8), q[1] + k, q[2] * (1 + b * 8)]; }, z: s => z(sanft(.3, .9, s), .6 + .4 * sanft(0, .3, s), .3) });
   for (const [x, y, r] of [[.155, .05, .033], [.175, -.035, .036]]) dreh(N, [x, 0, y], [[.0001, r * .12], [r * .45, 0], [r * .92, r * .45], [r, r * .95], [r * .80, r * 1.55], [r * .35, r * 1.75], [.0001, r * 1.52]], 16, { uvs: 1, z: s => z(s, .7 + .3 * s, .9) }); return N; }
 
+/* Zug und Wirkung. Die ersten Handbreit gehen leicht, dann wird der Bogen schwer. Unter AB lässt er die Sehne nur wieder vor */
+export const ZUG = { leicht: .85, schwer: 1.5, ab: .25, nach: 1.05 }, FLUG = z => 12 + 43 * z ** 1.2, SCHUSS = z => ({ schaden: .3 + 2.85 * z * z, wucht: .8 + 2.9 * z * z, taumel: .35 + .95 * z, kopf: 2 }); // nach: so lange dauert der nächste Pfeil; FLUG in m/s
 const ELL_R = V(.40, -.20, .12), ELL_L = V(.36, -.46, .02);
 export class Bogen {
-  constructor() { this.da = false; this.weg = 1; this.zug = 0; this.spannt = false; this.legt = 0; this.pfeile = 0; this.prall = 0; this.schuss = null; this.matt = 0; this.gezeichnet = -1; for (const k of ['b', 'p', 'hl', 'al', 'hr', 'ar']) this[k] = new T.Matrix4(); }
+  constructor(held = null) { this.held = held; this.voll = 0; this.zittert = 0; this.da = false; this.weg = 1; this.zug = 0; this.spannt = false; this.legt = 0; this.pfeile = 0; this.prall = 0; this.schuss = null; this.matt = 0; this.gezeichnet = -1; for (const k of ['b', 'p', 'hl', 'al', 'hr', 'ar']) this[k] = new T.Matrix4(); }
   get bereit() { return this.da && this.weg < .25 && this.legt <= 0 && this.pfeile > 0; }
   get liegt() { return this.pfeile > 0 && this.legt < .22; } // ist ein Pfeil auf der Sehne?
-  druck() { if (!this.bereit) return false; this.spannt = true; return true; }
-  los() { if (!this.spannt) return; this.spannt = false; if (this.zug < .3) return; this.pfeile--; this.schuss = { zug: this.zug }; this.legt = .72; this.prall = this.zug; this.zug = 0; }
+  druck() { if (!this.bereit || this.held?.leer) return false; this.spannt = true; this.voll = 0; return true; }
+  los() { if (!this.spannt) return; this.spannt = false; if (this.zug < ZUG.ab) return; this.pfeile--; this.schuss = { zug: this.zug }; this.legt = ZUG.nach; this.prall = this.zug * 1.5; this.zug = 0; }
   absetzen() { this.spannt = false; }
   schritt(dt, kam, gang, tempo, zeit, an, w) { // w: die rechte Axthand, von ihr kommt das Nachziehen hinter der Maus
-    this.legt = Math.max(0, this.legt - dt); if (this.spannt && this.bereit) this.zug = Math.min(1, this.zug + dt / (.55 + .45 * this.zug)); else { this.spannt = false; this.zug *= Math.exp(-dt * 11); } this.prall *= Math.exp(-dt * 13); this.weg += ((an && this.da ? 0 : 1) - this.weg) * (1 - Math.exp(-dt * (an ? 6 : 10)));
-    const f = sanft(0, .45, this.zug), g = klemm(tempo / 2.3) * (1 - .55 * f), voll = sanft(.75, 1, this.zug), o = V(-.050, -.235, -.49).lerp(V(.040, -.205, -.62), f), kipp = misch(1.02, .30, f); o.x += Math.sin(gang) * .010 * g + w.lagX * .16 + voll * .0010 * Math.sin(zeit * 31); o.y += -Math.abs(Math.cos(gang)) * .011 * g + .005 * g + Math.sin(zeit * 1.4) * .0028 * (1 - .5 * f) + w.lagY * .13 + voll * .0010 * Math.sin(zeit * 27 + 1) - this.weg * .55; o.z += .02 * this.prall;
+    this.legt = Math.max(0, this.legt - dt); const H = this.held, K = H ? H.kraft : 1; if (this.spannt && this.bereit) { const alt = this.zug; this.zug = Math.min(1, alt + dt * (.55 + .45 * klemm(K * 4)) / (ZUG.leicht + ZUG.schwer * alt)); H?.gib(KOSTET.bogen * (this.zug - alt) + (this.zug >= 1 ? KOSTET.halten * dt : 0)); if (this.zug >= 1) this.voll += dt; if (H?.leer) this.spannt = false; /* die Finger geben nach */ } else { this.spannt = false; this.voll = 0; this.zug *= Math.exp(-dt * 11); } this.zittert = sanft(.45, 1, this.zug) * (.22 + .78 * Math.max(sanft(.7, 2.6, this.voll), sanft(.35, .06, K))); this.prall *= Math.exp(-dt * 13); this.weg += ((an && this.da ? 0 : 1) - this.weg) * (1 - Math.exp(-dt * (an ? 6 : 10)));
+    const f = sanft(0, .45, this.zug), g = klemm(tempo / 2.3) * (1 - .55 * f), voll = this.zittert * 1.6, o = V(-.050, -.235, -.49).lerp(V(.040, -.205, -.62), f), kipp = misch(1.02, .30, f); o.x += Math.sin(gang) * .010 * g + w.lagX * .16 + voll * .0010 * Math.sin(zeit * 31); o.y += -Math.abs(Math.cos(gang)) * .011 * g + .005 * g + Math.sin(zeit * 1.4) * .0028 * (1 - .5 * f) + w.lagY * .13 + voll * .0010 * Math.sin(zeit * 27 + 1) - this.weg * .55; o.z += .02 * this.prall;
     const q = E(misch(.16, .0, f) + w.lagY * .5 - this.prall * .10, misch(.30, .0, f) + w.lagX * .7, -kipp + Math.sin(gang + .5) * .014 * g), B = new T.Matrix4().compose(o, q, EINS), oben = V(0, 1, 0).applyQuaternion(q), n = V(0, NOCKE, nocke(this.zug)).applyMatrix4(B), rast = V(-.0155, NOCKE + .012, -.012).applyMatrix4(B); this.b.copy(B);
     // Pfeil: von der Sehne über die linke Seite des Griffs
     const d = rast.clone().sub(n).normalize(), Z = d.clone().negate(), X = V().crossVectors(oben, Z).normalize(); this.p.makeBasis(X, V().crossVectors(Z, X), Z).setPosition(n.clone().addScaledVector(d, PFEIL)); this.richtung = d;
     // Linke Hand am Griff: im Raum der rechten gerechnet, dann gespiegelt
     const sp = v => V(-v.x, v.y, v.z), ql = lageAus(sp(oben).toArray(), [-.10, 0, -1]), ol = sp(o); this.hl.compose(ol, ql, EINS); unterarm(ol, ql, ELL_L, this.al); for (const M of [this.hl, this.al]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1;
     // Rechte Hand an der Sehne; nach dem Schuss holt sie den nächsten Pfeil
-    const t = this.legt / .72, fort = this.pfeile > 0 || this.legt > 0 ? Math.sin(Math.PI * klemm(t * 1.15)) : 1, or = n.clone().addScaledVector(oben, -.008).lerp(V(.30, -.42, -.24), fort), qr = lageAus(oben.toArray(), [-.62, .05, -.78]).slerp(E(.4, -.6, .9), fort * .7); this.hr.compose(or, qr, EINS); unterarm(or, qr, ELL_R, this.ar);
+    const t = this.legt / ZUG.nach, fort = this.pfeile > 0 || this.legt > 0 ? Math.sin(Math.PI * klemm(t * 1.15)) : 1, or = n.clone().addScaledVector(oben, -.008).lerp(V(.30, -.42, -.24), fort), qr = lageAus(oben.toArray(), [-.62, .05, -.78]).slerp(E(.4, -.6, .9), fort * .7); this.hr.compose(or, qr, EINS); unterarm(or, qr, ELL_R, this.ar);
     for (const M of [this.b, this.p, this.hl, this.al, this.hr, this.ar]) M.premultiply(kam.matrixWorld); }
 }

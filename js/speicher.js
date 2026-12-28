@@ -1,0 +1,14 @@
+// Spielstände. Sie liegen im Speicher des Browsers auf diesem Rechner, einer schreibt sich von selbst, einen legt der Spieler ab.
+// Ein Stand ist einfaches JSON. Bewohner werden über ihren Platz wiedererkannt, darum bleiben Stände auch gültig, wenn neue Räume dazukommen.
+import { AEXTE, FUNDE, TUER, GITTER, RIEGEL } from './welt.js';
+const ORT = 'deus-tecum-stand', FASSUNG = 1, r2 = v => Math.round(v * 100) / 100;
+export const lies = () => { try { const d = JSON.parse(localStorage.getItem(ORT)); return d && d.v === FASSUNG ? d : {}; } catch { return {}; } };
+export const schreib = (fach, stand) => { try { localStorage.setItem(ORT, JSON.stringify({ ...lies(), v: FASSUNG, [fach]: stand })); return true; } catch { return false; } };
+export const loesche = () => { try { localStorage.removeItem(ORT); } catch { /* dann war auch nichts da */ } };
+export const neuester = () => { const d = lies(); return [d.auto, d.hand].filter(Boolean).sort((a, b) => b.zeit - a.zeit)[0] || null; };
+export const wann = s => new Date(s.zeit).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+/* w: { ich, kampf, meute, pfeile, gesehen, worte, ort } */
+export function packen({ ich, kampf, meute, pfeile, gesehen, worte }, ort) { const B = kampf.bogen, i = {}; for (const k of ['x', 'y', 'z', 'dreh', 'neig', 'wund', 'tief']) i[k] = r2(ich[k]); return { zeit: Date.now(), ort, ich: { ...i, heim: !!ich.heim }, held: kampf.held.packen(), aexte: AEXTE.map(a => +a.da), funde: FUNDE.map(f => +f.da), bogen: B.da, pfeile: Math.min(12, B.pfeile + (pfeile?.alle.length || 0)) /* was noch irgendwo steckt, gilt als aufgesammelt */, was: kampf.was, tuer: TUER.soll, riegel: +RIEGEL.zu, gitter: +GITTER.los, meute: meute?.packen() || null, gesehen: [...gesehen], worte: worte?.packen() || null }; }
+export function auspacken(d, { ich, kampf, meute, pfeile, gesehen, worte }) { const K = kampf, B = K.bogen; Object.assign(ich, { vx: 0, vz: 0, aus: -1, still: false, lahm: 0, ruck: 0, ruhe: 9, zeig: d.ich.wund, angst: 0 }, d.ich); K.held.auspacken(d.held); K.frei(); K.decken(false); K.bruch = 0; AEXTE.forEach((a, i) => { a.da = !!d.aexte[i]; }); FUNDE.forEach((f, i) => { f.da = !!d.funde[i]; });
+  const n = AEXTE.filter(a => a.da).length; K.beide.forEach((w, i) => { w.da = i < n; w.weg = 1; w.t = -1; w.fest = null; }); B.da = !!d.bogen; B.pfeile = d.pfeile || 0; B.legt = B.zug = 0; B.weg = 1; B.schuss = null; K.was = d.was === 'bogen' && B.da ? 'bogen' : 'axt';
+  TUER.soll = TUER.auf = d.tuer ? 1 : 0; TUER.warte = 0; Object.assign(RIEGEL, d.riegel ? { zu: true, weg: 0, auf: 0, soll: 0, warte: 0 } : { zu: false, weg: 1, auf: 1, soll: 1, warte: 0 }); if (pfeile) pfeile.alle = []; gesehen.clear(); for (const g of d.gesehen || []) gesehen.add(g); worte?.auspacken(d.worte); meute?.auspacken(d.meute || {}, ich); }

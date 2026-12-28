@@ -1,7 +1,7 @@
 // Die Hatz: Im großen Hof warten viele. Erst stehen sie um das Feuer und lauschen, dann drehen sich alle Köpfe, und wer lebt, rennt über die Brücke. Drinnen hängt das Fallgitter an einem Seil: Wer es kappt, ist sie los.
 // ruht → lauert (sie stehen da) → hatz (sie jagen) → gerettet (das Gitter ist unten, sie drängen dagegen)
 import { HATZ } from './plan.js';
-import { GITTER, hoehe, imHof } from './welt.js';
+import { GITTER, SEIL, hoehe, imHof } from './welt.js';
 import { hebeGitter } from './gitter.js';
 import { fortschritt } from './meute.js';
 import { U } from './stoffe.js';
@@ -40,6 +40,8 @@ export class Hatz {
   draengen(dt) { if ((this.nach -= dt) > 0) return; this.nach = zw(.5, 1.5); const l = this.m.lebend.filter(z => z.ziel && z.drueckt); if (!l.length) return; const z = l[Math.random() * l.length | 0]; z.fed.v.x += 2.4; GITTER.bebt = Math.max(GITTER.bebt, .35); this.meldung = 'ruettelt'; this.wo = z; }
   /* Ohnmacht: Wo man zu sich kommt, und alles steht wieder am Anfang der Hatz */
   vonVorn() { if (this.lage === 'gerettet') { for (const z of this.m.lebendG) if (!z.ziel) this.m.fort(z); return; } if (this.lage !== 'hatz') return; for (const z of this.m.alle) { z.lauert = false; this.m.fort(z); } hebeGitter(); this.neu(); this.lage = 'lauert'; this.rand = 0; }
+  /* Aus einem Spielstand: Entweder alles steht noch bevor, oder das Gitter ist unten und ein paar drängen dagegen */
+  auspacken(lage) { hebeGitter(); this.neu(); if (lage !== 'gerettet') return; this.lage = 'gerettet'; Object.assign(SEIL, { da: false, t: 9, gleich: 0 }); Object.assign(GITTER, { h: 0, v: 0, los: true, bebt: 0 }); this.m.alle[0].wieder = false; for (let n = 0; n < 6; n++) { const reihe = n / 4 | 0, k = n % 4, [x, z] = GITTER.ort(-.50 - reihe * .72, (k - 1.5) * .72 + (reihe & 1 ? .3 : 0) * (k < 2 ? 1 : -1)), dreh = Math.atan2(GITTER.u[0], GITTER.u[1]), Z = this.setz(this.m.gaeste[n], { x, z }, dreh, false); Z.ziel = { x, z, y: hoehe(x, z, GITTER.y + 1), dreh }; } }
   wacht() { const w = this.lage === 'hatz' ? HATZ.wacht : this.lage === 'gerettet' ? HATZ.innen : null; if (!w) return null; const a = am(w.ort), b = am(w.blick); return { ...a, dreh: Math.atan2(a.x - b.x, a.z - b.z), neig: 0 }; }
   /* Angst: wie nah und wie viele, 0 bis 1 */
   angst(ich) { if (this.lage !== 'hatz') return 0; let a = 0; for (const z of this.m.lebend) if (!z.lauert) a += .34 * sanft(9, 1.5, weit(ich, z.o)); return klemm(.25 + a); }
