@@ -22,7 +22,7 @@ Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunn
 | Herzog, Hof und Leibwache: Grundkörper, Skelett, Gewichte, Formregler und Hautfotos `middleage_lightskinned_male`, `middleage_lightskinned_female`, `young_lightskinned_male`, `young_lightskinned_female`; Kleidung, Rüstung und Haare sind eigene Arbeit (`werkzeuge/menschen.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Gemalte Figuren der Narrentreppe: Grundkörper und Skelett; Haltung, Kostüme und Malweise sind eigene Arbeit (`werkzeuge/malerei.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Stimmen von Kastl, Ludwig, Amalia und der Wache (`stimmen/`) | für dieses Spiel vom Autor eingesprochen, bearbeitet mit `werkzeuge/stimmen.mjs` | eigene Aufnahme |
-| Titellied, vier ruhige Stücke und zwei Kampfstücke (`musik/`) | vom Autor dieses Spiels mit [Suno](https://suno.com) erzeugt | eigenes Material |
+| Titellied, vier ruhige Stücke und zwei Kampfstücke (`musik/`) | vom Autor dieses Spiels mit [Suno](https://suno.com) erzeugt | eigenes Material, Rechte auch zur kommerziellen Nutzung vorhanden |
 | Titelbild und fünfzehn Bilder des Vorspanns (`vorspann/`) | vom Autor dieses Spiels mit KI erzeugt | eigenes Material |
 | Wieherndes Pferd (`vorspann/wiehern.mp3`) | [Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg) von Hü, entrauscht | gemeinfrei |
 | Schrift der Menüs: Grenze Gotisch (`schrift/`) | [Omnibus-Type](https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL Open Font License 1.1, siehe `schrift/OFL.txt` |

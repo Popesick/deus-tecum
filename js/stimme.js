@@ -4,7 +4,7 @@ const NACH = .3, VIELE = 6, TAKT = 30; // Pause nach dem letzten Wort; so viele 
 export const laut = { ich: 1.3, andere: 1.6 };
 
 export class Stimme {
-  constructor(klang, ort = 'stimmen/') { this.k = klang; this.ort = ort; this.roh = new Map(); this.da = new Map(); this.jetzt = null; this.marke = null; this.q = new Quelle(klang, klang.fein, 2.6, .8, 1700); const c = klang.c; this.mitte = c.createGain(); this.mitte.gain.value = .5; for (const g of klang.ich) this.mitte.connect(g); }
+  constructor(klang, ort = 'stimmen/') { this.k = klang; this.ort = ort; this.roh = new Map(); this.da = new Map(); this.jetzt = null; this.marke = null; this.q = new Quelle(klang, klang.fein, 2.6, .8, 1700, 0); const c = klang.c; this.mitte = c.createGain(); this.mitte.gain.value = .5; for (const g of klang.ich) this.mitte.connect(g); }
   /* Die Dateien kommen nacheinander, während man spielt; entpackt wird erst, was gleich gebraucht wird */
   hole(id) { let p = this.roh.get(id); if (!p) { p = fetch(this.ort + id + '.mp3').then(a => { if (!a.ok) throw new Error(id + ' fehlt'); return a.arrayBuffer(); }); p.catch(() => this.roh.delete(id)); this.roh.set(id, p); } return p; }
   async vorrat(gesagt = () => false) { for (const id in STIMMEN) if (!gesagt(id)) try { await this.hole(id); } catch { /* dann eben ohne */ } }

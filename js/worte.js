@@ -147,7 +147,7 @@ export const WORTE = {
   K4_ANK_11: 'Dann nehme ich nichts.',
   K4_AUF_01: ['Ludwig', 'Eine Seuche ist über die Stadt gekommen. Die Kranken sterben und stehen wieder auf. Wer noch laufen konnte, floh zu uns herauf.'],
   K4_AUF_02: 'Und hat sie mitgebracht.',
-  K4_AUF_03: ['Ludwig', 'Säubert die Burg, Ritter. Jeden Hof, jeden Saal, jeden Keller. Bald zieht die Braut hier ein.'],
+  K4_AUF_03: ['Ludwig', 'Säubert die Burg, Ritter. Jeden Hof, jeden Saal. Bald zieht die Braut hier ein.'],
   K4_AUF_04: 'Und der Bräutigam?',
   K4_AUF_05: ['Ludwig', 'Mein Sohn ist in Sicherheit.'],
   K4_AUF_06: 'Das freut mich zu hören.',

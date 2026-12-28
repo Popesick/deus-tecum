@@ -73,6 +73,8 @@ export function schiebe(o, r, y = 1e9) { for (let k = 0; k < 4; k++) { const d =
 /* Torgänge: 0 draußen, 1 mitten darin */
 export const imTor = (x, z) => { let m = 0; for (const T of P.TORE) { if (!T.tunnel) continue; const g = gang(x, -z, { a: T.tunnel[0], b: T.tunnel[1] }), d = Math.hypot(Math.max(-g.s, g.s - g.L, 0), Math.max(Math.abs(g.q) - T.breite / 2, 0)); m = Math.max(m, 1 - sanft(0, 1.5, d)); } return m; };
 // Wie viel Mauer liegt zwischen zwei Punkten? 0 freie Sicht, 1 dicht. Grob: Schritte im Abstandsfeld
+/* Liegt ein Fußboden zwischen zwei Punkten? 1: ein Stockwerk im Haus, .5: nur ein Bretterboden oder ein Hang im Freien. Sonst klänge einer im Raum darüber, als stünde er nebenan */
+export const decke = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), d = Math.abs(b.y - a.y); if (d < 1.4) return 0; const n = Math.min(30, Math.ceil(Math.max(l, d) / .5)); for (let i = 1; i <= n; i++) { const u = (i - 1) / n, v = i / n, m = (u + v) / 2, y0 = misch(a.y, b.y, u), y1 = misch(a.y, b.y, v), h = hoehe(misch(a.x, b.x, m), misch(a.z, b.z, m), Math.max(y0, y1) - .12); if (h > Math.min(y0, y1) + .02) return drinnen(a.x, a.z, a.y - 1) || drinnen(b.x, b.z, b.y - 1) ? 1 : .5; } return 0; };
 export const verdeckt = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.min(24, Math.ceil(l / .5)); let s = 0; for (let i = 1; i < n; i++) { const t = i / n; if (abstand(misch(a.x, b.x, t), misch(a.z, b.z, t), Math.max(a.y, b.y)) < -.15) s += l / n; } return sanft(.2, 1.2, s); };
 
 // Worauf steht man? null: am Boden, sonst 'holz' oder 'stein'

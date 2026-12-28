@@ -174,6 +174,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/weg.mjs`: läuft die Wege ab und prüft Höhe, Stufen, Engstellen und dass man nicht hinauskommt
 - `test/lauf.mjs`: öffnet die Seite wie ein Besucher und spielt kurz mit echten Tasten und Maus
 - `test/loecher.mjs [Ordner] [Abstand] [unten|oben|innen]`: sucht Lücken, durch die man hinter die Wände oder unter den Boden sieht, vom Gelände, von allen oberen Böden und aus jedem Raum. Unter 50 Punkten sind es meist Rundungen an steilen Böschungen
+- `test/treppen.mjs [Muster]`: lässt einen Toten alle Treppen hinauf- und hinabgehen und misst, wie tief Füße und Beine in den Stufen stecken; dazu, ob Fußböden den Ton dämpfen
 - `test/zombie.mjs`: Wegsuche durch die Tore und über die Treppen, Kampf, Sturz, Wiederkehr
 - `test/kampf.mjs`: Regeln des Kampfs in festen Schritten: Aufladen, Decken, Parade, Stoßen, Sturz vom Wehrgang, Pfeile, Brot, Auftritte
 - `test/hatz.mjs [Läufe]`: ein Bot flieht mehrmals durch den großen Hof, mal ausweichend, mal stur, mal zu Fuß; dazu Fallgitter, Ohnmacht und Rechenzeit
