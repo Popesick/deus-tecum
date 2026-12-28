@@ -1,4 +1,4 @@
-// Was sich im Keller tun lässt: Die Herzogin schließt auf, das größte Fass rollt zur Seite, im vergessenen Gang warten Faden und Springteufel, und die Pulverknechte (js/pulver.js) haben etwas auf dem Rücken.
+// Was sich im Keller tun lässt: Kastl sperrt mit dem Schlüssel der Herzogin auf, das größte Fass rollt zur Seite, im vergessenen Gang warten Faden und Springteufel, und die Pulverknechte (js/pulver.js) haben etwas auf dem Rücken.
 // Hier stehen die Regeln und die Lage der beweglichen Stücke. Gebaut sind sie in js/kellerbau.js, gesprochen wird in js/geschichte.js.
 import * as T from '../lib/three.module.js';
 import { KELLERTUER, FASSTOR, hoehe } from './welt.js';
@@ -22,7 +22,7 @@ export const ROLLT = 2.7; // so viele Sekunden braucht das Fass
 const PROBE = ort('vorrat', -12.05, -8.72, .8), ENDE = ort('stollen2', 11.35, 0, 1.2), WACHT = { ...ort('gewoelbe', -24.65, -4.6), dreh: 0 }; { const p = ort('gewoelbe', -24.65, -7); WACHT.dreh = Math.atan2(WACHT.x - p.x, WACHT.z - p.z); }
 
 export class Keller {
-  /* spiel: { ich, meute(), klang(), tropfen(), sagt(ids, o), melde(was, d), hinweis(text), trifft(k, r), rempelt(k, r), neuesLicht(x, z, r), merkt() } */
+  /* spiel: { ich, meute(), klang(), tropfen(), sagt(ids, o), melde(was, d), hinweis(text), trifft(k, r), rempelt(k, r), neuesLicht(x, z, r), merkt(), schluessel() } */
   constructor(spiel) { Object.assign(this, spiel); this.pulver = new Pulver(spiel); this.neu(); this.blatt = []; this.fass = []; this.faden = []; this.feder = []; this.kopf = []; this.klappe = []; this.war = ''; this.schlag = 1; }
   neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; this.fragt = 0; Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); this.pulver?.neu(); }
 
@@ -54,15 +54,14 @@ export class Keller {
   /* ---- Was man mit E tun kann ---- */
   anlass() {
     const I = this.ich; if (I.aus >= 0) return null; const vor = (p, d, eng) => { const dx = p.x - I.x, dz = p.z - I.z, l = Math.hypot(dx, dz) || 1; return l < d && Math.abs(p.y - I.y - 1) < 1.8 && (l < .5 || (-Math.sin(I.dreh) * dx - Math.cos(I.dreh) * dz) / l > eng); };
-    const k = KELLERTUER; if (k.zu && Math.abs(I.y - k.y) < 1 && vor({ x: k.mitte[0], y: k.y + 1, z: k.mitte[1] }, 1.7, .5)) return { text: '*Abgeschlossen' }; if (!imKeller(I.x, -I.z, I.y + .1)) return null; const F = FASSTOR, g = zur(I.x, -I.z, NORD);
+    const k = KELLERTUER; if (k.zu && Math.abs(I.y - k.y) < 1 && vor({ x: k.mitte[0], y: k.y + 1, z: k.mitte[1] }, 1.7, .5)) return this.schluessel?.() ? { text: 'Kellertür aufschließen', tu: () => this.oeffne() } : { text: '*Abgeschlossen' }; if (!imKeller(I.x, -I.z, I.y + .1)) return null; const F = FASSTOR, g = zur(I.x, -I.z, NORD);
     if (!F.weg && this.rollt < 0 && g.s > F.s[0] - 1.1 && g.s < F.s[1] + .5 && Math.abs(g.q - F.von) < F.r + 1.8 && vor({ ...F.ort(), y: KE + 1 }, 3.5, .35)) return { text: 'Fass wegrollen', tu: () => { this.rollt = 0; F.schiebt = true; this.klang()?.fassRollt(F.ort(), ROLLT); } };
     if (!this.gekostet && vor(PROBE, 1.6, .55)) return { text: 'Wein kosten', tu: () => { this.gekostet = true; this.klang()?.trinken(); this.melde('kostet'); } };
     if (!this.riss && imRaum(I.x, -I.z, I.y + .3)?.n === 'stollen' && vor({ ...FADEN.ort, y: KE + 1 }, 1.7, .4)) return { text: 'Faden durchschneiden', tu: () => { this.riss = 1; this.klang()?.faden(FADEN.ort); this.melde('faden', { riss: false }); this.merkt(); } };
     if (this.fragt <= 0 && vor(ENDE, 1.8, .4)) return { text: 'Anklopfen', tu: () => { this.fragt = 5; this.schlag = 1.4; this.klang()?.handlung('klopfen', I); this.hinweis('Vernagelt. Dahinter hämmert jemand. Hier geht es in der nächsten Fassung weiter.'); } }; return null; }
 
   get wartet() { return WACHT; } // hier wacht er auf, und hier beginnt, wer nur den Keller spielen will
-  /* Die Herzogin schließt auf */
-  oeffne() { const k = KELLERTUER; if (!k.zu) return; k.zu = false; k.warte = .5; k.soll = 1; this.klang()?.schloss(k); this.hinweis('Die Herzogin gibt dir ihre Laterne mit'); this.merkt(); }
+  oeffne() { const k = KELLERTUER; if (!k.zu) return; k.zu = false; k.warte = .5; k.soll = 1; this.klang()?.schloss(k); this.merkt(); }
   /* Wer im Keller zu Boden geht, wacht oben im Gewölbe wieder auf */
   wacht() { const I = this.ich; if (!imKeller(I.x, -I.z, I.y + .1)) return null; return { x: WACHT.x, z: WACHT.z, y: hoehe(WACHT.x, WACHT.z, WACHT.y + .5), dreh: WACHT.dreh, neig: 0 }; }
   vonVorn() { this.pulver.neu(); }

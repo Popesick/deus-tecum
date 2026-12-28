@@ -4,19 +4,23 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 
 **Hier spielen: https://popesick.github.io/deus-tecum/**
 
+![Titelbild mit Menü](bilder/titel.jpg)
+
 ![Am vernagelten Tor](bilder/tor.jpg)
 
 ## Für Probespieler
 
 - Am besten am Rechner mit Maus, Tastatur und Kopfhörern, in einem aktuellen Chrome, Edge, Firefox oder Safari. Am Handy geht es mit zwei Daumen, das ist aber kaum erprobt
-- Ruckelt es, hilft oben rechts eine niedrigere Qualität. In den ersten Sekunden stockt es auf schwächeren Rechnern, das legt sich
+- Ruckelt es: In den Optionen (im Titelmenü und im Gepäck) gibt es einen Leistungstest, der eine Grafikqualität empfiehlt. In den ersten Sekunden stockt es auf schwächeren Rechnern, das legt sich
 - Das Spiel speichert von selbst an wichtigen Stellen, dazu gibt es im Gepäck (`I`) einen eigenen Stand. Beide liegen nur in diesem Browser: Wer den Browser wechselt oder seine Daten löscht, fängt von vorn an
-- Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern. Ist sie sauber, schickt er einen in den Keller; der ist zur Hälfte gebaut und endet an einer vernagelten Tür. Wer nur den Keller ausprobieren will: **https://popesick.github.io/deus-tecum/?keller** beginnt mit Ausrüstung davor und hat eigene Spielstände. Der Schlüssel zum Brunnenhaus ist noch nirgends zu finden. Stimmen fehlen, alles Gesprochene steht als Untertitel da
+- Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern. Ist sie sauber, schickt er einen in den Keller; der ist zur Hälfte gebaut und endet an einer vernagelten Tür. Wer nur den Keller ausprobieren will: **https://popesick.github.io/deus-tecum/?keller** beginnt mit Ausrüstung davor und hat eigene Spielstände. Der Schlüssel zum Brunnenhaus ist noch nirgends zu finden. Stimmen gibt es erst für einzelne Sätze, alles Gesprochene steht als Untertitel da
 - Wer einen Fehler findet: Ein Bildschirmfoto mit eingeschalteter Anzeige (`F`: Bildrate, Auflösung, Grafikkarte) hilft beim Suchen
 - Es wird gekämpft, und es fließt Blut
 
 **Stand:** Stimmung, Kampf, die Flucht in die innere Burg, Räume in drei Stockwerken, der Kampf um den Söller, Dialoge als Untertitel, Ausdauer, Gepäck, Waffen und Rüstung, Karte, Aufstieg und Speichern stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
 
+- **Titelbild und Vorspann:** Ein Menü mit neuem Spiel, Fortsetzen, Optionen und Steuerung. Ein neues Spiel beginnt mit Kapitel 1 in fünfzehn Bildern: Kastl reitet durch die leere Stadt zur Burg, bis vor dem Tor das Pulver hochgeht. Klicken holt das nächste Bild, gedrückt halten überspringt den Vorspann
+- **Musik:** Am Anfang gibt es nur den Wind. Erst wenn die Musikanten im großen Hof verstummt sind, setzt die Hintergrundmusik ein; vier ruhige Stücke wechseln sich ab, und kommt ein Toter nah heran, übernimmt die Kampfmusik. Musik und Geräusche haben eigene Regler
 - **Stimmung:** Abenddämmerung mit Nebel, Fackeln und Feuerkörbe, das vernagelte Tor mit Leiter und Krater, Tannengirlanden und Rautenbanner für die Hochzeit, ein erleuchtetes Fenster in der inneren Burg
 - **Kampf:** Beim Treffer stockt die Welt für einen Augenblick, die Klinge sitzt in der Wunde und wird herausgerissen. Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Brot gegen tiefe Wunden. Der Bogen arbeitet wie die Axt: Je weiter die Sehne gezogen ist, desto schneller, weiter und stärker fliegt der Pfeil; wer zu lange hält, dem zittert der Arm. Pfeile lassen sich wieder einsammeln
 - **Leben, Ausdauer, Aufstieg:** Vier starke oder acht leichte Schläge brauchen am Anfang die ganze Ausdauer auf. Rennen kostet je Meter, abhängig von der Last: im Festgewand reicht es für 250 Meter, mit Waffen und Gepäck für weniger. Wer Tote erlöst und Neues entdeckt, sammelt Seelenheil und steigt auf; jede Stufe gibt mehr Leben, Ausdauer und Tragkraft und kostet ein Fünftel mehr als die vorige (100, 120, 144 und so weiter). Alle Werte stehen oben in `js/held.js`
@@ -30,11 +34,11 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
 - **Bewohner:** Auf der Wiese, im Burggraben und im Innenhof sind Tote mit sich beschäftigt: Sie stehen herum, schlurfen, knien, scharren an Türen. Sie bemerken einen erst aus der Nähe oder wenn es laut wird
 - **Räume:** Flur, Georgskapelle, Dürnitz mit der gedeckten Hochzeitstafel, Anrichte, Speisekammer und Hofküche; über die innere Treppe Rittersaal, Weißer Saal mit Brautkleid und Geschenken, Flez, Söllerstube, Vorraum und der Söller mit Blick auf die Stadt. Die Tür vom Rittersaal zur Laube ist von innen verriegelt und wird, einmal geöffnet, zur Abkürzung in den Hof
-- **Mittelgeschoss:** Von der inneren Treppe führt ein Gang zur Empore der Kapelle mit der Orgel, die sich noch spielen lässt, und in den Tanzsaal, in dem noch drei Paare tanzen. Dahinter Diele, Silberkammer, Gewandkammer, Nähstube und das Frauenzimmer über der Küche
+- **Mittelgeschoss:** Von der inneren Treppe führt ein Gang zur Empore der Kapelle mit der Orgel, die sich noch spielen lässt (wer unten betet, hört das allerdings), und in den Tanzsaal, in dem noch drei Paare tanzen. Dahinter Diele, Silberkammer, Gewandkammer, Nähstube und das Frauenzimmer über der Küche
 - **Osten des Fürstenbaus:** in jedem Stockwerk zwei große Räume mehr: Rüstraum und Gesindestube, Trinkstube und Gästesaal, Audienzsaal mit Thron und die Kemenate der Herzogin
 - **Fürstenbau und Narrentreppe:** Westlich der inneren Treppe liegen Hofstube, Kanzlei und ein Schlafzimmer übereinander, dahinter ein Gewölbe und zwei bemalte Kabinette. Vom Gewölbe führt die Narrentreppe durch alle Stockwerke, ringsum bemalt mit lebensgroßen Figuren der Commedia dell’arte
 - **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
-- **Der Keller:** Die Herzogin wartet im Gewölbe hinter der Hofstube und schließt auf. Eine Wendeltreppe führt hinunter in den Weinkeller mit seinen Lagerfässern, daneben liegt das Archiv, in dem der Schreiber noch an seinem Tisch sitzt und sich fünf Schriftstücke lesen lassen. Manche Tote tragen ein Pulverfass auf dem Rücken: Kommt man ihnen zu nah, brennt die Lunte, und nach zweieinhalb Sekunden kracht es. Ein Pfeil lässt das Fass sofort hochgehen, ein Stoß schafft Abstand, und wer es geschickt anstellt, räumt mit einem Knall die halbe Gesellschaft ab. Hinter dem größten Fass beginnt ein vergessener Gang, und jemand hat dort Warnschilder aufgehängt, die man ernst nehmen sollte
+- **Der Keller:** Wer dem Herzog meldet, dass die Burg sauber ist, erfährt erst da, dass es einen Keller gibt. Die Herzogin nimmt Kastl an der Söllertür beiseite und gibt ihm Schlüssel und Laterne, aufsperren muss er im Gewölbe hinter der Hofstube selbst. Eine Wendeltreppe führt hinunter in den Weinkeller mit seinen Lagerfässern, daneben liegt das Archiv, in dem der Schreiber noch an seinem Tisch sitzt und sich fünf Schriftstücke lesen lassen. Manche Tote tragen ein Pulverfass auf dem Rücken: Kommt man ihnen zu nah, brennt die Lunte, und nach zweieinhalb Sekunden kracht es. Ein Pfeil lässt das Fass sofort hochgehen, ein Stoß schafft Abstand, und wer es geschickt anstellt, räumt mit einem Knall die halbe Gesellschaft ab. Hinter dem größten Fass beginnt ein vergessener Gang, und jemand hat dort Warnschilder aufgehängt, die man ernst nehmen sollte
 - **Als Nächstes:** Stimmen zu den Untertiteln, die Büchsenwerkstatt hinter der vernagelten Tür und die Gebiete vor dem Fallgitter
 
 Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, der ganze Keller, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau und im Mittelgeschoss. Auf den Plänen reicht der Weiße Saal durch beide Obergeschosse, hier liegt der Tanzsaal darunter.
@@ -57,14 +61,14 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 | 1, 2, 4, 5 | Axt, Bogen, Schwert, Hellebarde; Q oder Mausrad: die nächste |
 | X | links Schild oder zweite Axt |
 | 3, 6 | essen, Wein trinken |
-| V | Vollbild an und aus, auch mit dem Knopf oben rechts |
+| V | Vollbild an und aus, auch in den Optionen |
 | K | Karte; Mausrad oder zwei Finger vergrößern, ziehen verschiebt |
 | I oder Tab | Gepäck, Werte, Ablegen, Speichern und Laden; das Spiel steht so lange |
 | U | Untertitel aus und wieder an |
-| M | Ton aus und wieder an |
+| M | Musik und Geräusche aus und wieder an |
 | F | Bildrate, Auflösung und Grafikkarte zeigen |
 
-Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Oben rechts lassen sich Lautstärke und Qualität einstellen.
+Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Lautstärken, Untertitel, Vollbild und Grafikqualität stehen in den Optionen, im Titelmenü und im Gepäck.
 
 Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft Essen, das man einsteckt und mit `3` isst: Brot auf den Wandbrettern des Wehrgangs, in der Burg auch Braten und Bier von den Tischen. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Gleich dahinter ist rechts das Seil festgemacht: Ein Hieb darauf oder `E`, und das Gitter stürzt herab. In die Räume kommt man vom Innenhof aus durch die Hoftür unter der Laube. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof, `?keller` vor der Kellertür. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
 
@@ -124,7 +128,10 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/feuer.js` | Fackeln und Feuerkörbe, Flammen und Funkenflug |
 | `js/karte.js` | die Karte: was schon aufgedeckt ist, Kartengrund, Stockwerke, Schlösser und Schlüssel |
 | `js/leiter.js` | was `E` gerade tut, und der Aufstieg über die Leiter |
-| `js/vollbild.js` | Vollbild mit Knopf und Taste, und was Escape darin tut |
+| `js/titel.js` | Titelbild mit Menü, Optionen, Steuerung, Rückfragen und Leistungstest |
+| `js/vorspann.js`, `vorspann/` | Kapitel 1 als Bilderfolge: Reihenfolge, Text, Bewegung, Hufschlag und Knall |
+| `js/musik.js`, `musik/` | welches Stück wann läuft, Übergänge, Einsatzstellen der Kampfmusik, Lautstärken |
+| `js/vollbild.js` | Vollbild mit Schalter und Taste, und was Escape darin tut |
 | `js/hand.js`, `form.js` | Hand, Ärmel und Axt; weiche Körper aus Abstandsfunktionen |
 | `js/kampf.js`, `schlag.js` | die Regeln: Schaden, Kraft, Decken, Parade; und wie sich die Hände mit den Äxten bewegen |
 | `js/held.js` | Leben, Ausdauer, Last, Gepäck, Seelenheil und Stufen: alle Stellschrauben und Regeln |
@@ -179,7 +186,11 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
 - `test/raeume.mjs`: die Toten in den Räumen: Verteilung beim Durchgehen, Aufstehen von der Bank, Erschlagene an der Tafel, die verriegelte Tür
 - `test/hand.mjs`: Handgelenk und Griff bei jeder Waffe und in jedem Hieb, ohne Browser
-- `test/vollbild.mjs`: Vollbild mit Knopf und Taste, Maus und Pause dabei
+- `test/titel.mjs [Ordner]`: Menü, Rückfragen, Optionen, Leistungstest und Vorspann mit Maus und Tasten; `TEIL=1` oder `2` nimmt nur eine Hälfte
+- `test/musik.mjs`: welche Musik in welcher Lage läuft, mit schnell vorgestellter Uhr
+- `test/schluessel.mjs [Ordner]`: vom Bericht beim Herzog bis zur offenen Kellertür, und auf dem Söller bewegt nur den Mund, wer spricht
+- `test/orgel.mjs`: die Orgel weckt die Betenden, und sie finden herauf
+- `test/vollbild.mjs`: Vollbild mit Schalter und Taste, Maus und Pause dabei
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, steht keine fremde Mauer in einem Raum, und wird überall das Geschoss gezeichnet, in dem man gerade ist?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand

@@ -1,6 +1,6 @@
 # Quellen
 
-Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Waffen, Rüstung, Karte, Bewegungen sowie Wind, Tropfen, Feuergeräusch, Knall, Lunte, Schellen, Orgel und Hall sind für dieses Spiel und seine Vorgänger „Bergstadt“ und „Burg Trausnitz“ entstanden. Fremd sind:
+Bauteile, Shader, Licht, Flammen, Bäume, Schmuck, Hand, Gewand, Waffen, Rüstung, Karte, Bewegungen sowie Wind, Tropfen, Feuergeräusch, Hufschlag, Knall, Lunte, Schellen, Orgel und Hall sind für dieses Spiel und seine Vorgänger „Bergstadt“ und „Burg Trausnitz“ entstanden. Fremd sind:
 
 ## Die Burg
 
@@ -22,6 +22,10 @@ Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunn
 | Herzog, Hof und Leibwache: Grundkörper, Skelett, Gewichte, Formregler und Hautfotos `middleage_lightskinned_male`, `middleage_lightskinned_female`, `young_lightskinned_male`, `young_lightskinned_female`; Kleidung, Rüstung und Haare sind eigene Arbeit (`werkzeuge/menschen.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Gemalte Figuren der Narrentreppe: Grundkörper und Skelett; Haltung, Kostüme und Malweise sind eigene Arbeit (`werkzeuge/malerei.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Stimmen von Kastl, Ludwig, Amalia und der Wache (`stimmen/`) | für dieses Spiel vom Autor eingesprochen, bearbeitet mit `werkzeuge/stimmen.mjs` | eigene Aufnahme |
+| Titellied, vier ruhige Stücke und zwei Kampfstücke (`musik/`) | vom Autor dieses Spiels mit [Suno](https://suno.com) erzeugt | eigenes Material |
+| Titelbild und fünfzehn Bilder des Vorspanns (`vorspann/`) | vom Autor dieses Spiels mit KI erzeugt | eigenes Material |
+| Wieherndes Pferd (`vorspann/wiehern.mp3`) | [Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg) von Hü, entrauscht | gemeinfrei |
+| Schrift der Menüs: Grenze Gotisch (`schrift/`) | [Omnibus-Type](https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL Open Font License 1.1, siehe `schrift/OFL.txt` |
 | Stimme des Zombies; Luftzug der Axt | [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) und [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) von artisticdude | CC0 |
 | Schritte auf Stein, schleifender Fuß | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) von Fantozzi | CC0 |
 | Stiefel, Aufprall, Gürtelschnalle | [Fantasy Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) von Vehicle | CC0 |

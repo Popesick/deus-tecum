@@ -1,6 +1,25 @@
 // Was im Spiel gesprochen wird. Die Kennungen und Texte stammen aus dem Dialogbuch (Kapitel 1 bis 5); so heißen später auch die Tondateien.
 // Kastl spricht ohne Namen, bei allen anderen steht er davor. Wache heißt: die erste, die noch steht. Wann welche Zeile kommt, sagt js/geschichte.js.
 export const WORTE = {
+  // Kapitel 1: der Ritt durch die leere Stadt. Kommt im Vorspann, js/vorspann.js
+  K1_REI_01: 'Landshut, Rosalinde! Acht Tage lang Essen. Für uns beide.',
+  K1_REI_02: 'Du bekommst Hafer. Ich bekomme alles andere.',
+  K1_REI_03: 'Das Tor steht offen. Keine Wache. Sehr gastfreundlich.',
+  K1_REI_04: 'Grüß Gott! Moosburg ist da!',
+  K1_REI_05: 'Fahnen, Girlanden, Tannengrün. Nur die Leute haben sie vergessen.',
+  K1_REI_06: 'Gedeckt, und niemand sitzt. Das ist doch kein Zustand.',
+  K1_REI_07: 'Teller, Becher, Löffel. Das Essen kommt wohl noch.',
+  K1_REI_08: 'Rotwein. Hoffe ich.',
+  K1_REI_09: 'Da hatte es jemand eilig, herauszukommen. Oder hinein.',
+  K1_REI_10: 'Ein Karren, quer vor der Kirche. So etwas stellt man doch woanders ab.',
+  K1_REI_11: 'Was hast du denn, Rosalinde? Da ist doch nichts.',
+  K1_REI_12: 'Die sind bestimmt alle schon oben auf der Burg. Und fangen ohne mich an!',
+  K1_EXP_01: 'Da stand etwas auf dem Schild. Egal.',
+  K1_EXP_02: 'Noch ein Schild. Bestimmt der Weg zum Festsaal.',
+  K1_EXP_03: 'Was heißt denn Umk...',
+  K1_EXP_04: 'Rosalinde?',
+  K1_EXP_05: 'Lauf nur. Ich gehe zu Fuß.',
+  K1_EXP_06: 'Zurück geht es also nicht.',
   // Der erste Gast auf dem Wehrgang
   WG_ANK_01: 'Eine Leiter. Neben einem vernagelten Tor. Das nenn ich mal Gastfreundschaft. Typisch Landshut.',
   WG_ANK_02: 'Moosburg entbietet seinen Gruß! Ist noch etwas vom Braten da?',
@@ -175,8 +194,8 @@ export const WORTE = {
   K4_SAU_05: 'Die Hälfte. Das ist bei jeder Arbeit der schönere Teil.',
   K4_SAU_06: 'Fertig. Bis auf den Keller. Es ist immer der Keller.',
   K4_SAU_07: 'Hier war ich schon. Da war mehr los.',
-  // Die Herzogin an der Kellertür
-  K4_SCH_01: ['Amalia', 'Diese Treppe führt in den Keller. Mein Mann weiß nicht, dass ich einen Schlüssel habe.'],
+  // Die Herzogin nimmt Kastl an der Söllertür beiseite
+  K4_SCH_01: ['Amalia', 'Auf ein Wort. Das ist der Schlüssel zum Keller. Mein Mann weiß nicht, dass ich einen habe.'],
   K4_SCH_02: 'Was ist da unten?',
   K4_SCH_03: ['Amalia', 'Wein. Papier. Und einiges, was man Euch nicht gesagt hat.'],
   K4_SCH_04: 'Wein ist ein Anfang.',
@@ -211,7 +230,7 @@ export const WORTE = {
   K5_GAN_04: 'Letzte Warnung. Darunter: Allerletzte Warnung. Der Mann hat Zeit.',
 };
 
-/* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller, Wein und Rüstraum */
+/* Zeilen, die nicht im Dialogbuch stehen, sondern für das Spiel dazugeschrieben sind: der Kampf vor dem Söller, Wein, Rüstraum und Orgel */
 export const EIGENE = {
   N_KAM_01: ['Eine Stimme', 'Haltet die Tür! Nicht zurückweichen!'],
   N_KAM_02: 'Da kämpft jemand. Und zwar jemand, der reden kann.',
@@ -228,7 +247,9 @@ export const EIGENE = {
   N_RUE_03: 'Zwei Meter Abstand. So lässt sich feiern.',
   N_RUE_04: 'Von wessen Großvater die wohl ist. Aber darin kann man noch laufen.',
   N_RUE_05: 'Dreißig Stück. Da hat jemand mit schlechten Schützen gerechnet.',
+  N_SAU_01: 'Fertig. Das melde ich dem Herzog. Vielleicht sind noch Walnüsse da.',
   N_ORG_01: 'Ich glaube, ich bleibe lieber bei Schwert und Axt.',
+  N_ORG_02: 'Das Publikum kommt herauf. Das ist selten ein gutes Zeichen.',
   N_ANK_10: ['Amalia', 'Drei Walnüsse. Wir waren zu neunt.'],
 };
 Object.assign(WORTE, EIGENE);

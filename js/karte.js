@@ -17,7 +17,7 @@ const NAMEN = [['Äußeres Tor', ...mitte(TORE[0]), 9], ['Wehrgang', 74, 138.5, 
 const SCHLOESSER = [
   { n: 'brunnen', x: TUER.x, z: TUER.z, y: TUER.y, zeichen: k => TUER.auf > .3 || TUER.soll ? null : k.schluessel() ? 'schluessel' : 'schloss' },
   { n: 'laube', x: RIEGEL.mitte[0], z: RIEGEL.mitte[1], y: RIEGEL.y, zeichen: () => RIEGEL.zu ? 'balken' : null },
-  { n: 'keller', x: KELLERTUER.mitte[0], z: KELLERTUER.mitte[1], y: KELLERTUER.y, zeichen: () => KELLERTUER.zu ? 'schloss' : null, weit: 4 },
+  { n: 'keller', x: KELLERTUER.mitte[0], z: KELLERTUER.mitte[1], y: KELLERTUER.y, zeichen: k => !KELLERTUER.zu ? null : k.schluessel('keller') ? 'schluessel' : 'schloss', weit: 4 },
   { n: 'tor', x: mitte(TORE[0])[0], z: mitte(TORE[0])[1], y: 4.4, zeichen: () => 'nagel', weit: 14 },
   { n: 'gitter', x: GITTER.x, z: GITTER.z, y: GITTER.y, zeichen: () => GITTER.los ? 'gitter' : null }];
 const SAGT = { schloss: 'abgeschlossen', schluessel: 'Schlüssel dabei', balken: 'von innen verriegelt', nagel: 'vernagelt', gitter: 'Gitter unten' };
@@ -25,7 +25,7 @@ const roh = (f, x, z) => { const F = D.F, u = klemm((x - F.x0) / F.s, 0, F.nx - 
 const abstand = (x, z) => roh(D.abstand, x, z) / 255 * 6 - 1;
 
 export class Karte {
-  /* spiel: { ich, gesehen, orte, raum(), schluessel(), letzte() } */
+  /* spiel: { ich, gesehen, orte, raum(), schluessel(wozu), letzte() } */
   constructor(spiel) { Object.assign(this, spiel); this.zellen = new Uint8Array(NX * NZ); this.merk = new Set(); this.uhr = 0; this.stock = 0; this.sicht = []; this.finger = new Map(); this.offen = false; this.hoeren(); }
   /* ---- Aufdecken ---- */
   schritt(dt) { if ((this.uhr -= dt) > 0) return; this.uhr = .4; const I = this.ich; if (I.aus >= 0) return; this.decke(I.x, I.z, this.raum() ? 4 : 27); for (const s of SCHLOESSER) if (!this.merk.has(s.n) && Math.abs(s.y - I.y) < 3.2 && Math.hypot(s.x - I.x, s.z - I.z) < (s.weit || 7)) this.merk.add(s.n); }
