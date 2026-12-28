@@ -349,10 +349,12 @@ void stoff(){float a=vE.z;vec3 V=normalize(cameraPosition-vP);
  else{vec4 g=R3(vec3(vU.x*34.,vU.y*2.2,.3)),k=R3(vec3(vU.x*110.,vU.y*5.,.7)),m=R3(vec3(vU*9.,.2));float ma=g.r*.6+k.g*.4;farbe=mix(vec3(.165,.100,.050),vec3(.345,.235,.125),smoothstep(.25,.75,ma));farbe*=mix(.75,1.1,m.r);farbe=mix(farbe,vec3(.060,.036,.022),smoothstep(.10,.0,abs(vU.y+.01))*.55+smoothstep(.6,.85,m.g)*.35);N=beule(N0,(k.r-.5)*.0005+(g.b-.5)*.0006,1.);rau=mix(.62,.42,smoothstep(.12,.0,abs(vU.y)));ao=vD.y;}
 }`,
   schmuck: `
-// Festschmuck. vE.z: 0,1 Tannennadel, 0,3 Band, 0,5 Banner mit Rauten
+// Festschmuck. vE.z: 0,1 Tannennadel, 0,3 Band, 0,42 beschriebenes Blatt (vU von oben links), 0,5 Banner mit Rauten
 void stoff(){vec4 g=R3(vP*1.3),k=R3(vP*7.);if(vE.z<.2){farbe=mix(vec3(.016,.034,.016),vec3(.050,.080,.030),vD.x*.7+vD.w*.3)*mix(.6,1.25,vD.w);durch=.25;rau=.55;ao=mix(.25,1.,vD.x);return;}
  const vec3 BL=vec3(.030,.085,.25),WS=vec3(.56,.53,.46);vec2 f=vU*620.;float fern=klemm(1.4-length(fwidth(f))),ge=sin(f.x)*sin(f.y);
  if(vE.z<.4){farbe=mix(WS,BL,vE.y)*mix(.75,1.1,k.r);durch=.35;rau=.6;farbe*=1.+ge*.12*fern;return;}
+ if(vE.z<.45){vec2 u=vU;float ra2=min(min(u.x,1.-u.x)*.7,min(u.y,1.-u.y));farbe=mix(vec3(.50,.41,.26),vec3(.62,.54,.38),k.r)*mix(.62,1.,smoothstep(.0,.05,ra2+(k.g-.5)*.03));float Z=u.y*15.,z=floor(Z),y=fract(Z)-.5,x=u.x*62.,w=fract(sin(floor(u.x*11.+z*3.7)*12.99+z*78.2)*43758.5),kopf=step(z,1.5)*step(.5,z),da=step(.10,u.x)*step(u.x,z>1.5?.70+.18*fract(z*.37):.88)*step(1.5,z)*step(z,13.5)*step(.13,w)+kopf*step(.18,u.x)*step(u.x,.82);
+  float s=smoothstep(.17,.07,abs(y+.16*sin(x*6.2832*.5+w*9.)*sin(x*1.7+z)))+step(.78,w)*smoothstep(.09,.04,abs(fract(x*.5)-.5))*step(abs(y+.12),.42);farbe=mix(farbe,vec3(.045,.030,.022),klemm(s)*da*(1.-smoothstep(.0,.045,length(fwidth(u)))*.4)*.85);rau=.8;durch=.2;return;}
  float b=1.05;vec2 r=vec2(vU.x/.262,vU.y/.46);vec2 q=vec2(r.x+r.y,r.x-r.y);vec2 z=floor(q),e=fract(q);float blau=mod(z.x+z.y,2.);farbe=mix(WS,BL,blau);float naht=min(min(e.x,1.-e.x),min(e.y,1.-e.y));farbe*=mix(.72,1.,smoothstep(.0,.03,naht));
  float rand=min(vD.x,1.-vD.x)*b;float bor=smoothstep(.062,.056,rand);farbe=mix(farbe,vec3(.34,.20,.055)*(.8+.4*sin(vU.y*160.)*fern),bor);farbe*=mix(.70,1.08,g.r)*(1.+ge*.14*fern);
  float nass=smoothstep(.35,.95,vE.x+(g.g-.5)*.7);farbe*=mix(1.,.50,nass);farbe=mix(farbe,vec3(.050,.040,.030),smoothstep(.72,1.05,vE.x+(k.g-.5)*.4)*.6);N=beule(N0,(k.r-.5)*.006+(g.b-.5)*.03,1.);rau=mix(.85,.55,nass);durch=.22;}`,

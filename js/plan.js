@@ -165,7 +165,7 @@ export const FUNDE = [{ art: 'bogen', gang: [1, 24.7] }, { art: 'essen', gang: [
 /* Was sich lesen lässt: wo es liegt (Raum und Stelle, oder das Fundstück daneben), was E anbietet und welche Zeile Kastl dazu sagt */
 export const ZETTEL = [{ fund: 1, sagt: 'WG_ERK_08', text: 'Speisenliste lesen' }, { raum: 'flur', s: 14.32, q: -3.64, sagt: 'K3_DUE_07', text: 'Sitzliste lesen' }, { raum: 'stube', s: 39.75, q: -14.5, sagt: 'K3_FUE_03', text: 'Notiz des Arztes lesen', weit: 1.9 }, { raum: 'kanzlei', s: -15.6, q: -2.75, sagt: 'K3_FUE_05', text: 'Rechnung lesen', weit: 1.9 }];
 /* Der Schöpfeimer neben der Tür zum Brunnenhaus: Stelle an der Hauswand, Abstand davon, Halbmesser, Höhe */
-export const EIMER = { s: .38, q: .34, r: .17, h: .31 };
+export const EIMER = { s: .30, q: .46, r: .20, h: .35 };
 export const BRETT = { h: .98, tief: .24, lang: .66 };
 
 /* Auftritte der Hochzeitsgäste. ab: so viele Meter auf dem Wehrgang vom Tor her, axt: sobald man so viele Äxte hat. gang: Mauerstück, Meter, quer; ort: Karte (Osten, Norden, Höhe). gleich: läuft sofort los */
