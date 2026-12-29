@@ -86,7 +86,7 @@ export class Geschichte {
   get rest() { return this.gebiete().filter(g => !g.zu && !g.tief && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot)); }
   get verraten() { return this.beauftragt || this.rest.length < LETZTE; }
   /* Die letzten in jedem Gebiet und wo sie gerade sind. Damit niemand hundert Winkel absuchen muss, stehen sie auf der Karte und im Gepäck */
-  letzte() { return !this.verraten ? [] : this.gebiete().filter(g => g.uebrig && g.uebrig <= WENIGE && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot).map(p => { const z = p.z?.lebt ? p.z : null, o = z ? z.o : p.o, y = z ? z.yo : p.o.y; return { gebiet: g.n, x: o.x, z: o.z, y, raum: imRaum(o.x, -o.z, y + .3)?.n || (z ? null : p.raum) || null }; })); }
+  letzte() { return !this.verraten && !this.alleZeigen ? [] : this.gebiete().filter(g => g.uebrig && (this.alleZeigen || g.uebrig <= WENIGE) && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot).map(p => { const z = p.z?.lebt ? p.z : null, o = z ? z.o : p.o, y = z ? z.yo : p.o.y; return { gebiet: g.n, x: o.x, z: o.z, y, raum: imRaum(o.x, -o.z, y + .3)?.n || (z ? null : p.raum) || null }; })); }
   lage() {
     const I = this.ich, M = this.meute(), S = this.sprecher, L = M.soeller, B = M.bewohner, g = this, raum = imRaum(I.x, -I.z, I.y + .3)?.n || null, H = L.lage;
     const wach = M.lebend.filter(z => !z.lauert && !z.ziel && !z.gegner && Math.abs(z.yo - I.y) < 2.6).map(z => [z, weit(z.o, I)]).sort((a, b) => a[1] - b[1]), nah = wach[0]?.[1] ?? 99, front = z => (-Math.sin(I.dreh) * (z.x - I.x) - Math.cos(I.dreh) * (z.z - I.z)) / (weit(z, I) || 1);
