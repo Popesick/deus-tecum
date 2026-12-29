@@ -4,7 +4,7 @@ import { PI, HIMMEL, DUNST, LICHT, INNEN } from './glsl.js';
 import { OHNE_SONNE, LAMPEN } from './stimmung.js';
 
 export const U = {}; // gemeinsame Uniforms, von allen Materialien geteilt
-export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 44; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
+export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 48; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
 
 const BREIT = `#define SONNE_BREITE ${SONNE_BREITE}.
 #define SONNE_TIEFE ${SONNE_TIEFE}.
@@ -484,7 +484,7 @@ void stoff(){ vec4 g=R3(vP*.085),m=R3(vP*.6),k=R3(vP*3.1);px2=dFdx(vU);py2=dFdy(
  float al=smoothstep(.45,.80,g.b*.6+m.b*.4);c=mix(c,grund*mix(.9,1.1,m.g),.07+al*.26);c*=mix(.80,1.10,m.r)*mix(.90,1.07,k.b);float lo=m.g*.50+k.r*.22+g.a*.28-(art==2?.11:.035)-fig*.07,ab=smoothstep(.655,.668,lo);c=mix(c,c*.62,smoothstep(.640,.655,lo)*(1.-ab)*.6);c=mix(c,vec3(.50,.46,.38)*mix(.75,1.1,k.g),ab);c*=mix(1.,.90,smoothstep(.55,.8,R3(vec3(vP.x*1.7,vP.y*.13,vP.z*1.7)).r));
  farbe=c;vec4 n=texture(tN,vU*.5);N=normalize(tbn(N0,vU)*vec3((n.xy*2.-1.)*mix(.22,.55,max(al*.5,ab)),1.));if(dot(N,N0)<0.)N=N0;rau=.84;}`,
   raum: `
-// Alles im Inneren der Burg, was nicht Putz, Stein oder Balken ist. vE.z wählt: 0 Platten, .1 Sechseckfliesen, .2 Ziegelplatten, .3 Dielen, .4 Leinen, .45 Schrift, .5 schwarzes Tuch, .6 Samt mit Goldmuster, .635 Wandteppich, .7 Zinn, .75 Altartafel, .8 Gold, .85 Bildnis, .9 Brot, .92 Braten, .95 Wachs, 1 Glasur. vE.y tönt. Muster in Metern
+// Alles im Inneren der Burg, was nicht Putz, Stein oder Balken ist. vE.z wählt: 0 Platten, .1 Sechseckfliesen, .2 Ziegelplatten, .3 Dielen, .4 Leinen, .45 Schrift, .5 schwarzes Tuch, .6 Samt mit Goldmuster, .635 Wandteppich, .7 Zinn, .75 Altartafel, .8 Gold, .85 Bildnis, .9 Brot, .92 Braten, .95 Wachs, .97 Eis, 1 Glasur. vE.y tönt. Muster in Metern
 float kreisR(vec2 p,float r,float b){return smoothstep(b+.012,b,abs(length(p)-r));}
 float figur(vec2 p,out float kopf){kopf=smoothstep(.062,.055,length((p-vec2(0.,.78))*vec2(1.12,.88)));float br=mix(.20,.105,smoothstep(.05,.68,p.y))+.02*sin(p.y*23.);return smoothstep(br+.012,br,abs(p.x))*step(p.y,.69)*step(.0,p.y);}
 void stoff(){float a=vE.z,t=vE.y;vec4 g=R3(vP*.13),m=R3(vP*.71),k=R3(vP*3.3),f=R3(vP*11.3);float px=max(length(dFdx(vU)),length(dFdy(vU))),nahe=1.-smoothstep(.012,.06,px);ao=mix(.6,1.,vD.y);
@@ -524,6 +524,7 @@ void stoff(){float a=vE.z,t=vE.y;vec4 g=R3(vP*.13),m=R3(vP*.71),k=R3(vP*3.3),f=R
   float ri=smoothstep(.40,.44,k.b)*.12+smoothstep(.03,.0,abs(f.g-.5))*.35;farbe=c*mix(1.,.62,ri)*mix(.55,1.05,m.g);rau=mix(.24,.45,k.r);N=beule(N0,k.r*.002,1.);return;}
  if(a<.91){farbe=t>.9?mix(vec3(.62,.43,.13),vec3(.72,.54,.20),k.r):mix(vec3(.27,.125,.045),vec3(.46,.27,.115),smoothstep(.3,.7,k.r)*.7+t*.3);if(t<.9)farbe=mix(farbe,vec3(.62,.54,.42),smoothstep(.58,.75,f.g)*max(N0.y,0.)*.45);rau=.75;N=beule(N0,(k.r-.5)*.012,1.);return;}
  if(a<.935){farbe=mix(vec3(.235,.075,.025),vec3(.40,.165,.055),k.r)*mix(.6,1.15,m.g);farbe=mix(farbe,vec3(.06,.022,.012),smoothstep(.6,.8,f.r)*.6);rau=mix(.22,.42,k.g);N=beule(N0,(f.r-.5)*.004+(k.r-.5)*.010,1.);return;}
+ if(a>.96&&a<.98){vec2 z=fract(vec2(dot(vP,vec3(2.3,.9,1.7))+(m.g-.5)*1.5,dot(vP,vec3(-1.3,2.1,2.6))+(m.b-.5)*1.7)*1.4)-.5;float ri=max(smoothstep(.035,.0,abs(z.x))*step(.5,k.r),smoothstep(.03,.0,abs(z.y))*step(.52,k.b)),bl=smoothstep(.62,.8,f.r)*smoothstep(.35,.7,m.r);farbe=mix(vec3(.20,.33,.40),vec3(.42,.58,.65),m.r*.6+k.r*.4)*mix(.6,1.1,g.g*.7+f.g*.3);farbe=mix(farbe,vec3(.72,.80,.84),clamp(ri*.45+bl*.4+vD.x*.35,0.,1.));rau=mix(.10,.42,smoothstep(.40,.70,k.b));durch=.25;N=beule(N0,(k.r-.5)*.010+(m.g-.5)*.02,1.);return;} // Eis: trüb, mit weißen Sprüngen
  if(a<.98){farbe=mix(vec3(.60,.49,.31),vec3(.70,.60,.42),k.r);rau=.42;durch=.3;glut=vec3(1.,.40,.11)*pow(vD.x,2.)*step(.5,t)*1.1*uLatF[1].y;return;}
  vec3 c=t<.26?vec3(.035,.105,.045):t<.5?vec3(.155,.085,.038):t<.77?vec3(.225,.215,.195):t<.9?vec3(.13,.16,.035):vec3(.27,.035,.022);farbe=c*mix(.6,1.25,m.r)*mix(.75,1.15,k.g);rau=mix(.12,.30,k.r);N=beule(N0,(m.g-.5)*.010+(k.g-.5)*.003,1.);}`,
   fern: `

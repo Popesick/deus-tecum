@@ -17,14 +17,16 @@ export const FADEN = { raum: 'stollen', s: -2.35, h: .24, laerm: 16, ort: ort('s
 /* Der Springteufel: Kasten in der Wand, davor eine lose Platte im Boden */
 export const TEUFEL = { raum: 'stollen2', s: 3.7, h: 1.36, platte: .42, schaden: .07, aus: .72, ort: ort('stollen2', 3.7, -.70, 1.36) };
 /* Die Laterne am Gürtel, ein Geschenk der Herzogin: Sie leuchtet nur im Keller. Zwischen all dem Papier hält er sie auf Abstand */
-export const LATERNE = { hell: 3.5, archiv: 1.4, h: 1.02 };
+export const LATERNE = { hell: 3.5, archiv: 1.4, h: 1.02 }; const PAPIER = new Set(['archiv', 'akten']);
+/* Von hier aus hört man, wie hinter der vernagelten Tür gehämmert wird. Und die vier Gänge, die im Kreis führen */
+const HOERT = new Set(['stollen2', 'irr1', 'eiskeller']), RING = new Set(['irr1', 'irr2', 'irr3', 'irr4']);
 export const ROLLT = 2.7; // so viele Sekunden braucht das Fass
 const PROBE = ort('vorrat', -12.05, -8.72, .8), ENDE = ort('stollen2', 11.35, 0, 1.2), WACHT = { ...ort('gewoelbe', -24.65, -4.6), dreh: 0 }; { const p = ort('gewoelbe', -24.65, -7); WACHT.dreh = Math.atan2(WACHT.x - p.x, WACHT.z - p.z); }
 
 export class Keller {
   /* spiel: { ich, meute(), klang(), tropfen(), sagt(ids, o), melde(was, d), hinweis(text), trifft(k, r), rempelt(k, r), neuesLicht(x, z, r), merkt(), schluessel() } */
   constructor(spiel) { Object.assign(this, spiel); this.pulver = new Pulver(spiel); this.neu(); this.blatt = []; this.fass = []; this.faden = []; this.feder = []; this.kopf = []; this.klappe = []; this.war = ''; this.schlag = 1; }
-  neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; this.fragt = 0; Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); this.pulver?.neu(); }
+  neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; this.fragt = 0; this.runde = []; this.imKreis = false; /* einmal im Kreis gelaufen */ Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); this.pulver?.neu(); }
 
   /* ---- Bauen ---- teil(Netz, zone) baut ein Netz ins Bild und gibt seine Teile zurück */
   laden(szene, teil) {
@@ -34,7 +36,7 @@ export class Keller {
   zeig(l, an) { for (const m of l) if (m.userData.an !== an) m.userData.an = m.visible = an; }
   /* Vor jedem Bild. sicht: Ist der Keller gerade zu sehen? */
   stellen(dt, sicht) {
-    { const I = this.ich, u = U.uIch.value, c = Math.cos(I.dreh), s = Math.sin(I.dreh), an = !KELLERTUER.zu && imKeller(I.x, -I.z, I.y + .1), soll = an ? (imRaum(I.x, -I.z, I.y + .3)?.n === 'archiv' ? LATERNE.archiv : LATERNE.hell) * sanft(5.3, 4.1, I.y) : 0, t = U.uZeit.value; this.hell = (this.hell ?? soll) + (soll - (this.hell ?? soll)) * (dt ? 1 - Math.exp(-dt * 2.2) : 1); u.set(I.x - c * .20 - s * .24, I.y + LATERNE.h, I.z + s * .20 - c * .24, this.hell < .01 ? 0 : this.hell * (1 + .05 * Math.sin(t * 9.7) * Math.sin(t * 4.3) + .03 * Math.sin(t * 21))); }
+    { const I = this.ich, u = U.uIch.value, c = Math.cos(I.dreh), s = Math.sin(I.dreh), an = !KELLERTUER.zu && imKeller(I.x, -I.z, I.y + .1), soll = an ? (PAPIER.has(imRaum(I.x, -I.z, I.y + .3)?.n) ? LATERNE.archiv : LATERNE.hell) * sanft(5.3, 4.1, I.y) : 0, t = U.uZeit.value; this.hell = (this.hell ?? soll) + (soll - (this.hell ?? soll)) * (dt ? 1 - Math.exp(-dt * 2.2) : 1); u.set(I.x - c * .20 - s * .24, I.y + LATERNE.h, I.z + s * .20 - c * .24, this.hell < .01 ? 0 : this.hell * (1 + .05 * Math.sin(t * 9.7) * Math.sin(t * 4.3) + .03 * Math.sin(t * 21))); }
     this.zeig(this.fass, sicht); this.zeig(this.faden, sicht && !this.riss); this.zeig(this.klappe, sicht); const t = this.sprang, raus = sicht && t >= 0; this.zeig(this.feder, raus); this.zeig(this.kopf, raus); this.pulver.stellen(dt, sicht);
     const M = this.m ||= new T.Matrix4(), k = KELLERTUER, F = FASSTOR, neu = `${k.auf}|${F.weg}`; if (neu !== this.war) { this.war = neu; tuerLage(M, k); this.lege(this.blatt, M); const o = F.ort(), w = -(F.q() - F.von) / F.r, c = Math.cos(w), s = Math.sin(w), U = [NORD.u[0], -NORD.u[1]]; /* Achse längs s, es rollt nach q */ const N = [NORD.n[0], -NORD.n[1]]; M.set(U[0], -N[0] * s, N[0] * c, o.x, 0, c, s, o.y, U[1], -N[1] * s, N[1] * c, o.z, 0, 0, 0, 1); this.lege(this.fass, M);
       this.alt = (this.alt ?? 9); if (this.alt > .16 || k.auf === k.soll && !F.schiebt) { this.alt = 0; if (weit(this.ich, k) < 14) this.neuesLicht(k.x, k.z, 7); if (weit(this.ich, o) < 14) this.neuesLicht(o.x, o.z, 9); } } this.alt = (this.alt ?? 9) + dt;
@@ -47,7 +49,9 @@ export class Keller {
     if (!dt) return; const I = this.ich, F = FASSTOR, k = KELLERTUER; tuerSchritt(dt, [], k); this.pulver.schritt(dt); const r = imRaum(I.x, -I.z, I.y + .3), wo = r?.n;
     if (this.rollt >= 0) { this.rollt += dt; const v = klemm(this.rollt / ROLLT); F.weg = v * v * (3 - 2 * v); F.schiebt = v < 1; if (v >= 1) { this.rollt = -1; F.weg = 1; this.klang()?.fassHaelt(F.ort()); this.melde('fass'); this.merkt(); } }
     if (wo === 'stollen' && I.aus < 0) { const g = zur(I.x, -I.z, NORD); if (!this.riss && this.vorS !== undefined && (this.vorS - FADEN.s) * (g.s - FADEN.s) <= 0) { this.riss = 2; this.klang()?.schellen(FADEN.ort); this.meute()?.bewohner.laerm({ ...FADEN.ort, y: KE }, FADEN.laerm, 3); this.melde('faden', { riss: true }); this.merkt(); } this.vorS = g.s; } else this.vorS = undefined;
-    if (wo === 'stollen2' && I.aus < 0) { const g = zur(I.x, -I.z, RAUM.stollen2.l); if (this.sprang < 0 && Math.abs(g.s - TEUFEL.s) < TEUFEL.platte) { this.sprang = 0; this.klang()?.teufel(TEUFEL.ort); const d = RAUM.stollen2.l; this.rempelt(TEUFEL.schaden, new T.Vector3(d.n[0], 0, -d.n[1])); this.melde('teufel'); this.merkt(); }
+    if (wo === 'stollen2' && I.aus < 0) { const g = zur(I.x, -I.z, RAUM.stollen2.l); if (this.sprang < 0 && Math.abs(g.s - TEUFEL.s) < TEUFEL.platte) { this.sprang = 0; this.klang()?.teufel(TEUFEL.ort); const d = RAUM.stollen2.l; this.rempelt(TEUFEL.schaden, new T.Vector3(d.n[0], 0, -d.n[1])); this.melde('teufel'); this.merkt(); } }
+    if (RING.has(wo) && this.runde.at(-1) !== wo) { this.runde.push(wo); if (this.runde.length > 5) this.runde.shift(); this.imKreis ||= this.runde.length === 5 && this.runde[4] === this.runde[0] && new Set(this.runde).size === 4; }
+    if (HOERT.has(wo) && I.aus < 0) {
       /* Hinter der vernagelten Tür hämmert jemand. Kommt man heran, wird es kurz still */
       const d = Math.abs(ENDE.x - I.x) + Math.abs(ENDE.z - I.z); if (d < 2.4) { if (!this.amEnde) { this.amEnde = true; this.merkt(); } } if ((this.schlag -= dt) < 0 && this.fragt <= 0) { this.reihe = (this.reihe || 0) + 1; this.schlag = this.reihe % 4 ? .62 + Math.random() * .12 : 2.2 + Math.random() * 2.5; this.klang()?.haemmert(ENDE); } } if (this.fragt > 0) this.fragt -= dt; if (this.sprang >= 0) this.sprang += dt; }
 
