@@ -159,7 +159,7 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/licht.js`, `bild.js` | Himmel, Schatten, Laternen, Spiegelungen; Nebel, Glättung, Bloom |
 | `js/klang.js`, `leben.js` | alles Hörbare; Funken und fallende Blätter |
 | `js/stimme.js`, `stimmen.js`, `stimmen/` | die eingesprochenen Sätze: abspielen am Ort des Sprechers, welche es gibt und wie lange sie dauern |
-| `werkzeuge/stimmen.mjs` | macht aus Aufnahmen Stimmen: schneiden, entrauschen, Lautstärke angleichen, jede Rolle mit eigenem Körper |
+| `werkzeuge/stimmen.mjs` | macht aus Aufnahmen Stimmen: schneiden, entrauschen, Lautstärke angleichen, jede Rolle mit eigenem Körper; vom Sprachmodell erzeugte Sätze behalten ihre Stimme |
 | `texturen/licht.bin` | vorberechnetes indirektes Licht aus `werkzeuge/backen.mjs` |
 
 Koordinaten in `plan.js`: x nach Osten, y nach Norden, in Metern, gezählt ab UTM 32 E 732696 / N 5380213. Höhe 0 liegt auf 460 m über dem Meer. In der Szene ist z = −y.
