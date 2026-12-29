@@ -21,7 +21,8 @@ Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunn
 | Zombie: Grundkörper, Skelett, Gewichte, Formregler und Hautfoto `old_lightskinned_male` | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Herzog, Hof und Leibwache: Grundkörper, Skelett, Gewichte, Formregler und Hautfotos `middleage_lightskinned_male`, `middleage_lightskinned_female`, `young_lightskinned_male`, `young_lightskinned_female`; Kleidung, Rüstung und Haare sind eigene Arbeit (`werkzeuge/menschen.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
 | Gemalte Figuren der Narrentreppe: Grundkörper und Skelett; Haltung, Kostüme und Malweise sind eigene Arbeit (`werkzeuge/malerei.mjs`) | [MakeHuman](https://github.com/makehumancommunity) | CC0 |
-| Stimmen von Kastl, Ludwig, Amalia und der Wache (`stimmen/`) | für dieses Spiel vom Autor eingesprochen, bearbeitet mit `werkzeuge/stimmen.mjs` | eigene Aufnahme |
+| Stimmen von Kastl und den Toten (`stimmen/`) | für dieses Spiel vom Autor eingesprochen, bearbeitet mit `werkzeuge/stimmen.mjs` | eigene Aufnahme |
+| Stimmen von Ludwig, Amalia, Emmeram, Sixt und Jobst (`stimmen/`) | künstlich, vom Autor mit dem Sprachmodell [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) in [VoiceStudio](https://github.com/debpalash/voicestudio) erzeugt | eigenes Werk, Modell unter Apache 2.0 |
 | Titellied, vier ruhige Stücke und zwei Kampfstücke (`musik/`) | vom Autor dieses Spiels mit [Suno](https://suno.com) erzeugt | eigenes Material, Rechte auch zur kommerziellen Nutzung vorhanden |
 | Titelbild und fünfzehn Bilder des Vorspanns (`vorspann/`) | vom Autor dieses Spiels mit KI erzeugt | eigenes Material |
 | Wieherndes Pferd (`vorspann/wiehern.mp3`) | [Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg) von Hü, entrauscht | gemeinfrei |
