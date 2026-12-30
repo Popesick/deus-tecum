@@ -11,24 +11,26 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 ## Für Probespieler
 
 - Am besten am Rechner mit Maus, Tastatur und Kopfhörern, in einem aktuellen Chrome, Edge, Firefox oder Safari. Am Handy geht es mit zwei Daumen, das ist aber kaum erprobt
-- Ruckelt es: In den Optionen (im Titelmenü und im Gepäck) gibt es einen Leistungstest, der eine Grafikqualität empfiehlt. In den ersten Sekunden stockt es auf schwächeren Rechnern, das legt sich
-- Das Spiel speichert von selbst an wichtigen Stellen, dazu gibt es im Gepäck (`I`) einen eigenen Stand. Beide liegen nur in diesem Browser: Wer den Browser wechselt oder seine Daten löscht, fängt von vorn an
+- Ruckelt es: In den Optionen (`O`, auch im Titelmenü) gibt es einen Leistungstest, der eine Grafikqualität empfiehlt. In den ersten Sekunden stockt es auf schwächeren Rechnern, das legt sich
+- Das Spiel speichert von selbst an wichtigen Stellen, dazu gibt es in den Optionen (`O`) einen eigenen Stand. Beide liegen nur in diesem Browser: Wer den Browser wechselt oder seine Daten löscht, fängt von vorn an
 - Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern. Ist sie sauber, schickt er einen in den Keller; der ist zur Hälfte gebaut und endet an einer vernagelten Tür. Wer nur den Keller ausprobieren will: **https://popesick.github.io/deus-tecum/?keller** beginnt mit Ausrüstung davor und hat eigene Spielstände. Der Schlüssel zum Brunnenhaus ist noch nirgends zu finden. Stimmen gibt es erst für einzelne Sätze, alles Gesprochene steht als Untertitel da
 - Wer einen Fehler findet: Ein Bildschirmfoto mit eingeschalteter Anzeige (`F`: Bildrate, Auflösung, Grafikkarte) hilft beim Suchen
 - Es wird gekämpft, und es fließt Blut
 
-**Stand:** Stimmung, Kampf, die Flucht in die innere Burg, Räume in drei Stockwerken, der Kampf um den Söller, Dialoge als Untertitel, Ausdauer, Gepäck, Waffen und Rüstung, Karte, Aufstieg und Speichern stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
+**Stand:** Stimmung, Kampf, die Flucht in die innere Burg, Räume in drei Stockwerken, der Kampf um den Söller, Dialoge als Untertitel, Ausdauer, Menü, Waffen und Rüstung, Karte, Aufstieg mit Fähigkeiten und Speichern stehen. Wie stark Schläge und Gegner sind, ist eine Schätzung und muss sich beim Spielen zeigen.
 
 - **Titelbild und Vorspann:** Ein Menü mit neuem Spiel, Fortsetzen, Optionen und Steuerung. Ein neues Spiel beginnt mit Kapitel 1 in fünfzehn Bildern: Kastl reitet durch die leere Stadt zur Burg, bis vor dem Tor das Pulver hochgeht. Klicken holt das nächste Bild, gedrückt halten überspringt den Vorspann
 - **Musik:** Am Anfang gibt es nur den Wind. Erst wenn die Musikanten im großen Hof verstummt sind, setzt die Hintergrundmusik ein; vier ruhige Stücke wechseln sich ab, und kommt ein Toter nah heran, übernimmt die Kampfmusik. Musik und Geräusche haben eigene Regler
 - **Stimmung:** Abenddämmerung mit Nebel, Fackeln und Feuerkörbe, das vernagelte Tor mit Leiter und Krater, Tannengirlanden und Rautenbanner für die Hochzeit, ein erleuchtetes Fenster in der inneren Burg
 - **Kampf:** Beim Treffer stockt die Welt für einen Augenblick, die Klinge sitzt in der Wunde und wird herausgerissen. Schlag, aufgeladener starker Schlag, Decken und Parade, Stoßen, zweite Axt, Brot gegen tiefe Wunden. Der Bogen arbeitet wie die Axt: Je weiter die Sehne gezogen ist, desto schneller, weiter und stärker fliegt der Pfeil; wer zu lange hält, dem zittert der Arm. Pfeile lassen sich wieder einsammeln
 - **Leben, Ausdauer, Aufstieg:** Vier starke oder acht leichte Schläge brauchen am Anfang die ganze Ausdauer auf. Rennen kostet je Meter, abhängig von der Last: im Festgewand reicht es für 250 Meter, mit Waffen und Gepäck für weniger. Wer Tote erlöst und Neues entdeckt, sammelt Seelenheil und steigt auf; jede Stufe gibt mehr Leben, Ausdauer und Tragkraft und kostet die Hälfte mehr als die vorige (100, 150, 225 und so weiter). Alle Werte stehen oben in `js/held.js`
+- **Fähigkeiten:** Jede Stufe bringt einen Punkt für einen von drei Zweigen. Fortitudo: Schulterstoß, Rundschlag, Berserker. Prudentia: Ruhige Hand, Pulvermeister, Doppelte Ladung. Fides: Tischgebet, Geweihte Klinge und Deus tecum, das Kastl einmal in jedem Kapitel vor dem Tod bewahrt. Daneben übt jeder Treffer die Waffe in seiner Hand: In drei Rängen richtet sie mehr Schaden an und kostet weniger Ausdauer
+- **Menü:** ein Fenster mit fünf Seiten, zwischen denen man mit `A` und `D` blättert: Karte, Aufträge, Inventar, Kastl, Optionen. Im Inventar hat jeder Gegenstand sein Bild, eine Aufnahme des Modells aus dem Spiel, und lässt sich nach Art filtern und sortieren; daneben steht, was er kann. Bei den Aufträgen liegen auch alle Schriftstücke, die Kastl gelesen hat
 - **Rüstraum:** Im Erdgeschoss des Fürstenbaus liegen Schwert, Schild, Hellebarde, dreißig Pfeile und eine leichte Rüstung. Das Schwert ist schnell und trifft zwei auf einmal. Der Schild in der Linken fängt Hiebe ab und schiebt weg, was zu nah kommt, während die Rechte weiterschlägt. Die Hellebarde braucht beide Hände: Sie reicht weiter und trifft mehrere, in der Abwehr drängt sie zurück, schlagen geht dabei nicht, und in engen Gängen sticht sie nur nach vorn
 - **Rüstung:** wie um 1350, also die Zeit zwischen Kettenhemd und Plattenharnisch: Steppwams, Kettenhemd, Plattenrock und Beckenhaube, 12 kg. Sie nimmt Hieben zwei Fünftel der Wucht, dafür rennt man nicht mehr so weit
 - **Essen und Wein:** Auf den Tafeln und in den Küchenräumen stehen Brot, Braten, Bier und Wein zum Mitnehmen. Wein gibt fünf Minuten lang ein Fünftel mehr Ausdauer, danach fünf Minuten lang ein Fünftel weniger: der Kater
-- **Karte:** Sie zeigt nur, was man schon gesehen hat, draußen und in jedem Stockwerk. Verschlossene Türen stehen darauf, sobald man davorstand, und wenn man den Schlüssel hat, auch das. Soll die Burg sauber werden, zeigt sie auch die letzten fünf Toten jedes Gebiets, in den beiden großen schon das letzte Viertel; im Gepäck stehen dann die Räume dazu, vorher die Zahl je Stockwerk. Sind in der ganzen inneren Burg nur noch zwei übrig, stehen sie in jedem Fall darauf, und zwar in jedem Stockwerk: Wer woanders steckt, ist blass eingezeichnet, mit Raum und Stockwerk daneben
-- **Gepäck und Speichern:** Vorräte kommen ins Gepäck und werden bei Bedarf gegessen oder getrunken, Waffen und Rüstung lassen sich ablegen und bleiben dort liegen. Das Spiel speichert an wichtigen Stellen von selbst, dazu gibt es einen eigenen Stand. Beide liegen nur im Browser auf diesem Rechner
+- **Karte:** Sie zeigt nur, was man schon gesehen hat, draußen und in jedem Stockwerk. Verschlossene Türen stehen darauf, sobald man davorstand, und wenn man den Schlüssel hat, auch das. Soll die Burg sauber werden, zeigt sie auch die letzten fünf Toten jedes Gebiets, in den beiden großen schon das letzte Viertel; beim Auftrag stehen dann die Räume dazu, vorher die Zahl je Stockwerk. Sind in der ganzen inneren Burg nur noch zwei übrig, stehen sie in jedem Fall darauf, und zwar in jedem Stockwerk: Wer woanders steckt, ist blass eingezeichnet, mit Raum und Stockwerk daneben
+- **Vorräte und Speichern:** Vorräte kommen ins Inventar und werden bei Bedarf gegessen oder getrunken, Waffen und Rüstung lassen sich ablegen und bleiben dort liegen. Das Spiel speichert an wichtigen Stellen von selbst, dazu gibt es einen eigenen Stand. Beide liegen nur im Browser auf diesem Rechner
 - **Dialoge:** Kastl, die Leibwache und der Hof sprechen mit den Zeilen aus dem Dialogbuch, mit Untertiteln und meist schon mit eigener Stimme. Mit `E` redet man mit den Leuten auf dem Söller und liest Zettel. Das Brunnenhaus ist verschlossen, bis man den Schlüssel hat
 - **Gegner:** der Wächter in der Gasse und fünf Hochzeitsgäste in Festkleidung, die nach und nach auf den Wehrgang kommen und sich übers Geländer stoßen lassen
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
@@ -67,14 +69,20 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 | 3, 6 | essen, Wein trinken |
 | V | Vollbild an und aus, auch in den Optionen |
 | K | Karte; Mausrad oder zwei Finger vergrößern, ziehen verschiebt |
-| I oder Tab | Gepäck, Werte, Ablegen, Speichern und Laden; das Spiel steht so lange |
+| I oder Tab | Inventar; im Menü blättern A und D, die Pfeiltasten wählen aus, E benutzt, X legt ab; das Spiel steht so lange |
+| J, C | Aufträge und Schriftstücke; Kastls Ausrüstung, Werte und Fähigkeiten |
+| O oder Esc | Optionen, Speichern und Laden, zum Titelbild |
 | U | Untertitel aus und wieder an |
 | M | Musik und Geräusche aus und wieder an |
 | F | Bildrate, Auflösung und Grafikkarte zeigen |
 
-Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Lautstärken, Untertitel, Vollbild und Grafikqualität stehen in den Optionen, im Titelmenü und im Gepäck.
+Auf dem Handy: links ziehen zum Gehen, rechts zum Umsehen, tippen zum Schlagen, gedrückt halten zum Ausholen; Decken und Waffenwechsel haben eigene Knöpfe. Lautstärken, Untertitel, Vollbild und Grafikqualität stehen in den Optionen, im Titelmenü und im Menü des Spiels.
 
 Man beginnt im Hof vor dem äußeren Tor. Die Leiter rechts davon führt durch eine Luke auf den Wehrgang, dort steckt die erste Axt in einem Pfosten, die zweite und der Bogen kommen weiter hinten. Pfeile hebt man im Vorbeigehen wieder auf. Jeder Treffer hinterlässt eine Wunde, die nicht von selbst heilt; dagegen hilft Essen, das man einsteckt und mit `3` isst: Brot auf den Wandbrettern des Wehrgangs, in der Burg auch Braten und Bier von den Tischen. Am anderen Ende geht es hinunter in die Gasse und durch das Tor am Hungerturm in den großen Hof. Dort hilft nur noch Rennen: den Weg entlang, über die Brücke und durchs Haupttor. Gleich dahinter ist rechts das Seil festgemacht: Ein Hieb darauf oder `E`, und das Gitter stürzt herab. In die Räume kommt man vom Innenhof aus durch die Hoftür unter der Laube. Wer unterwegs ohnmächtig wird, kommt unten an der Treppe wieder zu sich. `?axt` gibt einem die Axt gleich zu Beginn, `?axt=2` beide, `?bogen` den Bogen. `?hatz` beginnt an der Treppe vor dem großen Hof, `?keller` vor der Kellertür, `?duernitz` vor der Dürnitz, mit Äxten, Schwert, Schild und Bogen. `?einer` lässt nur den Wächter auftreten, `?ohnezombie` niemanden.
+
+![Kastls Seite im Menü](bilder/kastl.jpg)
+
+![Das Inventar](bilder/inventar.jpg)
 
 ![Rückblick in der Hatz](bilder/hatz.jpg)
 
@@ -138,8 +146,10 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/vollbild.js` | Vollbild mit Schalter und Taste, und was Escape darin tut |
 | `js/hand.js`, `form.js` | Hand, Ärmel und Axt; weiche Körper aus Abstandsfunktionen |
 | `js/kampf.js`, `schlag.js` | die Regeln: Schaden, Kraft, Decken, Parade; und wie sich die Hände mit den Äxten bewegen |
-| `js/held.js` | Leben, Ausdauer, Last, Gepäck, Seelenheil und Stufen: alle Stellschrauben und Regeln |
-| `js/anzeige.js` | Anzeigen unten links und die Seite mit dem Gepäck |
+| `js/held.js` | Leben, Ausdauer, Last, Gepäck, Seelenheil, Stufen, Fähigkeiten und Waffenübung: alle Stellschrauben und Regeln |
+| `js/anzeige.js` | Anzeigen unten links |
+| `js/menue.js` | das Menü: Aufträge, Inventar, Kastl und Optionen; die Karte zeichnet `js/karte.js` |
+| `symbole/` | Bilder der Gegenstände, aufgenommen mit `werkzeuge/symbole.mjs`, und die Zeichnungen auf den Auftragsblättern |
 | `js/speicher.js` | Spielstände im Browser |
 | `js/worte.js`, `sprecher.js`, `geschichte.js` | alles Gesprochene; wer wann dran ist; welche Zeile an welchem Ort und bei welchem Ereignis kommt, was sich lesen lässt und welche Gebiete sauber sind |
 | `js/waffen.js` | was im Rüstraum liegt: Schwert, Schild, Hellebarde, Pfeilbündel und die Rüstung auf ihrem Ständer, dazu Braten und Krüge |
@@ -186,7 +196,8 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/hatz.mjs [Läufe]`: ein Bot flieht mehrmals durch den großen Hof, mal ausweichend, mal stur, mal zu Fuß; dazu Fallgitter, Ohnmacht und Rechenzeit
 - `test/bewohner.mjs`: die Toten auf Wiese, Graben und Hof: Plätze, Aufwachen, Verfolgung, Rechenzeit
 - `test/soeller.mjs`: der Kampf um den Söller ohne Hilfe, mit früher und mit später Hilfe; dazu Plätze, Füße, Ruckler und Rechenzeit
-- `test/held.mjs`: Ausdauer, Last, Sprint, Aufstieg, Gepäck, Wein und Rüstung, ohne Browser
+- `test/held.mjs`: Ausdauer, Last, Sprint, Aufstieg, Fähigkeiten, Waffenübung, Wein und Rüstung, ohne Browser
+- `test/menue.mjs [Ordner]`: die fünf Seiten des Menüs mit Tasten und Maus, Filtern und Sortieren, passt alles ins Fenster (`TEIL=1`); jede Fähigkeit einmal mit und einmal ohne (`TEIL=2`)
 - `test/waffen.mjs`: Rüstraum und Tafel: aufnehmen, führen und ablegen, Schild und Hellebarde, enge Gänge, Rüstung, Wein und Kater, Karte, alte Spielstände
 - `test/stand.mjs`: Speichern und Laden an verschiedenen Stellen des Spiels, dazu Anzeigen und Bogen
 - `test/worte.mjs`: ob die Zeilen am richtigen Ort kommen, sich nicht drängeln und sich lesen und bereden lässt, was da ist
@@ -204,5 +215,5 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/gaenge.mjs [Ordner]`: was vom vergessenen Gang abzweigt: alles zu Fuß, Funde und Bittschrift, jeder Satz an seinem Ort, Verfolger durch alle Türen, ältere Spielstände, die Karte des Kellers
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, steht keine fremde Mauer in einem Raum, und wird überall das Geschoss gezeichnet, in dem man gerade ist?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
-- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `6` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
+- `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `7` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
 - `test/schau.mjs`: Bilder von festen Blickpunkten

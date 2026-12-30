@@ -3,7 +3,7 @@
 import * as T from '../lib/three.module.js';
 import { Netz, flaeche, dreh } from './netz.js';
 import { klemm, sanft, misch } from './zufall.js';
-import { unterarm, lageAus } from './schlag.js'; import { KOSTET } from './held.js';
+import { unterarm, lageAus } from './schlag.js'; import { WIRKT } from './held.js';
 const V = (...a) => new T.Vector3(...a), E = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ')), EINS = V(1, 1, 1);
 const LANG = .56, SEHNE = .165, AUSZUG = .33, NOCKE = .046, LEINEN = .3, BROT = .64, EISEN = .93, LEDER = .965, ESCHE = 1; export const PFEIL = .74;
 const wurf = (a, z) => { const b = Math.abs(a); return [Math.sign(a) * LANG * b * (1 - .16 * z * b * b), (SEHNE + .15 * z) * b ** 1.8 - .040 * sanft(.8, 1, b)]; }; // a: -1 unten, 1 oben; z: Zug
@@ -28,10 +28,12 @@ export class Bogen {
   get bereit() { return this.da && this.weg < .25 && this.legt <= 0 && this.pfeile > 0; }
   get liegt() { return this.pfeile > 0 && this.legt < .22; } // ist ein Pfeil auf der Sehne?
   druck() { if (!this.bereit || this.held?.leer) return false; this.spannt = true; this.voll = 0; return true; }
-  los() { if (!this.spannt) return; this.spannt = false; if (this.zug < ZUG.ab) return; this.pfeile--; this.schuss = { zug: this.zug }; this.legt = ZUG.nach; this.prall = this.zug * 1.5; this.zug = 0; }
+  los() { if (!this.spannt) return; this.spannt = false; if (this.zug < ZUG.ab) return; this.pfeile--; this.schuss = { zug: this.zug }; this.legt = this.nach; this.prall = this.zug * 1.5; this.zug = 0; }
+  get flink() { return !!this.held?.darf('pulvermeister'); }
+  get nach() { return ZUG.nach * (this.flink ? WIRKT.flink.legt : 1); } // so lange dauert der nächste Pfeil
   absetzen() { this.spannt = false; }
   schritt(dt, kam, gang, tempo, zeit, an, w) { // w: die rechte Axthand, von ihr kommt das Nachziehen hinter der Maus
-    this.legt = Math.max(0, this.legt - dt); const H = this.held, K = H ? H.kraft : 1; if (this.spannt && this.bereit) { const alt = this.zug; this.zug = Math.min(1, alt + dt * (.55 + .45 * klemm(K * 4)) / (ZUG.leicht + ZUG.schwer * alt)); H?.gib(KOSTET.bogen * (this.zug - alt) + (this.zug >= 1 ? KOSTET.halten * dt : 0)); if (this.zug >= 1) this.voll += dt; if (H?.leer) this.spannt = false; /* die Finger geben nach */ } else { this.spannt = false; this.voll = 0; this.zug *= Math.exp(-dt * 11); } this.zittert = sanft(.45, 1, this.zug) * (.22 + .78 * Math.max(sanft(.7, 2.6, this.voll), sanft(.35, .06, K))); this.prall *= Math.exp(-dt * 13); this.weg += ((an && this.da ? 0 : 1) - this.weg) * (1 - Math.exp(-dt * (an ? 6 : 10)));
+    this.legt = Math.max(0, this.legt - dt); const H = this.held, K = H ? H.kraft : 1; if (this.spannt && this.bereit) { const alt = this.zug; this.zug = Math.min(1, alt + dt * (this.flink ? WIRKT.flink.spannt : 1) * (.55 + .45 * klemm(K * 4)) / (ZUG.leicht + ZUG.schwer * alt)); H?.gib(H.preis('bogen') * (this.zug - alt) + (this.zug >= 1 ? H.preis('halten') * dt : 0)); if (this.zug >= 1) this.voll += dt; if (H?.leer) this.spannt = false; /* die Finger geben nach */ } else { this.spannt = false; this.voll = 0; this.zug *= Math.exp(-dt * 11); } this.zittert = (H?.darf('ruhigehand') ? WIRKT.ruhig : 1) * sanft(.45, 1, this.zug) * (.22 + .78 * Math.max(sanft(.7, 2.6, this.voll), sanft(.35, .06, K))); this.prall *= Math.exp(-dt * 13); this.weg += ((an && this.da ? 0 : 1) - this.weg) * (1 - Math.exp(-dt * (an ? 6 : 10)));
     const f = sanft(0, .45, this.zug), g = klemm(tempo / 2.3) * (1 - .55 * f), voll = this.zittert * 1.6, o = V(-.050, -.235, -.49).lerp(V(.040, -.205, -.62), f), kipp = misch(1.02, .30, f); o.x += Math.sin(gang) * .010 * g + w.lagX * .16 + voll * .0010 * Math.sin(zeit * 31); o.y += -Math.abs(Math.cos(gang)) * .011 * g + .005 * g + Math.sin(zeit * 1.4) * .0028 * (1 - .5 * f) + w.lagY * .13 + voll * .0010 * Math.sin(zeit * 27 + 1) - this.weg * .55; o.z += .02 * this.prall;
     const q = E(misch(.16, .0, f) + w.lagY * .5 - this.prall * .10, misch(.30, .0, f) + w.lagX * .7, -kipp + Math.sin(gang + .5) * .014 * g), B = new T.Matrix4().compose(o, q, EINS), oben = V(0, 1, 0).applyQuaternion(q), n = V(0, NOCKE, nocke(this.zug)).applyMatrix4(B), rast = V(-.0155, NOCKE + .012, -.012).applyMatrix4(B); this.b.copy(B);
     // Pfeil: von der Sehne über die linke Seite des Griffs
@@ -39,6 +41,6 @@ export class Bogen {
     // Linke Hand am Griff: im Raum der rechten gerechnet, dann gespiegelt
     const sp = v => V(-v.x, v.y, v.z), ql = lageAus(sp(oben).toArray(), [-.10, 0, -1]), ol = sp(o); this.hl.compose(ol, ql, EINS); unterarm(ol, ql, ELL_L, this.al); for (const M of [this.hl, this.al]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1;
     // Rechte Hand an der Sehne; nach dem Schuss holt sie den nächsten Pfeil
-    const t = this.legt / ZUG.nach, fort = this.pfeile > 0 || this.legt > 0 ? Math.sin(Math.PI * klemm(t * 1.15)) : 1, or = n.clone().addScaledVector(oben, -.008).lerp(V(.30, -.42, -.24), fort), qr = lageAus(oben.toArray(), [-.62, .05, -.78]).slerp(E(.4, -.6, .9), fort * .7); this.hr.compose(or, qr, EINS); unterarm(or, qr, ELL_R, this.ar);
+    const t = this.legt / this.nach, fort = this.pfeile > 0 || this.legt > 0 ? Math.sin(Math.PI * klemm(t * 1.15)) : 1, or = n.clone().addScaledVector(oben, -.008).lerp(V(.30, -.42, -.24), fort), qr = lageAus(oben.toArray(), [-.62, .05, -.78]).slerp(E(.4, -.6, .9), fort * .7); this.hr.compose(or, qr, EINS); unterarm(or, qr, ELL_R, this.ar);
     for (const M of [this.b, this.p, this.hl, this.al, this.hr, this.ar]) M.premultiply(kam.matrixWorld); }
 }

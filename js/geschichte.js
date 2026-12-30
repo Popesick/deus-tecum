@@ -7,7 +7,7 @@ import { TORE, KRATER, HATZ, ZETTEL, EIMER } from './plan.js';
 import { RAUM, GEBIETE, LEUCHTER, imRaum } from './raeume.js';
 import { STEIG } from './leiter.js';
 import { anDerTuer, amRiegel } from './tuer.js';
-import { wand } from './bewohner.js';
+import { wand } from './bewohner.js'; import { WORTE } from './worte.js';
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bis = (g, a, b) => Array.from({ length: b - a + 1 }, (_, i) => `${g}_${String(a + i).padStart(2, '0')}`);
 const ort = (raum, s, q, h = 1.5) => { const r = RAUM[raum], p = r.l.p(s, q); return { x: p[0], y: r.y + h, z: -p[1] }; };
 const punkt = ([x, y]) => ({ x, z: -y });
@@ -83,6 +83,8 @@ export class Geschichte {
   packen() { return { ...this.sprecher.packen(), merk: [...this.merk], erlegt: this.erlegt, sauber: [...this.sauberWar] }; }
   auspacken(d) { this.neu(); this.sprecher.auspacken(d); for (const m of d?.merk || []) this.merk.add(m); this.erlegt = d?.erlegt | 0; for (const g of d?.sauber || []) this.sauberWar.add(g); }
   get redet() { return this.sprecher.redet; }
+  /* In welchem Kapitel er steckt: 2 Wehrgang und Hof, 3 innere Burg, 4 Söller und Säuberung, 5 Keller */
+  get kapitel() { const M = this.meute(); return this.kellerBekannt ? 5 : this.beauftragt || M?.soeller.lage === 'gehalten' ? 4 : M?.hatz.lage === 'gerettet' ? 3 : 2; }
   get beauftragt() { return this.sprecher.hat('K4_AUF_03') || this.sprecher.hat('K4_FER_01'); }
   get schluessel() { return this.merk.has('schluessel'); } // den Schlüssel zum Brunnenhaus rückt der Herzog erst nach dem Keller heraus (Kapitel 5)
   get kellerschluessel() { return this.merk.has('kellerschluessel'); }
@@ -98,7 +100,7 @@ export class Geschichte {
   /* Wer in der inneren Burg noch umgeht, alle Gebiete zusammen. Sind es keine drei mehr, zeigt die Karte sie in jedem Fall, auch ohne Auftrag */
   get rest() { return this.gebiete().filter(g => !g.zu && !g.tief && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot)); }
   get verraten() { return this.beauftragt || this.rest.length < LETZTE; }
-  /* Die letzten in jedem Gebiet und wo sie gerade sind. Damit niemand hundert Winkel absuchen muss, stehen sie auf der Karte und im Gepäck */
+  /* Die letzten in jedem Gebiet und wo sie gerade sind. Damit niemand hundert Winkel absuchen muss, stehen sie auf der Karte und beim Auftrag */
   letzte() { return !this.verraten && !this.alleZeigen ? [] : this.gebiete().filter(g => g.uebrig && (this.alleZeigen || g.uebrig <= g.wenig) && !this.sauberWar.has(g.n)).flatMap(g => g.l.filter(p => !p.tot).map(p => { const z = p.z?.lebt ? p.z : null, o = z ? z.o : p.o, y = z ? z.yo : p.o.y; return { gebiet: g.n, x: o.x, z: o.z, y, raum: imRaum(o.x, -o.z, y + .3)?.n || (z ? null : p.raum) || null }; })); }
   lage() {
     const I = this.ich, M = this.meute(), S = this.sprecher, L = M.soeller, B = M.bewohner, g = this, raum = imRaum(I.x, -I.z, I.y + .3)?.n || null, H = L.lage;
@@ -133,7 +135,16 @@ export class Geschichte {
       if (g.uebrig && g.uebrig <= 3 && offen && !g.tief && (g.raeume ? g.raeume.includes(k.raum) : k.burghof || (!k.raum && g.l.some(p => p.z?.lebt && weit(p.z.o, I) < 18)))) { const l = g.l.filter(p => p.z?.lebt && p.z.lauert); for (const p of l) B.wecken(p.z); if (l.length && g.uebrig === 3) S.sag('K4_SAU_02', { vor: .8 }); }
       if (g.uebrig) continue; this.sauberWar.add(g.n); const n = this.geschafft, alle = this.zaehlt.length; this.gesaeubert?.(g.titel, g.tief ? 0 : n, alle); if (!this.beauftragt) continue; S.sag(this.sauber && !g.tief ? 'N_SAU_01' : !S.hat('K4_SAU_01') ? 'K4_SAU_01' : n >= alle / 2 && !S.hat('K4_SAU_05') ? 'K4_SAU_05' : S.hat('K4_SAU_03') ? 'K4_SAU_04' : 'K4_SAU_03', { vor: 1.8 }); } }
   get kellerauftrag() { const S = this.sprecher, K = this.keller; if (!K || !this.kellerBekannt) return ''; if (KELLERTUER.zu) return this.kellerschluessel ? 'Kastl hat den Kellerschlüssel der Herzogin. Die Tür liegt zu ebener Erde im Gewölbe hinter der Hofstube.' : 'Es gibt noch einen Keller. Die Herzogin wartet auf dem Söller neben der Tür, sie will Kastl allein sprechen.'; if (K.amEnde) return 'Am Ende des vergessenen Ganges hämmert jemand hinter einer vernagelten Tür. Hier geht es in der nächsten Fassung weiter.'; if (FASSTOR.weg) return 'Wohin führt der vergessene Gang?'; return S.hat('K5_ARC_08') ? 'Georg ist tot. Irgendwo im Keller geht jemand umher, der noch lebt.' : 'Im Keller nachsehen, was man Kastl nicht gesagt hat.'; }
-  /* Was als Nächstes zu tun ist, für die Seite im Gepäck */
+  /* Alle Aufträge für das Menü, der neueste zuerst. schritte: [Text, erledigt]; gezeigt wird bis zum ersten offenen, was danach kommt, weiß Kastl noch nicht */
+  auftraege() { const S = this.sprecher, M = this.meute(), H = M?.soeller.lage, h = M?.hatz.lage, K = this.keller, oben = !!this.ich.heim || S.hat('WG_ANK_02'), da = h === 'gerettet', l = [];
+    l.push({ n: 'burg', titel: 'Zur Hochzeit', text: 'Kastl ist nach Landshut geladen, als Gast der Hochzeit. Das äußere Tor ist vernagelt, und die anderen Gäste sind tot, aber noch auf den Beinen.', schritte: [['Über die Leiter auf den Wehrgang', oben], ['Den Wehrgang entlang zur inneren Burg', h === 'hatz' || da], ['Über die Brücke, und das Seil am Fallgitter kappen', da], ['Einen Weg ins Haus finden', da && !!this.drin?.()]] });
+    if (S.hat('N_KAM_01') || H === 'gehalten' || this.beauftragt) l.push({ n: 'soeller', titel: 'Stimmen vor dem Söller', text: 'Hinter dem Weißen Saal kämpft jemand, der noch reden kann. Dort oben hat sich der Herzog mit seiner Leibwache verschanzt.', schritte: [['Der Wache vor dem Söller beistehen', H === 'gehalten'], ['Mit dem Herzog reden', this.beauftragt]] });
+    if (this.beauftragt) l.push({ n: 'saeubern', titel: 'Die Burg säubern', text: 'Der Herzog will die innere Burg gesäubert haben. Was hinter dem Fallgitter liegt, zählt nicht mit.', schritte: [[`Die innere Burg säubern, ${this.geschafft} von ${this.zaehlt.length} Teilen`, this.sauber], ['Dem Herzog auf dem Söller berichten', this.kellerBekannt]], gebiete: true });
+    if (this.kellerBekannt) l.push({ n: 'keller', titel: 'Was unten liegt', text: 'Von einem Keller war bisher nie die Rede. Die Herzogin hat Kastl beiseitegenommen.', schritte: [['Auf dem Söller mit der Herzogin reden', this.kellerschluessel || !KELLERTUER.zu], ['Die Kellertür im Gewölbe hinter der Hofstube aufsperren', !KELLERTUER.zu], ['Im Keller nachsehen, was man Kastl nicht gesagt hat', S.hat('K5_ARC_08')], ['Den Lebenden finden, der dort unten umhergeht', !!FASSTOR.weg], ['Dem vergessenen Gang bis ans Ende folgen', !!K?.amEnde]], schluss: K?.amEnde ? 'Am Ende des Ganges hämmert jemand hinter einer vernagelten Tür. Hier geht es in der nächsten Fassung weiter.' : '' });
+    /* wer weiter ist, hat das davor auch hinter sich */ return l.reverse().map(a => ({ ...a, schritte: a.schritte.map(([t], i) => [t, a.schritte.slice(i).some(s => s[1])]) })).map(a => ({ ...a, fertig: a.schritte.every(s => s[1]) })).sort((a, b) => a.fertig - b.fertig); }
+  /* Was er gelesen hat, zum Nachschlagen */
+  get gelesen() { const S = this.sprecher; return ZETTEL.map(z => ({ ort: z.raum, titel: z.text.replace(/ lesen$/, ''), ids: [z.sagt].flat().filter(i => typeof i === 'string') })).filter(z => z.ids.every(i => S.hat(i))).map(z => ({ ...z, zeilen: z.ids.map(i => [WORTE[i]].flat().at(-1)) })); }
+  /* Was als Nächstes zu tun ist, für das Menü */
   get auftrag() { const S = this.sprecher, M = this.meute(), H = M?.soeller.lage, h = M?.hatz.lage; if (this.beauftragt) return this.kellerauftrag || (this.sauber ? 'Die Burg ist sauber. Der Herzog wartet auf dem Söller auf Nachricht.' : `Der Herzog will die innere Burg gesäubert haben. ${this.geschafft} von ${this.zaehlt.length} Teilen sind geschafft. Was hinter dem Fallgitter liegt, zählt nicht mit.`); if (H === 'gehalten') return 'Der Söller ist gerettet. Der Herzog wartet.'; if (S.hat('N_KAM_01')) return 'Vor dem Söller, hinter dem Weißen Saal, kämpft jemand.'; if (h === 'gerettet') return S.hat('K3_GAL_07') ? 'Ein Weg hinein: durch die Küche oder durch die Kapelle.' : 'Ins Haus. Irgendwo muss doch noch jemand leben.'; if (h === 'hatz') return 'Über die Brücke, und das Seil am Fallgitter kappen!'; if (S.hat('WG_ANK_02')) return 'Über den Wehrgang zur inneren Burg.'; return 'Das Tor ist vernagelt. Aber da steht eine Leiter.'; }
 
   /* ---- Ereignisse aus dem Spiel ---- */

@@ -1,4 +1,4 @@
-// Titelbild mit Menü, dazu das Fenster für Optionen, Steuerung und Rückfragen. Optionen und Steuerung lassen sich auch aus dem Gepäck öffnen.
+// Titelbild mit Menü, dazu das Fenster für Optionen, Steuerung und Rückfragen. Die Optionen stehen auch im Spielmenü (js/menue.js), von dort öffnet sich auch die Steuerung.
 import * as Vollbild from './vollbild.js';
 const $ = i => document.getElementById(i), el = (art, a = {}, ...kinder) => { const e = document.createElement(art); for (const k in a) if (k in e) e[k] = a[k]; else e.setAttribute(k, a[k]); e.append(...kinder); return e; };
 export const STUFENNAMEN = { auto: 'Auto', niedrig: 'Niedrig', mittel: 'Mittel', hoch: 'Hoch', ultra: 'Ultra' };
@@ -10,10 +10,10 @@ const TASTEN = [
   ['Gehen', [['W A S D', 'gehen, auch mit den Pfeiltasten'], ['Maus', 'umsehen'], ['Umschalt', 'rennen, kostet Ausdauer']]],
   ['Kämpfen', [['Linke Maustaste', 'schlagen; gehalten: zum starken Schlag ausholen oder den Bogen spannen'], ['Rechte Maustaste', 'decken; dabei links klicken: wegstoßen'], ['Mausrad|Q', 'Waffe wechseln'], ['1|2|4|5', 'Axt, Bogen, Schwert, Hellebarde'], ['7|8', 'langes Messer, langes Schwert'], ['X', 'linke Hand: Schild oder zweite Axt']]],
   ['Handeln', [['E', 'nehmen, öffnen, steigen, lesen, reden, spielen'], ['3', 'essen, heilt'], ['6', 'Wein trinken, mit Folgen']]],
-  ['Nachsehen', [['I|Tab', 'Gepäck, dort auch speichern und Optionen'], ['K', 'Karte'], ['Esc', 'Maus loslassen, Pause'], ['U', 'Untertitel aus oder ein'], ['M', 'Ton aus oder ein'], ['V', 'Vollbild aus oder ein'], ['F', 'Bildrate anzeigen']]],
+  ['Nachsehen', [['I|Tab', 'Inventar'], ['K', 'Karte'], ['J', 'Aufträge'], ['C', 'Kastl: Werte und Fähigkeiten'], ['O|Esc', 'Optionen, dort auch speichern'], ['A|D', 'im Menü blättern'], ['U', 'Untertitel aus oder ein'], ['M', 'Ton aus oder ein'], ['V', 'Vollbild aus oder ein'], ['F', 'Bildrate anzeigen']]],
   ['Vorspann', [['Klick|Leertaste', 'nächstes Bild; gehalten: überspringen']]],
 ], FINGER = [
-  ['Mit den Fingern', [['Links ziehen', 'gehen; weit ziehen: rennen'], ['Rechts ziehen', 'umsehen'], ['Rechts tippen', 'schlagen; gehalten: ausholen oder den Bogen spannen'], ['Decken', 'Knopf unten rechts: decken; dabei tippen: wegstoßen'], ['Waffe', 'Knopf daneben: Waffe wechseln'], ['Gepäck', 'Knopf oben links: Gepäck, Karte, speichern, Optionen']]],
+  ['Mit den Fingern', [['Links ziehen', 'gehen; weit ziehen: rennen'], ['Rechts ziehen', 'umsehen'], ['Rechts tippen', 'schlagen; gehalten: ausholen oder den Bogen spannen'], ['Decken', 'Knopf unten rechts: decken; dabei tippen: wegstoßen'], ['Waffe', 'Knopf daneben: Waffe wechseln'], ['Menü', 'Knopf oben links: Inventar, Karte, Aufträge, Fähigkeiten, speichern']]],
   ['Vorspann', [['Tippen', 'nächstes Bild; gehalten: überspringen']]],
 ];
 
@@ -40,7 +40,7 @@ export class Titel {
 
   /* ---- Das Fenster ---- */
   zeig(name, inhalt, knoepfe, art = '') { if (!this.offen) this.vorher = document.activeElement; this.offen = true; this.fragt = art === 'frage'; $('tafel').className = art; $('tafelname').textContent = name; $('inhalt').replaceChildren(...inhalt); $('fuss').replaceChildren(...knoepfe); $('tafel').hidden = false; $('tafel').firstChild.scrollTop = 0; ($('fuss').querySelector('[data-zuerst]') || $('fuss').firstChild).focus({ preventScroll: true }); }
-  zu() { if (!this.offen) return; this.misst++; this.offen = false; $('tafel').hidden = true; this.vorher?.focus?.({ preventScroll: true }); }
+  zu() { if (!this.offen) return; this.misst++; this.offen = false; $('tafel').hidden = true; $('inhalt').replaceChildren(); /* sonst gäbe es Kennungen doppelt, wenn das Spielmenü die Optionen zeigt */ this.vorher?.focus?.({ preventScroll: true }); }
   frage(name, text, ja) { this.zeig(name, [el('p', {}, text)], [el('button', { id: 'ja', onclick: () => { this.zu(); ja(); } }, 'Ja'), el('button', { id: 'nein', 'data-zuerst': '', onclick: () => this.zu() }, 'Nein')], 'frage'); }
   zurueck() { return el('button', { id: 'tafelzu', 'data-zuerst': '', onclick: () => this.zu() }, 'Zurück'); }
 
@@ -48,14 +48,16 @@ export class Titel {
 
   schalter(id, name, an, tu) { return el('button', { id, className: 'schalter', role: 'switch', 'aria-checked': an, 'aria-label': name, onclick: e => tu(e.currentTarget) }, el('span', {}, 'Aus'), el('span', {}, 'Ein')); }
   regler(id, v, tu, fertig) { const o = el('output', { htmlFor: id }), zeigt = w => { o.textContent = Math.round(w * 100) + ' %'; }; zeigt(v); return el('div', { className: 'regler' }, el('input', { id, type: 'range', min: 0, max: 1, step: .05, value: v, oninput: e => { zeigt(+e.target.value); tu(+e.target.value); }, onchange: () => fertig?.() }), o); }
-  optionen() {
+  /* Für das Titelbild als Fenster, im Spielmenü als Seite */
+  optionen() { this.zeig('Optionen', this.einstellungen(), [this.zurueck()]); }
+  einstellungen() {
     const T = this.tun, reihe = (name, id, ding) => el('div', { className: 'wahl' }, el(id ? 'label' : 'span', id ? { htmlFor: id } : {}, name), ding), menge = Object.entries(STUFENNAMEN).map(([k, n]) => el('option', { value: k }, n)), S = el('select', { id: 'stufe', onchange: e => T.setzeStufe(e.target.value) }, ...menge); S.value = T.stufe();
-    this.zeig('Optionen', [
+    return [
       reihe('Vollbild', null, Vollbild.kann ? this.schalter('vollbild', 'Vollbild', Vollbild.voll(), () => Vollbild.umschalten()) : el('span', { className: 'klein' }, 'bietet dieser Browser hier nicht an')),
       reihe('Lautstärke Musik', 'musikton', this.regler('musikton', T.musik.v, v => T.musik.laut(v))), reihe('Lautstärke Geräusche und Stimmen', 'ton', this.regler('ton', T.ton(), v => T.tonLaut(v), () => T.tonProbe())),
       reihe('Untertitel', null, this.schalter('untertitel', 'Untertitel', T.untertitel(), k => { const an = !T.untertitel(); T.untertitelAn(an); k.setAttribute('aria-checked', an); })),
       reihe('Grafikqualität', 'stufe', S), reihe('Leistungstest', null, el('button', { id: 'test', onclick: () => this.leistung() }, 'Starten')),
-      el('p', { id: 'ergebnis', hidden: true, 'aria-live': 'polite' }), el('table', { id: 'messung', hidden: true })], [this.zurueck()]); }
+      el('p', { id: 'ergebnis', hidden: true, 'aria-live': 'polite' }), el('table', { id: 'messung', hidden: true })]; }
 
   /* Jede Stufe zeichnet ein paar Dutzend Bilder, so schnell es geht. Wird es zu langsam, sind die höheren Stufen gar nicht erst dran */
   async leistung() {

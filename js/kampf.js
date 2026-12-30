@@ -4,7 +4,7 @@
 // Das lange Messer ist flink und kurz: gegen Harnische taugt es wenig, wer nichts ahnt, fällt mit einem Schnitt.
 import * as T from '../lib/three.module.js';
 import { Waffe, Stange } from './schlag.js';
-import { Bogen } from './bogen.js'; import { Held, KOSTET } from './held.js';
+import { Bogen } from './bogen.js'; import { Held } from './held.js';
 const V = (...a) => new T.Vector3(...a);
 // Schaden, Wucht (wirft zurück), Taumeln in Sekunden, Reichweite in Metern. mehr: so viele weitere trifft derselbe Schwung, mit diesem Teil der Wirkung. eisen: wie gut es durch einen Harnisch kommt. heim: so viel mehr, wenn der andere noch nichts ahnt
 export const HIEB = { leicht: () => ({ schaden: 1, wucht: 1.9, taumel: .85, weit: 1.72 }), stark: l => ({ schaden: 1.4 + 1.7 * l, wucht: 3.2 + 1.6 * l, taumel: 1.7, weit: 1.92, stark: true }), stoss: () => ({ schaden: 0, wucht: 4.4, taumel: 1.35, weit: 1.58, stoss: true }) };
@@ -55,7 +55,7 @@ export class Kampf {
     return this.folge(w); }
   /* Nach dem Hieb von rechts kommt mit den Klingen der nächste von links zurück */
   folge(w) { const kette = w.ding !== 'axt' && this.zuletzt === w && this.seit < 1.5 && w.letzt === 'leicht', art = kette ? 'rueck' : 'leicht'; if (!this.schlaegt(w, art)) return false; w.letzt = art; return true; }
-  los() { this.taste = false; if (this.was === 'bogen') { this.wunsch = 0; this.bogen.los(); return; } for (const w of this.alle) if (w.halten) { const s = w.laedt, a = w.art; w.los(); if (s && w.art !== a) { const p = PREIS[w.ding]; w.wucht *= .3 + .7 * this.held.gib(KOSTET[p[w.art]] - KOSTET[p[a]]); /* der starke Schlag kostet noch einmal so viel; fehlt die Kraft, fällt er schwächer aus */ this.vor(w.art === 'stichTief' ? 2.4 : 1.9); } } }
+  los() { this.taste = false; if (this.was === 'bogen') { this.wunsch = 0; this.bogen.los(); return; } for (const w of this.alle) if (w.halten) { const s = w.laedt, a = w.art; w.los(); if (s && w.art !== a) { const p = PREIS[w.ding]; w.wucht *= .3 + .7 * this.held.gib(this.held.preis(p[w.art]) - this.held.preis(p[a])); /* der starke Schlag kostet noch einmal so viel; fehlt die Kraft, fällt er schwächer aus */ this.vor(w.art === 'stichTief' ? 2.4 : 1.9); } } }
   vor(v) { const d = this.ich.dreh; this.ich.vx -= Math.sin(d) * v; this.ich.vz -= Math.cos(d) * v; } // kleiner Schritt in den Hieb hinein
   schlagen() { this.druck(); this.los(); }
   decken(an) { this.deckt = an; if (an) this.bogen.absetzen(); if (an && (!this.zwei || beidhaendig(this.was))) { for (const w of [this.r, this.stange]) w.abbrechen(); this.wunsch = 0; } }
