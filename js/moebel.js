@@ -5,7 +5,7 @@ import { Netz, block, flaeche, dreh } from './netz.js';
 import { eck, quader } from './bau.js';
 import { stab, laterne } from './laterne.js';
 import { MOEBEL, LICHTER, RAUM, wand } from './raeume.js'; import { FUNDE } from './plan.js';
-import { hausrat } from './hausrat.js'; import { kellerrat } from './kellerbau.js'; import { saalrat } from './saalbau.js';
+import { hausrat } from './hausrat.js'; import { kellerrat } from './kellerbau.js'; import { saalrat } from './saalbau.js'; import { werkrat } from './werkbau.js';
 import { wuerfel, misch, klemm, sanft, rausch } from './zufall.js';
 
 const OBEN = [0, 1, 0], Z = (art, ton = .5, id = .5, kante = 0) => [kante, 1, 0, id, 0, ton, art, 0], z = (...a) => { const v = Z(...a); return () => v; }, STEIN = [.3, 1, .1, .4, 0, .6, 0, 0], neg = v => v.map(x => -x), kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], eins = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
@@ -118,7 +118,7 @@ const BAUEN = {
     for (const [sa, qa] of [[s0 + .02, q0 + .02], [s0 + .02, q1 - .32], [s0 + .32, q1 - .0], [s1 - .5, q1 - .0]]) { const laengs = qa > q1 - .05, f = (a, t) => { const x = a * .32, w = .035 * Math.sin(a * 26 + sa) * (.4 + .6 * t); return laengs ? G.p(sa + x, y + h - .02 - t * (h - .12), qa + w) : G.p(sa + w, y + h - .02 - t * (h - .12), qa + x); }; for (const um of [false, true]) flaeche(W.netz('raum'), 16, 6, f, { um, uv: (a, t) => [a * .5, t * 2], z: z(.6, .35) }); } }, // zurückgeraffte Vorhänge
 };
 
-const { H, AUF, spiel } = hausrat({ K, D, Z, z, OBEN, STEIN, neg, kreuz, eins, krug, becher, kelch, teller, brot, schuessel, kerze, leuchterklein, tuch, moebel: BAUEN }); Object.assign(BAUEN, H, kellerrat({ K, D, Z, z, kreuz, krug }), saalrat({ K, D, krug }));
+const { H, AUF, spiel } = hausrat({ K, D, Z, z, OBEN, STEIN, neg, kreuz, eins, krug, becher, kelch, teller, brot, schuessel, kerze, leuchterklein, tuch, moebel: BAUEN }); Object.assign(BAUEN, H, kellerrat({ K, D, Z, z, kreuz, krug }), saalrat({ K, D, krug }), werkrat({ K, D, Z, z, krug }));
 
 /* Die Empore der Kapelle: Bühne auf zwei Säulen, Dielen, Brüstung mit Feldern */
 function empore(W) { const r = RAUM.kapelle, e = RAUM.empore, G = ebene(r.l), y = e.y - .30, s1 = e.s[1] + .16; K(W, G, 'holz', r.s[0], s1, y, y + .29, ...r.q, { ton: .16 }); eck(W.netz('raum'), [G.p(e.s[0], e.y, e.q[0]), G.p(s1, e.y, e.q[0]), G.p(s1, e.y, e.q[1]), G.p(e.s[0], e.y, e.q[1])], OBEN, [[e.s[0], e.q[0]], [s1, e.q[0]], [s1, e.q[1]], [e.s[0], e.q[1]]], [0, 1, 0, .5, 0, .5, .3, 0]); K(W, G, 'holz', s1 - .10, s1, y + .28, y + 1.25, ...r.q, { ton: .2 }); K(W, G, 'holz', s1 - .16, s1 + .06, y + 1.22, y + 1.32, ...r.q, { ton: .15 }); if (W.grob) return; const n = 13, w = (r.q[1] - r.q[0]) / n; for (let i = 0; i < n; i++) K(W, G, 'holz', s1, s1 + .03, y + .42, y + 1.12, r.q[0] + w * i + .09, r.q[0] + w * (i + 1) - .09, { ton: .27, r: .012 }); for (const q of [r.q[0] + 1.6, (r.q[0] + r.q[1]) / 2, r.q[1] - 1.6]) K(W, G, 'holz', r.s[0], s1 - .02, y - .20, y, q - .11, q + .11, { ton: .14 }); }

@@ -1,4 +1,4 @@
-// Was sich im Keller tun lässt: Kastl sperrt mit dem Schlüssel der Herzogin auf, das größte Fass rollt zur Seite, im vergessenen Gang warten Faden und Springteufel, und die Pulverknechte (js/pulver.js) haben etwas auf dem Rücken.
+// Was sich im Keller tun lässt: Kastl sperrt mit dem Schlüssel der Herzogin auf, das größte Fass rollt zur Seite, im vergessenen Gang warten Faden und Springteufel, dahinter wohnt Meister Jörg (js/werkstatt.js), und die Pulverknechte (js/pulver.js) haben etwas auf dem Rücken.
 // Hier stehen die Regeln und die Lage der beweglichen Stücke. Gebaut sind sie in js/kellerbau.js, gesprochen wird in js/geschichte.js.
 import * as T from '../lib/three.module.js';
 import { KELLERTUER, FASSTOR, BLINDTUER, hoehe } from './welt.js';
@@ -18,15 +18,15 @@ export const FADEN = { raum: 'stollen', s: -2.35, h: .24, laerm: 16, ort: ort('s
 export const TEUFEL = { raum: 'stollen2', s: 3.7, h: 1.36, platte: .42, schaden: .07, aus: .72, ort: ort('stollen2', 3.7, -.70, 1.36) };
 /* Die Laterne am Gürtel, ein Geschenk der Herzogin: Sie leuchtet nur im Keller. Zwischen all dem Papier hält er sie auf Abstand */
 export const LATERNE = { hell: 3.5, archiv: 1.4, h: 1.02 }; const PAPIER = new Set(['archiv', 'akten']);
-/* Von hier aus hört man, wie hinter der vernagelten Tür gehämmert wird. Und die vier Gänge, die im Kreis führen */
-const HOERT = new Set(['stollen2', 'irr1', 'eiskeller']), RING = new Set(['irr1', 'irr2', 'irr3', 'irr4']);
+/* Die vier Gänge, die im Kreis führen */
+const RING = new Set(['irr1', 'irr2', 'irr3', 'irr4']);
 export const ROLLT = 2.7; // so viele Sekunden braucht das Fass
 const PROBE = ort('vorrat', -12.05, -8.72, .8), ENDE = ort('stollen2', 11.35, 0, 1.2), WACHT = { ...ort('gewoelbe', -24.65, -4.6), dreh: 0 }; { const p = ort('gewoelbe', -24.65, -7); WACHT.dreh = Math.atan2(WACHT.x - p.x, WACHT.z - p.z); }
 
 export class Keller {
   /* spiel: { ich, meute(), klang(), tropfen(), sagt(ids, o), melde(was, d), hinweis(text), trifft(k, r), rempelt(k, r), neuesLicht(x, z, r), merkt(), schluessel() } */
-  constructor(spiel) { Object.assign(this, spiel); this.pulver = new Pulver(spiel); this.neu(); this.blatt = []; this.fass = []; this.faden = []; this.feder = []; this.kopf = []; this.klappe = []; this.blind = []; this.war = ''; this.schlag = 1; }
-  neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; this.fragt = 0; this.runde = []; this.imKreis = false; /* einmal im Kreis gelaufen */ Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); Object.assign(BLINDTUER, { auf: 0, soll: 0, warte: 0 }); this.staunt = false; /* vor der Mauer hinter der Tür */ this.pulver?.neu(); }
+  constructor(spiel) { Object.assign(this, spiel); this.pulver = new Pulver(spiel); this.neu(); this.blatt = []; this.fass = []; this.faden = []; this.feder = []; this.kopf = []; this.klappe = []; this.blind = []; this.war = ''; }
+  neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; /* bis zur vernagelten Tür gekommen */ this.runde = []; this.imKreis = false; /* einmal im Kreis gelaufen */ Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); Object.assign(BLINDTUER, { auf: 0, soll: 0, warte: 0 }); this.staunt = false; /* vor der Mauer hinter der Tür */ this.pulver?.neu(); }
 
   /* ---- Bauen ---- teil(Netz, zone) baut ein Netz ins Bild und gibt seine Teile zurück */
   laden(szene, teil) {
@@ -53,9 +53,7 @@ export class Keller {
     if (wo === 'stollen' && I.aus < 0) { const g = zur(I.x, -I.z, NORD); if (!this.riss && this.vorS !== undefined && (this.vorS - FADEN.s) * (g.s - FADEN.s) <= 0) { this.riss = 2; this.klang()?.schellen(FADEN.ort); this.meute()?.bewohner.laerm({ ...FADEN.ort, y: KE }, FADEN.laerm, 3); this.melde('faden', { riss: true }); this.merkt(); } this.vorS = g.s; } else this.vorS = undefined;
     if (wo === 'stollen2' && I.aus < 0) { const g = zur(I.x, -I.z, RAUM.stollen2.l); if (this.sprang < 0 && Math.abs(g.s - TEUFEL.s) < TEUFEL.platte) { this.sprang = 0; this.klang()?.teufel(TEUFEL.ort); const d = RAUM.stollen2.l; this.rempelt(TEUFEL.schaden, new T.Vector3(d.n[0], 0, -d.n[1])); this.melde('teufel'); this.merkt(); } }
     if (RING.has(wo) && this.runde.at(-1) !== wo) { this.runde.push(wo); if (this.runde.length > 5) this.runde.shift(); this.imKreis ||= this.runde.length === 5 && this.runde[4] === this.runde[0] && new Set(this.runde).size === 4; }
-    if (HOERT.has(wo) && I.aus < 0) {
-      /* Hinter der vernagelten Tür hämmert jemand. Kommt man heran, wird es kurz still */
-      const d = Math.abs(ENDE.x - I.x) + Math.abs(ENDE.z - I.z); if (d < 2.4) { if (!this.amEnde) { this.amEnde = true; this.merkt(); } } if ((this.schlag -= dt) < 0 && this.fragt <= 0) { this.reihe = (this.reihe || 0) + 1; this.schlag = this.reihe % 4 ? .62 + Math.random() * .12 : 2.2 + Math.random() * 2.5; this.klang()?.haemmert(ENDE); } } if (this.fragt > 0) this.fragt -= dt; if (this.sprang >= 0) this.sprang += dt; }
+    if (wo === 'stollen2' && !this.amEnde && I.aus < 0 && Math.abs(ENDE.x - I.x) + Math.abs(ENDE.z - I.z) < 2.6) { this.amEnde = true; this.merkt(); } if (this.sprang >= 0) this.sprang += dt; }
 
   /* ---- Was man mit E tun kann ---- */
   anlass() {
@@ -64,8 +62,7 @@ export class Keller {
     if (!F.weg && this.rollt < 0 && g.s > F.s[0] - 1.1 && g.s < F.s[1] + .5 && Math.abs(g.q - F.von) < F.r + 1.8 && vor({ ...F.ort(), y: KE + 1 }, 3.5, .35)) return { text: 'Fass wegrollen', tu: () => { this.rollt = 0; F.schiebt = true; this.klang()?.fassRollt(F.ort(), ROLLT); } };
     { const X = BLINDTUER; if (!X.soll && vor({ x: X.mitte[0], y: X.y + 1, z: X.mitte[1] }, 1.9, .5)) return { text: 'Tür öffnen', tu: () => { X.soll = 1; X.warte = .35; this.klang()?.schloss(X); } }; }
     if (!this.gekostet && vor(PROBE, 1.6, .55)) return { text: 'Wein kosten', tu: () => { this.gekostet = true; this.klang()?.trinken(); this.melde('kostet'); } };
-    if (!this.riss && imRaum(I.x, -I.z, I.y + .3)?.n === 'stollen' && vor({ ...FADEN.ort, y: KE + 1 }, 1.7, .4)) return { text: 'Faden durchschneiden', tu: () => { this.riss = 1; this.klang()?.faden(FADEN.ort); this.melde('faden', { riss: false }); this.merkt(); } };
-    if (this.fragt <= 0 && vor(ENDE, 1.8, .4)) return { text: 'Anklopfen', tu: () => { this.fragt = 5; this.schlag = 1.4; this.klang()?.handlung('klopfen', I); this.hinweis('Vernagelt. Dahinter hämmert jemand. Hier geht es in der nächsten Fassung weiter.'); } }; return null; }
+    if (!this.riss && imRaum(I.x, -I.z, I.y + .3)?.n === 'stollen' && vor({ ...FADEN.ort, y: KE + 1 }, 1.7, .4)) return { text: 'Faden durchschneiden', tu: () => { this.riss = 1; this.klang()?.faden(FADEN.ort); this.melde('faden', { riss: false }); this.merkt(); } }; return null; }
 
   get wartet() { return WACHT; } // hier wacht er auf, und hier beginnt, wer nur den Keller spielen will
   oeffne() { const k = KELLERTUER; if (!k.zu) return; k.zu = false; k.warte = .5; k.soll = 1; this.klang()?.schloss(k); this.merkt(); }

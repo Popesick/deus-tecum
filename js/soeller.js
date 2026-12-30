@@ -23,7 +23,7 @@ export class Soeller {
   constructor(meute) { this.m = meute; this.da = false; this.lage = 'fern'; this.t = 0; this.weg = 0; this.wache = {}; this.hof = []; this.tote = []; this.ereignisse = []; this.meldung = null; this.wahl = 0; this.hilfe = 0; this.uhr = 0; }
   get kaempft() { return this.lage === 'kampf' || this.lage === 'durchbruch'; }
   get grenze() { return KAMPF.viele[Math.min(3, Math.max(0, U.uGuete.value))]; }
-  get alle() { return this.m.menschen; }
+  get alle() { return this.m.menschen.filter(m => !m.eigen); } // ohne Meister Jörg, der bleibt in seiner Werkstatt
   get stehen() { return ['sixt', 'veit', 'lenz'].map(n => this.wache[n]).filter(m => m?.lebt); }
   /* Netze und Haut kommen nach, wenn das Spiel schon läuft */
   async laden(szene, haut) { await menschenLaden(); for (const n of ['sixt', 'veit', 'lenz', 'jobst']) { const m = this.wache[n] = person(szene, haut, PERSONEN[n]); m.wer = n; this.m.menschen.push(m); } for (const [n, s, q, b, tut, haende] of HOF) { const m = person(szene, haut, PERSONEN[n]), o = blick('soeller', s, q, ...b); m.wer = n; m.ort = o; m.tutHof = tut; m.haende = haende; this.hof.push(m); this.m.menschen.push(m); }

@@ -1,6 +1,6 @@
 // Die Karte auf Pergament. Sie zeigt nur, was Kastl schon gesehen hat: draußen lichtet sich der Nebel, wo sein Blick hinkommt, drinnen erscheint ein Raum, sobald er ihn betritt.
 // Verschlossenes trägt ein Zeichen, sobald er davorstand. Hat er den Schlüssel, steht auch das dabei.
-import { D, TUER, GITTER, RIEGEL, FUNDE, KELLERTUER, FASSTOR } from './welt.js';
+import { D, TUER, GITTER, RIEGEL, FUNDE, KELLERTUER, FASSTOR, WERKTUER } from './welt.js';
 import { RAEUME, RAUM, TUEREN, MOEBEL } from './raeume.js';
 import { WEHR } from './boeden.js';
 import { TORE, HAEUSER, BRUECKE, LEITER, START } from './plan.js';
@@ -20,6 +20,7 @@ const SCHLOESSER = [
   { n: 'brunnen', x: TUER.x, z: TUER.z, y: TUER.y, zeichen: k => TUER.auf > .3 || TUER.soll ? null : k.schluessel() ? 'schluessel' : 'schloss' },
   { n: 'laube', x: RIEGEL.mitte[0], z: RIEGEL.mitte[1], y: RIEGEL.y, zeichen: () => RIEGEL.zu ? 'balken' : null },
   { n: 'keller', x: KELLERTUER.mitte[0], z: KELLERTUER.mitte[1], y: KELLERTUER.y, zeichen: k => !KELLERTUER.zu ? null : k.schluessel('keller') ? 'schluessel' : 'schloss', weit: 4 },
+  { n: 'werkstatt', x: WERKTUER.mitte[0], z: WERKTUER.mitte[1], y: WERKTUER.y, zeichen: () => WERKTUER.bretter && FASSTOR.weg ? 'nagel' : null, weit: 3 },
   { n: 'tor', x: mitte(TORE[0])[0], z: mitte(TORE[0])[1], y: 4.4, zeichen: () => 'nagel', weit: 14 },
   { n: 'gitter', x: GITTER.x, z: GITTER.z, y: GITTER.y, zeichen: () => GITTER.los ? 'gitter' : null }];
 const SAGT = { schloss: 'abgeschlossen', schluessel: 'Schlüssel dabei', balken: 'von innen verriegelt', nagel: 'vernagelt', gitter: 'Gitter unten' };

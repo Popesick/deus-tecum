@@ -1,6 +1,6 @@
 // Wegsuche in der inneren Burg: ein festes Netz aus Feldern zu 35 cm über Räume, Treppen, Lauben und Burghof, mit sieben Ebenen übereinander, die unterste im Keller. Jedes Feld wird nur einmal vermessen.
 // Vom Ziel aus geflutet, weiß jedes Feld, wohin es weitergeht. Kein DOM.
-import { hoehe, abstand, TUER, GITTER, RIEGEL, KELLERTUER, FASSTOR } from './welt.js';
+import { hoehe, abstand, TUER, GITTER, RIEGEL, KELLERTUER, FASSTOR, WERKTUER } from './welt.js';
 import { TUEREN, imKeller } from './raeume.js';
 const F = .35, X0 = -49, Z0 = -24, N = 241, M = 243, S = 7, NF = N * M, UNTEN = -1.2, STOCK = 2.3, RAD = .29;
 const H = new Float32Array(NF * S), K = new Uint8Array(NF * S), reihe = new Int32Array(NF * S); // K: 1 frei, 2 aus dieser Höhe versperrt
@@ -8,7 +8,7 @@ const ebene = h => Math.floor((h - UNTEN) / STOCK), X = c => X0 + (c % N + .5) *
 /* Die Mitte der Bahn, auf der das große Fass rollt */
 const ROLLT = (() => { const w = FASSTOR.weg; FASSTOR.weg = .5; const p = FASSTOR.ort(); FASSTOR.weg = w; return p; })();
 /* Was sich bewegt, wird jedes Mal neu gemessen, das im Keller aber nur auf seiner Höhe: sonst kostet jede Flutung das Vierfache */
-const lose = (x, z, h) => Math.hypot(x - TUER.x, z - TUER.z) < 1.9 || Math.hypot(x - GITTER.x, z - GITTER.z) < 2.6 || Math.hypot(x - RIEGEL.x, z - RIEGEL.z) < 1.7 || (h < 7.5 && Math.hypot(x - KELLERTUER.x, z - KELLERTUER.z) < 1.7) || (h < 3.4 && (Math.hypot(x - ROLLT.x, z - ROLLT.z) < 3 || Math.hypot(x - FASSTOR.tuer[0], z - FASSTOR.tuer[1]) < 1.7));
+const lose = (x, z, h) => Math.hypot(x - TUER.x, z - TUER.z) < 1.9 || Math.hypot(x - GITTER.x, z - GITTER.z) < 2.6 || Math.hypot(x - RIEGEL.x, z - RIEGEL.z) < 1.7 || (h < 7.5 && Math.hypot(x - KELLERTUER.x, z - KELLERTUER.z) < 1.7) || (h < 3.4 && (Math.hypot(x - ROLLT.x, z - ROLLT.z) < 3 || Math.hypot(x - WERKTUER.x, z - WERKTUER.z) < 1.9 || Math.hypot(x - FASSTOR.tuer[0], z - FASSTOR.tuer[1]) < 1.7));
 function feld(i, j, h) { // das Feld, das man von der Höhe h aus betritt, oder -1
   if (i < 0 || j < 0 || i >= N || j >= M) return -1; const e = ebene(h), q = j * N + i; for (let k = 0; k < 3; k++) { const l = e + (k === 1 ? -1 : k === 2 ? 1 : 0), c = l * NF + q; if (l >= 0 && l < S && K[c] & 1 && H[c] - h < .55 && h - H[c] < .55) return c; } if (e < 0 || e >= S || K[e * NF + q] & 2) return -1;
   const x = X(q), z = Z(q), y = hoehe(x, z, h + .5, true), frei = abstand(x, z, y + .3) > RAD, l = ebene(y), los = lose(x, z, h); if (!frei) { if (!los) K[e * NF + q] |= 2; return -1; } if (Math.abs(y - h) > .55 || l < 0 || l >= S) return -1; const c = l * NF + q; H[c] = y; if (!los) K[c] |= 1; return c; }
@@ -18,7 +18,7 @@ export const VORM_HAUS = (() => { const t = TUEREN[0]; return { x: t.e[0] + t.ne
 
 const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
 /* Welche Türen offen stehen: Ändert sich das, gilt die alte Flutung nicht mehr */
-const tueren = () => (RIEGEL.auf > .6 ? 1 : 0) + (TUER.auf > .6 ? 2 : 0) + (GITTER.h < 1.75 ? 4 : 0) + (KELLERTUER.auf > .6 ? 8 : 0) + (FASSTOR.weg > .95 ? 16 : 0);
+const tueren = () => (RIEGEL.auf > .6 ? 1 : 0) + (TUER.auf > .6 ? 2 : 0) + (GITTER.h < 1.75 ? 4 : 0) + (KELLERTUER.auf > .6 ? 8 : 0) + (FASSTOR.weg > .95 ? 16 : 0) + (WERKTUER.auf > .6 ? 32 : 0);
 /* Eine Flutung: von jedem Feld das nächste auf dem Weg zum Ziel, dazu die Entfernung in Schritten */
 class Flut {
   constructor() { this.von = new Int32Array(NF * S); this.weit = new Uint16Array(NF * S); this.fuer = { x: 1e9, y: 0, z: 0 }; this.neu = this.dran = -1e9; }

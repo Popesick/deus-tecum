@@ -67,6 +67,9 @@ export const RAEUME = Object.entries({
   irr3: { l: NORD, s: [13.3, 26.2], q: [-9.55, -8.05], y: KE, h: 2.35, decke: { art: 'tonne', k: 1.86 }, boden: 'ziegel', hall: .75, zone: 'keller', mauer: .06 },
   irr4: { l: laengs(18.4, -7.4, -2.1), s: [0, 5.3], q: [-.75, .75], y: KE, h: 2.35, decke: { art: 'tonne', k: 1.86 }, boden: 'ziegel', hall: .7, zone: 'keller', mauer: .06 },
   verlies: { l: NORD, s: [25.9, 30.6], q: [6.9, 11.2], y: KE, h: 2.9, decke: { art: 'tonne', k: 1.95 }, boden: 'platten', hall: .8, zone: 'keller', mauer: .25 },
+  // Hinter der vernagelten Tür: die Büchsenwerkstatt von Meister Jörg und sein Probierstand, beide unter dem Burghof
+  werkstatt: { l: NORD, s: [6.5, 15.5], q: [2.4, 9.0], y: KE, h: 3.4, decke: { art: 'kreuz', n: 3, m: 1, k: 1.55 }, boden: 'platten', hall: .45, zone: 'keller', mauer: .42 },
+  probe: { l: NORD, s: [16.2, 24.8], q: [4.2, 7.2], y: KE, h: 2.75, decke: { art: 'tonne', k: 1.85 }, boden: 'ziegel', hall: .7, zone: 'keller', mauer: .12 },
 }).map(([n, r], i) => ({ n, i, art: 'stein', ...r }));
 export const RAUM = Object.fromEntries(RAEUME.map(r => [r.n, r]));
 
@@ -131,6 +134,8 @@ export const TUEREN = [
   tuer('Blinder Gang, Quergang unten', ['irr3', 'q1', 18.4], ['irr4', 's0', 0], 1.0, 1.78, .35),
   tuer('Blinder Gang, Quergang oben', ['irr4', 's1', 0], ['irr1', 'q0', 18.4], 1.0, 1.78, .35),
   tuer('Blinder Gang zum Verlies', ['irr2', 's1', 0], ['verlies', 'q0', 27.6], 1.05, 1.8, .3, { stein: true }),
+  tuer('Vergessener Gang zur Werkstatt', ['stollen2', 's1', 0], ['werkstatt', 'q0', 11], 1.1, 1.92, .3, { werk: true }),
+  tuer('Werkstatt zum Probierstand', ['werkstatt', 's1', 5.7], ['probe', 's0', 5.7], 1.1, 1.95, .4),
 ].map(t => { const r = RAUM[t.von[0]], a = wand(r, t.von[1]), ta = a.t(t.von[2]), [n, x, y] = t.nach; t.y ??= r.y; t.a = a.l.p(ta); t.na = a.l.n;
   if (RAUM[n]) { const b = wand(RAUM[n], x); t.e = b.l.p(b.t(y)); t.ne = b.l.n; } else { const g = zur(...t.a, n === 'hof' ? NORD : x), l = n === 'hof' ? NORD : x; t.e = l.p(g.s, n === 'hof' ? 0 : y); t.ne = l.n; } return t; }); // a, e: Mitte der Öffnung auf beiden Seiten; na, ne: Richtung in den Raum dort
 
@@ -224,7 +229,7 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   for (const [s, q, w] of [[-15.25, .95, 0], [-15.25, 6.25, 2], [-13.05, .95, 0], [-13.05, 6.25, 2], [-20.1, 4.95, 3]]) stell('archiv', 'pult', [s - .28, s + .28], [q - .25, q + .25], 1.25, w ? { wende: w } : {}); stell('archiv', 'schreibtisch', [-11.0, -10.2], [2.75, 4.45], .76); stell('archiv', 'bank', [-9.93, -9.63], [3.1, 4.1], .45); stell('archiv', 'truhe', [-10.9, -9.5], [.45, 1.0], .62); stell('archiv', 'truhe', [-10.9, -9.5], [6.2, 6.75], .62);
   // Der vergessene Gang: zwei Schilder, ein paar Kisten, am Ende eine vernagelte Tür mit Licht dahinter
   stell('stollen', 'warnschild', [.25, 1.15], [-7.86, -7.8], .62, { auf: 1.05, frei: true, an: 'q1', saat: 5, zeilen: [[.42, .045, -.82, -.28], [.42, .045, -.18, .80], [.16, .034, -.6, .6]], weg: [[.42, -.88, -.24]] }); stell('stollen', 'truhe', [6.6, 7.5], [-9.26, -8.85], .5); rund('stollen', 'fass', 9.15, -9.0, .27, .7);
-  stell('stollen2', 'warnschild', [5.2, 6.1], [-.75, -.69], .62, { auf: 1.10, frei: true, an: 'q0', saat: 9, zeilen: [[.42, .045, -.8, .1], [.42, .045, .18, .8], [.16, .040, -.85, .85]] }); stell('stollen2', 'teufelskasten', [3.5, 3.9], [-.75, -.55], .5, { auf: 1.12, frei: true }); stell('stollen2', 'verschlag', [11.3, 11.5], [-.55, .55], 1.9);
+  stell('stollen2', 'warnschild', [5.2, 6.1], [-.75, -.69], .62, { auf: 1.10, frei: true, an: 'q0', saat: 9, zeilen: [[.42, .045, -.8, .1], [.42, .045, .18, .8], [.16, .040, -.85, .85]] }); stell('stollen2', 'teufelskasten', [3.5, 3.9], [-.75, -.55], .5, { auf: 1.12, frei: true });
   // Gruft der Burgkapläne: drei Särge aus Stein, einer davon offen, am Ende ein Sockel mit dem Ewigen Licht darüber
   stell('gruft', 'sarg', [-.55, .4], [-13.6, -11.4], .84); stell('gruft', 'sarg', [1.75, 2.7], [-13.3, -11.1], .84, { schief: .17 }); stell('gruft', 'sarg', [6.4, 7.32], [-13.9, -11.7], .84); stell('gruft', 'sockel', [4.65, 5.95], [-14.85, -14.25], .8); for (const s of [.25, 1.95]) stell('gruft', 'grabplatte', [s - .4, s + .4], [-14.9, -14.82], 1.25, { auf: .6, frei: true });
   // Eiskeller: Blöcke aus dem Winter, in Stroh gepackt, darüber hängt, was kühl bleiben soll
@@ -235,6 +240,13 @@ export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.p
   stell('irr1', 'truhe', [22.9, 23.8], [-1.41, -1.0], .5); rund('irr1', 'fass', 13.9, -.27, .27, .7); for (const s of [2.05, 5.3, 9.8, 15.6]) stell('irr2', 'stuetze', [s - .07, s + .07], [-.75, .75], 1.84, { frei: true }); stell('irr2', 'schutt', [0, 1.55], [-.75, .75], 2.0); stell('irr2', 'scheite', [16.4, 17.3], [-.73, -.33], .5);
   stell('irr3', 'blindtuer', [13.3, 13.42], [-9.27, -8.06], 1.85, { frei: true, tuer: [-8.66, 1.0] }); stell('irr3', 'truhe', [14.7, 15.6], [-9.52, -9.1], .5); stell('irr3', 'saecke', [23.4, 24.3], [-9.5, -8.95], .55); stell('irr3', 'stuetze', [22.5, 22.64], [-9.55, -8.05], 1.84, { frei: true });
   stell('verlies', 'gitter', [25.9, 27.05], [8.37, 8.43], 2.8); stell('verlies', 'gitter', [28.15, 30.6], [8.37, 8.43], 2.8); stell('verlies', 'gitter', [27.05, 28.15], [8.37, 8.43], .8, { auf: 2.0, frei: true }); stell('verlies', 'gitter', [28.12, 28.18], [8.45, 9.5], 1.92, { luft: .06 }); stell('verlies', 'bank', [25.95, 26.4], [9.2, 10.9], .45); stell('verlies', 'ketten', [29.0, 30.0], [11.05, 11.2], 1.0, { auf: .7, frei: true, an: 'q1' }); stell('verlies', 'stroh', [26.4, 30.4], [8.9, 11.1], .03, { frei: true, halme: 380 }); rund('verlies', 'bottich', 30.2, 8.95, .24, .32);
+  // Werkstatt: links die Esse mit Amboss, hinten die Werkbank, vor der Tür zwei umgekippte Bänke als Schanze, das Pulver weit weg vom Feuer
+  stell('werkstatt', 'esse', [6.5, 7.75], [6.45, 8.35], .84); stell('werkstatt', 'blasebalg', [6.62, 7.42], [4.75, 6.25], .95); rund('werkstatt', 'amboss', 9.05, 7.35, .29, .80); rund('werkstatt', 'bottich', 8.35, 8.62, .27, .52); stell('werkstatt', 'scheite', [6.55, 7.6], [8.48, 8.95], .45); stell('werkstatt', 'regal', [6.7, 9.0], [2.42, 2.87], 1.9);
+  stell('werkstatt', 'werkbank', [10.0, 14.35], [8.36, 8.98], .86); stell('werkstatt', 'werkzeugwand', [10.1, 14.3], [8.9, 9.0], .85, { auf: 1.18, frei: true }); stell('werkstatt', 'truhe', [14.55, 15.4], [8.42, 8.96], .5); stell('werkstatt', 'teufelsregal', [15.06, 15.48], [6.75, 8.2], 1.9); stell('werkstatt', 'fluegel', [8.7, 13.5], [5.95, 7.15], .3, { auf: 2.12, frei: true });
+  stell('werkstatt', 'schanze', [9.05, 11.0], [4.55, 5.15], .84); stell('werkstatt', 'schanze', [11.12, 12.75], [4.35, 4.95], .78); stell('werkstatt', 'saecke', [8.0, 8.95], [4.4, 5.1], .7); rund('werkstatt', 'fass', 7.72, 4.6, .33, .88); stell('werkstatt', 'bank', [10.15, 11.75], [6.55, 6.88], .45);
+  for (const [s, q, r] of [[15.1, 2.8, .26], [14.5, 2.76, .25], [15.12, 3.4, .25], [13.95, 2.74, .23]]) rund('werkstatt', 'pulver', s, q, r, r * 2.5); stell('werkstatt', 'warnschild', [14.1, 15.0], [2.4, 2.46], .62, { auf: 1.12, frei: true, an: 'q0', saat: 13, zeilen: [[.42, .045, -.82, .0], [.42, .045, .08, .78], [.16, .045, -.6, .5]] });
+  // Probierstand: vorn der Tisch, hinten Strohballen mit einer Scheibe und ein Harnisch, der es hinter sich hat
+  stell('probe', 'probetisch', [16.75, 18.5], [4.23, 4.85], .8); stell('probe', 'scheibe', [24.05, 24.78], [4.95, 6.45], 2.0); rund('probe', 'probeharnisch', 23.2, 4.72, .22, 1.4); stell('probe', 'saecke', [22.9, 23.9], [6.65, 7.15], .5); stell('probe', 'stroh', [21.6, 24.0], [4.4, 7.0], .03, { frei: true, halme: 260 });
   stell('soeller', 'tisch', [-6.6, -5.2], [-12.4, -11.6], .76, { mit: 'wein' }); stell('soeller', 'stuhl', [-6.2, -5.65], [-11.35, -10.8], 1.2, { blick: 'q0' }); stell('soeller', 'tragsessel', [.56, 1.24], [-11.75, -11.05], 1.32, { blick: 's0' });
 }
 
@@ -306,6 +318,7 @@ export const LICHTER = [
   ['wendel', -24.65, -10.16, 5.35, 4.2, 6.5, 'wand', 'q0'], ['wendel', -25.86, -8.95, 3.05, 3.6, 6, 'wand', 's0'], ['vorrat', -19.4, -7.6, 2.3, 4.6, 8.5, 'laterne'], ['vorrat', -11.35, -7.9, 2.35, 4.6, 8.5, 'laterne'], ['vorrat', -11.8, -4.5, 1.12, 3.6, 7, 'kerzen'], ['vorrat', -7.0, -2.9, 2.2, 2.4, 6.5, 'laterne'],
   ['archiv', -10.62, 3.0, .98, 6.5, 12, 'tisch'], ['archiv', -18.5, 3.55, 2.15, 3.0, 8, 'laterne'], ['stollen', 5.6, -8.0, 1.72, 2.4, 6, 'arm', [5.6, -7.8]], ['stollen2', 11.05, 0, .42, 3.2, 6.5, 'spalt'],
   ['gruft', 5.3, -13.9, 2.0, 2.8, 7.5, 'laterne'], ['eiskeller', 2.6, -.4, 2.2, 2.2, 7, 'laterne'], ['irr1', 21.8, -.15, 1.72, 2.2, 6, 'arm', [21.8, .05]], ['irr2', 14.7, .55, 1.72, 2.0, 6, 'arm', [14.7, .75]], ['verlies', 27.0, 10.3, 1.95, 2.8, 7, 'laterne'],
+  ['werkstatt', 7.3, 7.4, 1.22, 9.5, 10, 'herd'], ['werkstatt', 11.25, 5.55, 2.2, 5.0, 9, 'laterne'], ['werkstatt', 13.55, 8.72, 1.08, 3.4, 7, 'tisch'], ['probe', 17.7, 5.6, 2.0, 4.2, 8, 'laterne'], ['probe', 22.6, 7.05, 1.62, 3.0, 6.5, 'arm', [22.6, 7.2]],
 ].map(([raum, s, q, h, i, r, art, an]) => { const R = RAUM[raum], p = R.l.p(s, q); return { raum, R, s, q, x: p[0], y: p[1], boden: R.y, h, i, r, art, an }; });
 
 /* Innen? Kästen über alles, was Räume und Mauern füllt: für Nebel, Nässe, Regen und Geräusche. [Linie, s, q, y] */

@@ -132,6 +132,8 @@ const flink = (B, f) => ({ ...B, ...Object.fromEntries(['treff', 'ende', 'frei',
     P(.225, [.066, -.130, -.632], [-.10, .08, -.99], [-.30, -.80, -.10], .30),
     P(.440, [.165, -.190, -.440], [-.26, .52, -.81], [-.30, -.40, -.60], .25),
     [.74]] } };
+/* Streithammer: die Wege der Axt, nur schwerfälliger. Er bleibt nicht stecken */
+const BAHN_K = { leicht: flink(BAHN.leicht, 1.12), stark: flink(BAHN.stark, 1.10), stoss: BAHN.stoss };
 /* Langes Schwert, zwei Hände: Gezählt wird die rechte vorn an der Parierstange, die linke greift dahinter am Knauf (letztes Feld, darum negativ) */
 const LG = -.125, BAHN_L = {
   leicht: { treff: .350, ende: 1.02, frei: .66, zisch: .25, oben: .215, schub: .25, weich: [5, 2, 3, 1, 4, 4, 5], p: [ // Zornhau: von rechts oben schräg herunter
@@ -170,6 +172,7 @@ const SATZ = {
   schwert: { bahn: BAHN_S, r: RUHE_S, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
   messer: { bahn: BAHN_M, r: LOCKER([.188, -.172, -.425], [-.33, .85, -.42], 8), l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: LOCKER([.222, -.090, -.320], [-.10, .97, -.12], 10), ell: ELLBOGEN },
   langschwert: { bahn: BAHN_L, r: { ...lad([.150, -.190, -.400], [-.26, .83, -.49], [-.30, -.55, -.78]), ab: LG }, renn: { ...lad([.195, -.285, -.310], [.10, .98, .16], [-.22, .16, -.96]), ab: LG }, deck: { ...lad([.150, -.170, -.430], [-.78, .60, -.18], [-.10, .15, -.98]), ab: LG }, lade: { ...lad([.170, .010, -.310], [.16, .74, .65], [-.10, .65, -.75]), ab: LG }, ell: V(.38, -.40, .10) },
+  hammer: { bahn: BAHN_K, r: RUHE, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
   schild: { bahn: BAHN_T, r: lad([.255, -.285, -.40], [.10, .97, -.22], [-.90, .10, -.42]), l: lad([.262, -.305, -.40], [.10, .97, -.22], [-.90, .10, -.42]), renn: lad([.27, -.33, -.37], [.25, .95, -.15], [-.75, .15, -.64]), deck: lad([.075, -.205, -.46], ...TAFEL), ell: V(.44, -.34, -.16), biegt: .10 }, // der Schild ist am Unterarm festgeschnallt
   hellebarde: { bahn: BAHN_H, r: { ...lad([.245, -.375, -.185], [-.36, .62, -.70], [-.30, -.76, -.58]), ab: .33 }, renn: { ...lad([.250, -.400, -.200], [-.52, .74, -.42], [-.45, -.60, -.66]), ab: .34 }, deck: { ...lad([.255, -.205, -.470], [-.88, .46, -.08], [-.10, -.02, -1]), ab: .54 }, lade: { ...lad([.240, -.370, -.350], [.10, .99, .04], [0, .04, -1]), ab: .26 }, ladeTief: { ...lad([.220, -.275, .010], [-.14, .11, -.98], [-.10, -.98, -.11]), ab: .37 }, ell: V(.40, -.34, .16) },
 }, WIRD = { leicht: 'stark', rueck: 'stark', stich: 'stichTief' }; // was aus dem gehaltenen Hieb wird

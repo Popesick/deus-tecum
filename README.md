@@ -13,7 +13,7 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - Am besten am Rechner mit Maus, Tastatur und Kopfhörern, in einem aktuellen Chrome, Edge, Firefox oder Safari. Am Handy geht es mit zwei Daumen, das ist aber kaum erprobt
 - Ruckelt es: In den Optionen (`O`, auch im Titelmenü) gibt es einen Leistungstest, der eine Grafikqualität empfiehlt. In den ersten Sekunden stockt es auf schwächeren Rechnern, das legt sich
 - Das Spiel speichert von selbst an wichtigen Stellen, dazu gibt es in den Optionen (`O`) einen eigenen Stand. Beide liegen nur in diesem Browser: Wer den Browser wechselt oder seine Daten löscht, fängt von vorn an
-- Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern. Ist sie sauber, schickt er einen in den Keller; der ist zur Hälfte gebaut und endet an einer vernagelten Tür. Wer nur den Keller ausprobieren will: **https://popesick.github.io/deus-tecum/?keller** beginnt mit Ausrüstung davor und hat eigene Spielstände. Der Schlüssel zum Brunnenhaus ist noch nirgends zu finden. Stimmen gibt es erst für einzelne Sätze, alles Gesprochene steht als Untertitel da
+- Es ist ein Zwischenstand. Man kommt vom äußeren Tor bis zum Herzog auf den Söller und kann danach in seinem Auftrag die Burg säubern. Ist sie sauber, schickt er einen in den Keller; an dessen Ende wartet Meister Jörg in seiner Büchsenwerkstatt, und mit dem Schlüssel zum Brunnenhaus ist vorerst Schluss. Wer nur den Keller ausprobieren will: **https://popesick.github.io/deus-tecum/?keller** beginnt mit Ausrüstung davor, **https://popesick.github.io/deus-tecum/?werkstatt** gleich vor der vernagelten Tür; beide haben eigene Spielstände. Stimmen gibt es erst für einzelne Sätze, alles Gesprochene steht als Untertitel da
 - Wer einen Fehler findet: Ein Bildschirmfoto mit eingeschalteter Anzeige (`F`: Bildrate, Auflösung, Grafikkarte) hilft beim Suchen
 - Es wird gekämpft, und es fließt Blut
 
@@ -44,7 +44,9 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Fürstenbau und Narrentreppe:** Westlich der inneren Treppe liegen Hofstube, Kanzlei und ein Schlafzimmer übereinander, dahinter ein Gewölbe und zwei bemalte Kabinette. Vom Gewölbe führt die Narrentreppe durch alle Stockwerke, ringsum bemalt mit lebensgroßen Figuren der Commedia dell’arte
 - **Der Herzog auf dem Söller:** Ludwig sitzt dort im Tragsessel, bei ihm die Herzogin Amalia, Pater Emmeram, eine Hofdame und der Kämmerer. Im Vorraum halten Sixt und zwei Männer der Leibwache die Tür, ein vierter steht dahinter. Solange niemand kommt, gewinnt keine Seite. Sobald man den Raum betritt, zählt es: Hilft man nicht, fallen die Wachen nach etwa einer Dreiviertelminute, und danach ist der Hof verloren
 - **Der Keller:** Ist die letzte Ecke der Burg gesäubert, steht das groß im Bild. Den Bericht erstattet Kastl von selbst, sobald er wieder auf den Söller kommt; ist er zu früh dran, nennt eine Meldung die Gebiete, die noch fehlen, und wer den Herzog anspricht, bekommt es von ihm selbst zu hören. Erst beim Bericht erfährt er, dass es einen Keller gibt. Die Herzogin nimmt Kastl an der Söllertür beiseite und gibt ihm Schlüssel und Laterne, aufsperren muss er im Gewölbe hinter der Hofstube selbst. Eine Wendeltreppe führt hinunter in den Weinkeller mit seinen Lagerfässern, daneben liegt das Archiv, in dem der Schreiber noch an seinem Tisch sitzt und sich fünf Schriftstücke lesen lassen. Manche Tote tragen ein Pulverfass auf dem Rücken: Kommt man ihnen zu nah, brennt die Lunte, und nach zweieinhalb Sekunden kracht es. Ein Pfeil lässt das Fass sofort hochgehen, ein Stoß schafft Abstand, und wer es geschickt anstellt, räumt mit einem Knall die halbe Gesellschaft ab. Hinter dem größten Fass beginnt ein vergessener Gang, und jemand hat dort Warnschilder aufgehängt, die man ernst nehmen sollte. Von ihm zweigen die Gruft der Burgkapläne und ein Eiskeller ab, weiter hinten vier blinde Gänge, in denen man im Kreis laufen kann: Am Ende des einen steht eine Tür, die man sich erst aufziehen muss, um zu sehen, was dahinter ist, der andere ist eingestürzt, und am südlichen Ende liegt ein Verlies. Hinter dem Archiv stapeln sich in einem eigenen Gang die ungeöffneten Bittschriften. In den Sackgassen liegt etwas, das den Umweg lohnt
-- **Als Nächstes:** die restlichen Stimmen (Keller, Gespräche mit dem Hof), die Büchsenwerkstatt hinter der vernagelten Tür und die Gebiete vor dem Fallgitter
+- **Die Büchsenwerkstatt:** Am Ende des vergessenen Ganges ist eine Tür vernagelt, und dahinter hämmert jemand. Wer klopft und die Bretter abreißt, steht vor der Büchse von Meister Jörg, und der hat Kastl einiges vorzuwerfen. Danach zeigt er ihm auf dem Probierstand nebenan, woran er gearbeitet hat. Kommt ein Toter in die Werkstatt, schießt der Meister selbst. Ist der Keller leer, schickt er Kastl mit einem Seil zum Herzog, und der rückt den Schlüssel zum Brunnenhaus heraus
+- **Rosenkranz, Donnerkrüge und Streithammer:** Der Rosenkranz hat sechs Läufe, die sich nach jedem Schuss um ein Sechstel weiterdrehen. Er schlägt durch jeden Harnisch, ist aber weit zu hören, und nachgeladen wird Lauf für Lauf. Pulver und Kugeln gibt es nur bei Jörg. Ein Donnerkrug brennt nach dem Werfen noch zwei Sekunden, prallt von Wänden ab und nimmt keine Rücksicht. Der Streithammer ist langsam und für Leute im Harnisch gemacht
+- **Als Nächstes:** der Abstieg in den Brunnen, die restlichen Stimmen (Keller, Meister Jörg, Gespräche mit dem Hof) und die Gebiete vor dem Fallgitter
 
 Die Burg selbst stammt aus dem Projekt „Burg Trausnitz“ und wird dort als reine Umgebung weitergeführt. Lage, Höhen und Dächer stimmen mit den amtlichen Daten überein. Leiter, Krater und Schmuck sind erfunden, die Holztreppen am Wehrgang und die Einrichtung des Brunnenhauses angenommen. Der Grundriss der Räume folgt den Plänen der Burg; die innere Treppe, die Speisekammer, der ganze Keller, die Raumhöhen und die ganze Einrichtung sind angenommen, ebenso Aufteilung und Nutzung der Räume im Fürstenbau und im Mittelgeschoss. Auf den Plänen reicht der Weiße Saal durch beide Obergeschosse, hier liegt der Tanzsaal darunter.
 
@@ -59,12 +61,14 @@ Die Narrentreppe gibt es wirklich, aber erst seit dem Italienischen Anbau von 15
 | W A S D | gehen |
 | Maus | umsehen |
 | Umschalt | rennen, solange die Ausdauer reicht |
-| E | Leiter hinaufsteigen, Waffen und Rüstung nehmen, Vorräte einstecken, reden, lesen, Orgel spielen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen; im Keller Fass wegrollen, Tür aufziehen, Wein kosten, Faden durchschneiden |
+| E | Leiter hinaufsteigen, Waffen und Rüstung nehmen, Vorräte einstecken, reden, lesen, Orgel spielen, das Seil des Fallgitters kappen, den Balken von der Laubentür nehmen, Brunnenhaus auf- und abschließen; im Keller Fass wegrollen, Tür aufziehen, Bretter abreißen, Wein kosten, Faden durchschneiden |
 | Linksklick | schlagen, sobald man eine Waffe hat; gehalten: ausholen und stark zuschlagen; mit dem Bogen: spannen und loslassen |
 | Rechtsklick halten | decken; im letzten Moment gehoben ist es eine Parade, die den Gegner taumeln lässt |
 | dabei Linksklick | wegstoßen, auch vom Wehrgang hinunter; mit zweiter Axt oder Schild hält die Linke die Deckung und stößt von selbst, die Rechte schlägt; die Hellebarde stößt nur, das lange Schwert sticht |
 | 1, 2, 4, 5 | Axt, Bogen, Schwert, Hellebarde; Q oder Mausrad: die nächste |
-| 7, 8 | langes Messer, langes Schwert |
+| 7, 8, 9 | langes Messer, langes Schwert, Streithammer |
+| 0, R | Rosenkranz: jeder Klick ein Schuss, Rechtsklick zielt; R lädt nach |
+| G | einen Donnerkrug werfen |
 | X | links Schild oder zweite Axt |
 | 3, 6 | essen, Wein trinken |
 | V | Vollbild an und aus, auch in den Optionen |
@@ -166,6 +170,8 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/narren.js` | die Narrentreppe: Läufe, Säulen, Gewölbe und welches Bild an welcher Wand ist; `texturen/narren.webp` malt `werkzeuge/malerei.mjs` |
 | `js/hausnetz.js` | Wegsuche im Haus, um Möbel herum und über die innere Treppe |
 | `js/kellerbau.js`, `keller.js`, `pulver.js` | Fässer, Regale, Pulte, Särge, Eis, Stützen, Gitter und Fallen im Keller; was sich dort tun lässt: Tür, Fass, Faden, Springteufel, Laterne; die Pulverknechte mit Lunte und Knall |
+| `js/werkbau.js`, `werkstatt.js` | Einrichtung der Büchsenwerkstatt und des Probierstands; Meister Jörg: Bretter, Streit, Wege, was er hergibt und wann er schießt |
+| `js/rosenkranz.js`, `krug.js`, `donner.js` | Rosenkranz und Donnerkrug: Netz, Haltung, Laden, Wurf; was Kugeln und Krüge anrichten |
 | `js/tracht.js` | Festkleidung, Kranz und Barett der Hochzeitsgäste |
 | `daten/burg.bin` | Gelände, Gebäude, Stadt und Bäume, gebaut von `werkzeuge/gelaende.mjs` |
 | `js/welt.js`, `boeden.js` | Bodenhöhe, Hindernisse, Bodenbelag; Treppen, Wehrgang und Lauben über dem Gelände |
@@ -213,6 +219,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/vollbild.mjs`: Vollbild mit Schalter und Taste, Maus und Pause dabei
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/gaenge.mjs [Ordner]`: was vom vergessenen Gang abzweigt: alles zu Fuß, Funde und Bittschrift, jeder Satz an seinem Ort, Verfolger durch alle Türen, ältere Spielstände, die Karte des Kellers
+- `test/werkstatt.mjs`: das Kapitel um Meister Jörg am Stück: Bretter, Streit, Bank, Probierstand, Rosenkranz, Krüge, Hammer, Seil und Schlüssel, alte und neue Spielstände
 - `test/tueren.mjs`: Sieht man durch jede Tür, durch die man gehen kann, steht keine fremde Mauer in einem Raum, und wird überall das Geschoss gezeichnet, in dem man gerade ist?
 - `test/lauben.mjs`: schickt Strahlen aus jeder Laube des Innenhofs und meldet Spalte an Boden, Brüstung und Rückwand
 - `test/klang.mjs [Ordner]`: rechnet Spielszenen in Ton um und misst Lautstärke, Richtung und Hall; `TEIL=1` bis `7` nimmt nur einen Teil, alles auf einmal braucht viel Speicher
