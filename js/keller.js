@@ -1,7 +1,7 @@
 // Was sich im Keller tun lässt: Kastl sperrt mit dem Schlüssel der Herzogin auf, das größte Fass rollt zur Seite, im vergessenen Gang warten Faden und Springteufel, und die Pulverknechte (js/pulver.js) haben etwas auf dem Rücken.
 // Hier stehen die Regeln und die Lage der beweglichen Stücke. Gebaut sind sie in js/kellerbau.js, gesprochen wird in js/geschichte.js.
 import * as T from '../lib/three.module.js';
-import { KELLERTUER, FASSTOR, hoehe } from './welt.js';
+import { KELLERTUER, FASSTOR, BLINDTUER, hoehe } from './welt.js';
 import { RAUM, NORD, KE, imRaum, imKeller } from './raeume.js';
 import { zur } from './ebene.js';
 import { tuerblatt } from './treppen.js';
@@ -25,20 +25,20 @@ const PROBE = ort('vorrat', -12.05, -8.72, .8), ENDE = ort('stollen2', 11.35, 0,
 
 export class Keller {
   /* spiel: { ich, meute(), klang(), tropfen(), sagt(ids, o), melde(was, d), hinweis(text), trifft(k, r), rempelt(k, r), neuesLicht(x, z, r), merkt(), schluessel() } */
-  constructor(spiel) { Object.assign(this, spiel); this.pulver = new Pulver(spiel); this.neu(); this.blatt = []; this.fass = []; this.faden = []; this.feder = []; this.kopf = []; this.klappe = []; this.war = ''; this.schlag = 1; }
-  neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; this.fragt = 0; this.runde = []; this.imKreis = false; /* einmal im Kreis gelaufen */ Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); this.pulver?.neu(); }
+  constructor(spiel) { Object.assign(this, spiel); this.pulver = new Pulver(spiel); this.neu(); this.blatt = []; this.fass = []; this.faden = []; this.feder = []; this.kopf = []; this.klappe = []; this.blind = []; this.war = ''; this.schlag = 1; }
+  neu() { this.gekostet = false; this.riss = 0; /* Faden: 0 gespannt, 1 durchgeschnitten, 2 gerissen */ this.sprang = -1; /* Springteufel: Sekunden seit er heraus ist */ this.rollt = -1; this.amEnde = false; this.fragt = 0; this.runde = []; this.imKreis = false; /* einmal im Kreis gelaufen */ Object.assign(KELLERTUER, { zu: true, auf: 0, soll: 0, warte: 0 }); Object.assign(FASSTOR, { weg: 0, schiebt: false }); Object.assign(BLINDTUER, { auf: 0, soll: 0, warte: 0 }); this.staunt = false; /* vor der Mauer hinter der Tür */ this.pulver?.neu(); }
 
   /* ---- Bauen ---- teil(Netz, zone) baut ein Netz ins Bild und gibt seine Teile zurück */
   laden(szene, teil) {
-    this.blatt = teil(tuerblatt(KELLERTUER.breit, KELLERTUER.h - .02)); const F = FASSTOR; this.fass = teil(grossfass(F.s[1] - F.s[0], F.r)); this.faden = teil(faden()); const t = springteufel(); this.feder = teil(t.feder); this.kopf = teil(t.kopf); this.klappe = teil(klappe()); for (const l of [this.fass, this.faden, this.feder, this.kopf, this.klappe]) for (const m of l) m.userData.grube = true;
+    this.blatt = teil(tuerblatt(KELLERTUER.breit, KELLERTUER.h - .02)); const F = FASSTOR; this.fass = teil(grossfass(F.s[1] - F.s[0], F.r)); this.faden = teil(faden()); const t = springteufel(); this.feder = teil(t.feder); this.kopf = teil(t.kopf); this.klappe = teil(klappe()); this.blind = teil(tuerblatt(BLINDTUER.breit, BLINDTUER.h - .04)); for (const l of [this.blind, this.fass, this.faden, this.feder, this.kopf, this.klappe]) for (const m of l) m.userData.grube = true;
     const r = RAUM.stollen, a = r.l.p(FADEN.s, r.q[0]), u = r.l.n, l = r.q[1] - r.q[0]; this.lege(this.faden, new T.Matrix4().set(u[0] * l, 0, -r.l.u[0], a[0], 0, 1, 0, r.y + FADEN.h, -u[1] * l, 0, r.l.u[1], -a[1], 0, 0, 0, 1)); this.pulver.laden(szene, N => { const n = teil(N); for (const m of n) Object.assign(m.userData, { grube: true, lose: true }); return n; }, pulverfass); }
   lege(l, m) { for (const n of l) { n.matrix.copy(m); n.matrixWorld.copy(m); } }
   zeig(l, an) { for (const m of l) if (m.userData.an !== an) m.userData.an = m.visible = an; }
   /* Vor jedem Bild. sicht: Ist der Keller gerade zu sehen? */
   stellen(dt, sicht) {
     { const I = this.ich, u = U.uIch.value, c = Math.cos(I.dreh), s = Math.sin(I.dreh), an = !KELLERTUER.zu && imKeller(I.x, -I.z, I.y + .1), soll = an ? (PAPIER.has(imRaum(I.x, -I.z, I.y + .3)?.n) ? LATERNE.archiv : LATERNE.hell) * sanft(5.3, 4.1, I.y) : 0, t = U.uZeit.value; this.hell = (this.hell ?? soll) + (soll - (this.hell ?? soll)) * (dt ? 1 - Math.exp(-dt * 2.2) : 1); u.set(I.x - c * .20 - s * .24, I.y + LATERNE.h, I.z + s * .20 - c * .24, this.hell < .01 ? 0 : this.hell * (1 + .05 * Math.sin(t * 9.7) * Math.sin(t * 4.3) + .03 * Math.sin(t * 21))); }
-    this.zeig(this.fass, sicht); this.zeig(this.faden, sicht && !this.riss); this.zeig(this.klappe, sicht); const t = this.sprang, raus = sicht && t >= 0; this.zeig(this.feder, raus); this.zeig(this.kopf, raus); this.pulver.stellen(dt, sicht);
-    const M = this.m ||= new T.Matrix4(), k = KELLERTUER, F = FASSTOR, neu = `${k.auf}|${F.weg}`; if (neu !== this.war) { this.war = neu; tuerLage(M, k); this.lege(this.blatt, M); const o = F.ort(), w = -(F.q() - F.von) / F.r, c = Math.cos(w), s = Math.sin(w), U = [NORD.u[0], -NORD.u[1]]; /* Achse längs s, es rollt nach q */ const N = [NORD.n[0], -NORD.n[1]]; M.set(U[0], -N[0] * s, N[0] * c, o.x, 0, c, s, o.y, U[1], -N[1] * s, N[1] * c, o.z, 0, 0, 0, 1); this.lege(this.fass, M);
+    this.zeig(this.fass, sicht); this.zeig(this.blind, sicht); this.zeig(this.faden, sicht && !this.riss); this.zeig(this.klappe, sicht); const t = this.sprang, raus = sicht && t >= 0; this.zeig(this.feder, raus); this.zeig(this.kopf, raus); this.pulver.stellen(dt, sicht);
+    const M = this.m ||= new T.Matrix4(), k = KELLERTUER, F = FASSTOR, X = BLINDTUER; if (X.auf !== this.blindWar) { this.blindWar = X.auf; tuerLage(M, X); this.lege(this.blind, M); if (weit(this.ich, X) < 14 && (!X.auf || X.auf === X.soll || Math.abs(X.auf - (this.blindLicht ?? 0)) > .12)) { this.blindLicht = X.auf; this.neuesLicht(X.x, X.z, 7); } } const neu = `${k.auf}|${F.weg}`; if (neu !== this.war) { this.war = neu; tuerLage(M, k); this.lege(this.blatt, M); const o = F.ort(), w = -(F.q() - F.von) / F.r, c = Math.cos(w), s = Math.sin(w), U = [NORD.u[0], -NORD.u[1]]; /* Achse längs s, es rollt nach q */ const N = [NORD.n[0], -NORD.n[1]]; M.set(U[0], -N[0] * s, N[0] * c, o.x, 0, c, s, o.y, U[1], -N[1] * s, N[1] * c, o.z, 0, 0, 0, 1); this.lege(this.fass, M);
       this.alt = (this.alt ?? 9); if (this.alt > .16 || k.auf === k.soll && !F.schiebt) { this.alt = 0; if (weit(this.ich, k) < 14) this.neuesLicht(k.x, k.z, 7); if (weit(this.ich, o) < 14) this.neuesLicht(o.x, o.z, 9); } } this.alt = (this.alt ?? 9) + dt;
     if (!sicht) return; /* Der Teufel: Er schießt heraus, die Feder schwingt nach und lässt ihn nicken; die Klappe hängt danach herunter */
     const l = RAUM.stollen2.l, u = [l.u[0], -l.u[1]], n = [l.n[0], -l.n[1]], P = TEUFEL.ort, auf = t < 0 ? 0 : sanft(0, .10, t) * (1.95 + .35 * Math.exp(-t * 3) * Math.cos(t * 13)), kl = l.p(TEUFEL.s, -.55), kc = Math.cos(auf), ks = Math.sin(auf); M.set(u[0], n[0] * ks, n[0] * kc, kl[0], 0, kc, -ks, RAUM.stollen2.y + 1.12, u[1], n[1] * ks, n[1] * kc, -kl[1], 0, 0, 0, 1); this.lege(this.klappe, M); if (t < 0) return;
@@ -46,7 +46,9 @@ export class Keller {
 
   /* ---- Was geschieht ---- */
   schritt(dt) {
-    if (!dt) return; const I = this.ich, F = FASSTOR, k = KELLERTUER; tuerSchritt(dt, [], k); this.pulver.schritt(dt); const r = imRaum(I.x, -I.z, I.y + .3), wo = r?.n;
+    if (!dt) return; const I = this.ich, F = FASSTOR, k = KELLERTUER; tuerSchritt(dt, [], k); this.pulver.schritt(dt);
+    /* Die Tür vor der Mauer geht zu ihm auf: Wer im Weg steht, macht einen Schritt zurück. Steht sie offen, schaut er erst einmal */
+    { const X = BLINDTUER; if (X.soll) { tuerSchritt(dt, [I], X); if (X.klemmt) { I.vx += (X.n[0] * 1.3 - I.vx) * Math.min(1, dt * 9); I.vz += (X.n[1] * 1.3 - I.vz) * Math.min(1, dt * 9); } if (!this.staunt && X.auf > .8) { this.staunt = true; this.melde('mauer'); this.merkt(); } } } const r = imRaum(I.x, -I.z, I.y + .3), wo = r?.n;
     if (this.rollt >= 0) { this.rollt += dt; const v = klemm(this.rollt / ROLLT); F.weg = v * v * (3 - 2 * v); F.schiebt = v < 1; if (v >= 1) { this.rollt = -1; F.weg = 1; this.klang()?.fassHaelt(F.ort()); this.melde('fass'); this.merkt(); } }
     if (wo === 'stollen' && I.aus < 0) { const g = zur(I.x, -I.z, NORD); if (!this.riss && this.vorS !== undefined && (this.vorS - FADEN.s) * (g.s - FADEN.s) <= 0) { this.riss = 2; this.klang()?.schellen(FADEN.ort); this.meute()?.bewohner.laerm({ ...FADEN.ort, y: KE }, FADEN.laerm, 3); this.melde('faden', { riss: true }); this.merkt(); } this.vorS = g.s; } else this.vorS = undefined;
     if (wo === 'stollen2' && I.aus < 0) { const g = zur(I.x, -I.z, RAUM.stollen2.l); if (this.sprang < 0 && Math.abs(g.s - TEUFEL.s) < TEUFEL.platte) { this.sprang = 0; this.klang()?.teufel(TEUFEL.ort); const d = RAUM.stollen2.l; this.rempelt(TEUFEL.schaden, new T.Vector3(d.n[0], 0, -d.n[1])); this.melde('teufel'); this.merkt(); } }
@@ -60,6 +62,7 @@ export class Keller {
     const I = this.ich; if (I.aus >= 0) return null; const vor = (p, d, eng) => { const dx = p.x - I.x, dz = p.z - I.z, l = Math.hypot(dx, dz) || 1; return l < d && Math.abs(p.y - I.y - 1) < 1.8 && (l < .5 || (-Math.sin(I.dreh) * dx - Math.cos(I.dreh) * dz) / l > eng); };
     const k = KELLERTUER; if (k.zu && Math.abs(I.y - k.y) < 1 && vor({ x: k.mitte[0], y: k.y + 1, z: k.mitte[1] }, 1.7, .5)) return this.schluessel?.() ? { text: 'Kellertür aufschließen', tu: () => this.oeffne() } : { text: '*Abgeschlossen' }; if (!imKeller(I.x, -I.z, I.y + .1)) return null; const F = FASSTOR, g = zur(I.x, -I.z, NORD);
     if (!F.weg && this.rollt < 0 && g.s > F.s[0] - 1.1 && g.s < F.s[1] + .5 && Math.abs(g.q - F.von) < F.r + 1.8 && vor({ ...F.ort(), y: KE + 1 }, 3.5, .35)) return { text: 'Fass wegrollen', tu: () => { this.rollt = 0; F.schiebt = true; this.klang()?.fassRollt(F.ort(), ROLLT); } };
+    { const X = BLINDTUER; if (!X.soll && vor({ x: X.mitte[0], y: X.y + 1, z: X.mitte[1] }, 1.9, .5)) return { text: 'Tür öffnen', tu: () => { X.soll = 1; X.warte = .35; this.klang()?.schloss(X); } }; }
     if (!this.gekostet && vor(PROBE, 1.6, .55)) return { text: 'Wein kosten', tu: () => { this.gekostet = true; this.klang()?.trinken(); this.melde('kostet'); } };
     if (!this.riss && imRaum(I.x, -I.z, I.y + .3)?.n === 'stollen' && vor({ ...FADEN.ort, y: KE + 1 }, 1.7, .4)) return { text: 'Faden durchschneiden', tu: () => { this.riss = 1; this.klang()?.faden(FADEN.ort); this.melde('faden', { riss: false }); this.merkt(); } };
     if (this.fragt <= 0 && vor(ENDE, 1.8, .4)) return { text: 'Anklopfen', tu: () => { this.fragt = 5; this.schlag = 1.4; this.klang()?.handlung('klopfen', I); this.hinweis('Vernagelt. Dahinter hämmert jemand. Hier geht es in der nächsten Fassung weiter.'); } }; return null; }
@@ -69,6 +72,6 @@ export class Keller {
   /* Wer im Keller zu Boden geht, wacht oben im Gewölbe wieder auf */
   wacht() { const I = this.ich; if (!imKeller(I.x, -I.z, I.y + .1)) return null; return { x: WACHT.x, z: WACHT.z, y: hoehe(WACHT.x, WACHT.z, WACHT.y + .5), dreh: WACHT.dreh, neig: 0 }; }
   vonVorn() { this.pulver.neu(); }
-  packen() { return { tuer: +!KELLERTUER.zu, fass: +(FASSTOR.weg > .5 || this.rollt >= 0), riss: this.riss, teufel: +(this.sprang >= 0), gekostet: +this.gekostet, ende: +this.amEnde }; }
-  auspacken(d = {}) { this.neu(); if (d.tuer) Object.assign(KELLERTUER, { zu: false, auf: 1, soll: 1 }); if (d.fass) FASSTOR.weg = 1; this.riss = d.riss | 0; this.sprang = d.teufel ? 99 : -1; this.gekostet = !!d.gekostet; this.amEnde = !!d.ende; this.vorS = undefined; this.alt = 9; this.war = ''; }
+  packen() { return { tuer: +!KELLERTUER.zu, fass: +(FASSTOR.weg > .5 || this.rollt >= 0), riss: this.riss, teufel: +(this.sprang >= 0), gekostet: +this.gekostet, blind: BLINDTUER.soll, ende: +this.amEnde }; }
+  auspacken(d = {}) { this.neu(); if (d.tuer) Object.assign(KELLERTUER, { zu: false, auf: 1, soll: 1 }); if (d.fass) FASSTOR.weg = 1; this.riss = d.riss | 0; this.sprang = d.teufel ? 99 : -1; this.gekostet = !!d.gekostet; if (d.blind) { Object.assign(BLINDTUER, { auf: 1, soll: 1 }); this.staunt = true; } this.blindWar = undefined; this.amEnde = !!d.ende; this.vorS = undefined; this.alt = 9; this.war = ''; }
 }
