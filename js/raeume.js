@@ -158,11 +158,15 @@ export const imSchacht = (x, y, r = 0) => { const g = zur(x, y, NORD); return Ma
 
 /* ---- Möbel ---- */
 // Jedes steht als Kasten in seinem Raum: art, s, q (von bis), Höhe; rund: Mitte und Halbmesser. Dieselben Maße gelten für Bild und Hindernis. frei: kein Hindernis
+/* In der Dürnitz: die Empore der Spielleute (s, q von bis, Höhe des Bodens, Höhe der Brüstung) und der große Leuchter über dem Gang. Sein Seil läuft über eine Rolle im Gurtbogen zum Pfeiler davor und ist dort am Haken belegt */
+export const EMPORE = { s: [8.9, 10.36], q: [-14.92, -10.98], h: 2.15, rand: .74 }, LEUCHTER = { s: 17.56, q: -10.3, h: 2.58, r: .92, rolle: 3.92, seil: { s: 15.11, q: -10.3, ring: 2.62, ringS: 15.335 /* vor dem Kapitell */, haken: 1.22 } };
 export const MOEBEL = []; const stell = (raum, art, s, q, h, o = {}) => MOEBEL.push({ raum, r: RAUM[raum], art, s, q, h, y: RAUM[raum].y + (o.auf || 0), ...o }), rund = (raum, art, s, q, r, h, o = {}) => stell(raum, art, [s - r, s + r], [q - r, q + r], h, { rund: [s, q, r], ...o });
 { // Pfeiler der Gewölbe
   for (const r of RAEUME) if (r.decke.art === 'kreuz' && r.decke.m > 1) for (let i = 1; i < r.decke.n; i++) rund(r.n, 'pfeiler', r.s[0] + (r.s[1] - r.s[0]) * i / r.decke.n, (r.q[0] + r.q[1]) / 2, .38, r.decke.k);
   // Dürnitz: gedeckt für Hunderte. Zwei Reihen Tafeln, an der Stirn die Tafel des Herzogs mit drei Stühlen
   for (const q of [-12.95, -7.65]) for (const [a, b] of [[10.5, 15.9], [17.1, 22.5], [23.5, 27.3]]) { stell('duernitz', 'tafel', [a, b], [q - .42, q + .42], .76); for (const v of [-1, 1]) stell('duernitz', 'bank', [a + .1, b - .1], [q + v * .74 - .15, q + v * .74 + .15], .45); }
+  // Die Spielmannsempore über dem unteren Ende der Tafel, darunter die Leiter, die jemand umgeworfen hat
+  { const E = EMPORE; stell('duernitz', 'spielempore', E.s, E.q, E.h + E.rand, { frei: true }); for (const q of [E.q[0] + .14, E.q[1] - .14]) rund('duernitz', 'emporenpfosten', E.s[1] - .14, q, .10, E.h - .12); stell('duernitz', 'leiterliegt', [8.94, 9.13], [-14.75, -11.55], .42); stell('duernitz', 'seilhaken', [15.0, 15.2], [-10.4, -10.2], 1.5, { frei: true }); }
   stell('duernitz', 'hochtafel', [29.35, 30.25], [-13.5, -8.0], .80); for (const [i, q] of [-12.2, -10.75, -9.3].entries()) stell('duernitz', 'stuhl', [30.55, 31.10], [q - .31, q + .31], 1.35, { blick: 's0', schwarz: i === 0 });
   // Flur
   stell('flur', 'truhe', [-.6, .7], [-1.75, -1.24], .62); stell('flur', 'bank', [15.2, 17.4], [-1.62, -1.26], .45); stell('flur', 'karren', [19.9, 21.8], [-3.6, -2.55], .95); rund('flur', 'fass', 6.1, -3.42, .33, .95); rund('flur', 'fass', 6.85, -3.5, .30, .85); stell('flur', 'pult', [14.05, 14.6], [-3.88, -3.40], 1.25);
@@ -265,6 +269,11 @@ export const LEUTE = [
   ['irr1', 21.4, -.7, 'schlurft'], ['irr3', 14.9, -8.6, 'steht', [13, -8.66]] /* wartet, dass jemand aufmacht */, ['irr2', 2.6, 0, 'steht', [0, 0]], ['verlies', 29.5, 10.5, 'kniet', [29.5, 11.2]],
 ].map(([raum, s, q, tut, blick, h, auf]) => { const l = RAUM[raum].l, p = l.p(s, q); return { zone: 'raum', raum, ort: [...p, (h ?? RAUM[raum].y) + .3], tut, ...(auf ? { weckt: 1.7 } : raum === 'kapelle' ? { weckt: tut === 'kniet' ? 1 : 1.5 } : {}), /* die Betenden hören einen nur, wenn man rennt oder kämpft */ /* an der Tafel kommt man vorbei, wenn man in der Mitte bleibt */ blick: blick ? l.p(...blick) : null, auf: auf ? l.p(...auf) : null }; });
 
+/* Wer eine Waffe trägt. sorte sagt, wer den Platz besetzt (js/recken.js): zwei Geharnischte und Wolfhart halten in der Dürnitz Ehrenwache, der Küchenmeister hackt weiter, was immer da liegt. Er steht mit dem Rücken zu dem, der von der Anrichte hereinkommt */
+for (const [raum, s, q, tut, blick, sorte, weckt] of [['duernitz', 11.0, -10.3, 'wacht', [20, -10.3], 'ritter', 2.6], ['duernitz', 28.45, -9.1, 'wacht', [20, -9.6], 'ritter', 2.8], ['duernitz', 28.45, -12.4, 'wacht', [20, -11.6], 'wolfhart', 2.8], ['kueche', 8.6, -11.14, 'hackt', [8.6, -11.9], 'koch', 2.9]]) { const l = RAUM[raum].l; LEUTE.push({ zone: 'raum', raum, ort: [...l.p(s, q), RAUM[raum].y + .3], tut, sorte, weckt, blick: l.p(...blick), auf: null }); }
+/* Die drei Spielleute auf der Empore. spiel: womit; sie hören nicht auf, solange noch jemand am Tisch sitzt (js/saal.js) */
+for (const [q, spiel] of [[-14.05, 'schalmei'], [-12.95, 'trommel'], [-11.85, 'pfeife']]) { const l = RAUM.duernitz.l; LEUTE.push({ zone: 'raum', raum: 'duernitz', ort: [...l.p(9.42, q), RAUM.duernitz.y + EMPORE.h + .3], tut: 'spielt', spiel, weckt: .01, blick: l.p(20, -12.4 + (q + 12.95) * .5), auf: null }); }
+
 /* Was es zu säubern gibt. Die acht Gebiete aus dem Konzept; sauber ist eines, wenn jeder erschlagen ist, der dort seinen Platz hat (js/geschichte.js). zu: dorthin kommt man nach dem Fallgitter noch nicht. n steht in den Spielständen und bleibt; titel ist, was man liest, wenn n auch der Name eines einzelnen Raumes ist */
 export const GEBIETE = [{ n: 'Wehrgang', zu: 'hinter dem Gitter' }, { n: 'Großer Hof', zu: 'hinter dem Gitter' }, { n: 'Innerer Hof', zone: 'innenhof' }, { n: 'Küche', raeume: ['anrichte', 'speise', 'kueche'] }, { n: 'Georgskapelle', raeume: ['kapelle', 'empore'] }, { n: 'Dürnitz', titel: 'Rund um die Dürnitz', raeume: ['flur', 'duernitz', 'gang', 'tanzsaal', 'diele', 'silber', 'gewandkammer', 'naehstube', 'frauenzimmer'] }, { n: 'Fürstenzimmer', titel: 'Säle und Gemächer', raeume: ['treppe', 'rittersaal', 'weisser', 'hofstube', 'kanzlei', 'zimmer', 'gewoelbe', 'schreibkabinett', 'kabinett', 'narren', 'turnier', 'gesinde', 'trinkstube', 'gaestesaal', 'audienz', 'kemenate'] }, { n: 'Keller', tief: true, raeume: RAEUME.filter(r => r.zone === 'keller').map(r => r.n) }]; // tief: zählt nicht mit, wenn der Herzog die Burg gesäubert haben will
 
@@ -278,7 +287,7 @@ export const NACHBARN = (offen = false, keller = true) => { const N = Object.fro
 /* ---- Lichter ---- [Raum, s, q, Höhe, Stärke, Reichweite, Art] Art: leuchter (Rad an der Kette), kerzen, arm (Kerze in einer Ecke), wand (Laterne; dazu die Wand), herd */
 export const LICHTER = [
   ['flur', -1.4, -1.62, 2.05, 3.2, 7.5, 'wand', 'q1'], ['flur', 9.4, -3.48, 2.05, 4, 8.5, 'wand', 'q0'], ['flur', 18.6, -1.62, 2.05, 2.6, 7, 'wand', 'q1'], ['flur', 26.2, -3.48, 2.05, 3.2, 7.5, 'wand', 'q0'],
-  ['duernitz', 11.79, -12.9, 2.45, 7.5, 10, 'leuchter'], ['duernitz', 17.56, -7.7, 2.45, 7, 10, 'leuchter'], ['duernitz', 23.34, -12.9, 2.45, 6.5, 10, 'leuchter'], ['duernitz', 29.8, -10.2, 1.25, 7, 9, 'kerzen'], ['duernitz', 25.6, -7.65, 1.12, 4, 7, 'kerzen'],
+  ['duernitz', 11.79, -12.9, 2.45, 7.5, 10, 'leuchter'], ['duernitz', LEUCHTER.s, LEUCHTER.q, LEUCHTER.h + .16, 11, 12, 'saal'] /* der große, der am Seil hängt: js/saal.js */, ['duernitz', 23.34, -12.9, 2.45, 6.5, 10, 'leuchter'], ['duernitz', 29.8, -10.2, 1.25, 7, 9, 'kerzen'], ['duernitz', 25.6, -7.65, 1.12, 4, 7, 'kerzen'],
   ['kapelle', 7.25, -10.3, 1.62, 10, 12, 'kerzen'], ['kapelle', .7, -10.3, 3.5, 6, 11, 'leuchter'], ['kapelle', -4.7, -11.5, 1.9, 2.4, 6, 'wand', 's0'],
   ['anrichte', 36.0, -8.6, 2.0, 4.5, 9, 'laterne'], ['anrichte', 40.6, -12.0, 1.12, 4.5, 7, 'kerzen'], ['speise', -1.6, -11.3, 2.05, 4.5, 7, 'laterne'],
   ['kueche', 11.45, -9.1, .98, 14, 13, 'herd'], ['kueche', 4.2, -12.4, 1.12, 5, 8, 'kerzen'], ['kueche', 9.0, -5.2, 1.12, 4, 7, 'kerzen'],

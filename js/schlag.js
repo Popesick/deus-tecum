@@ -124,11 +124,52 @@ const S_ = (t, o, kl, vor, ab) => [...F(t, o, kl, vor), ab], BAHN_H = {
   stoss: { treff: .120, ende: .58, frei: .42, zisch: .03, weich: [2, 1, 5], p: [ // mit dem Schaft quer vor der Brust
     [0], S_(.120, [.235, -.150, -.600], [-.88, .46, -.08], [-.10, -.02, -1], .52), S_(.210, [.235, -.155, -.585], [-.88, .46, -.08], [-.10, -.02, -1], .52), [.58]] },
 };
+/* Langes Messer: dieselben Wege wie mit dem Schwert, nur viel flinker. Der starke Hieb ist ein Stich */
+const flink = (B, f) => ({ ...B, ...Object.fromEntries(['treff', 'ende', 'frei', 'zisch', 'oben', 'schub'].filter(k => B[k] !== undefined).map(k => [k, B[k] * f])), p: B.p.map(([t, ...r]) => [t * f, ...r]) }), BAHN_M = { leicht: flink(BAHN_S.leicht, .74), rueck: flink(BAHN_S.rueck, .74), stoss: BAHN_S.stoss,
+  stark: { treff: .125, ende: .74, frei: .50, zisch: .05, weich: [2, 1, 4, 5], p: [
+    [0],
+    P(.125, [.070, -.125, -.640], [-.10, .10, -.99], [-.30, -.80, -.10], .30),
+    P(.225, [.066, -.130, -.632], [-.10, .08, -.99], [-.30, -.80, -.10], .30),
+    P(.440, [.165, -.190, -.440], [-.26, .52, -.81], [-.30, -.40, -.60], .25),
+    [.74]] } };
+/* Langes Schwert, zwei Hände: Gezählt wird die rechte vorn an der Parierstange, die linke greift dahinter am Knauf (letztes Feld, darum negativ) */
+const LG = -.125, BAHN_L = {
+  leicht: { treff: .350, ende: 1.02, frei: .66, zisch: .25, oben: .215, schub: .25, weich: [5, 2, 3, 1, 4, 4, 5], p: [ // Zornhau: von rechts oben schräg herunter
+    [0],
+    S_(.145, [.215, -.075, -.330], [.22, .93, .30], [-.40, .30, -.86], LG),
+    S_(.220, [.225, -.050, -.310], [.34, .80, .50], [-.50, .05, -.86], LG),
+    S_(.285, [.150, -.085, -.420], [.02, .72, -.69], [-.62, -.44, -.66], LG),
+    S_(.350, [.060, -.165, -.480], [-.40, .16, -.90], [-.72, -.66, -.10], LG),
+    S_(.450, [-.020, -.215, -.450], [-.80, -.18, -.58], [-.50, -.72, .48], LG),
+    S_(.640, [.000, -.240, -.410], [-.84, -.02, -.54], [-.44, -.80, .40], LG),
+    [1.02]] },
+  rueck: { treff: .310, ende: .98, frei: .66, zisch: .21, oben: .165, schub: .21, weich: [2, 3, 1, 4, 4, 5], p: [ // von links zurück, auf Brusthöhe
+    [0],
+    S_(.165, [-.050, -.170, -.370], [-.84, .50, -.20], [.10, .55, -.83], LG),
+    S_(.245, [.010, -.170, -.450], [-.54, .36, -.76], [.70, .10, -.70], LG),
+    S_(.310, [.085, -.190, -.480], [.06, .16, -.98], [.98, -.10, .05], LG),
+    S_(.410, [.170, -.225, -.420], [.70, .04, -.70], [.70, -.16, .68], LG),
+    S_(.600, [.200, -.250, -.350], [.80, .14, -.58], [.58, -.20, .78], LG),
+    [.98]] },
+  stark: { treff: .225, ende: 1.18, frei: .88, zisch: .11, weich: [2, 3, 1, 4, 4, 5, 5], p: [ // Scheitelhau
+    [0],
+    S_(.085, [.120, .015, -.330], [.06, .80, .60], [0, .60, -.80], LG),
+    S_(.160, [.095, -.010, -.420], [0, .84, -.54], [0, -.54, -.84], LG),
+    S_(.225, [.055, -.120, -.510], [-.04, .16, -.98], [0, -.98, -.16], LG),
+    S_(.320, [.045, -.230, -.470], [-.06, -.36, -.93], [0, -.90, .42], LG),
+    S_(.540, [.050, -.250, -.430], [-.08, -.32, -.94], [0, -.92, .38], LG),
+    S_(.880, [.120, -.300, -.340], [-.20, .46, -.86], [-.20, -.84, -.46], LG),
+    [1.18]] },
+  stoss: { treff: .095, ende: .50, frei: .36, zisch: .02, weich: [2, 1, 5], p: [ // mit der Parierstange voran
+    [0], S_(.095, [.130, -.130, -.560], [-.80, .58, -.14], [-.10, .10, -.99], LG), S_(.180, [.130, -.135, -.545], [-.80, .58, -.14], [-.10, .10, -.99], LG), [.50]] },
+};
 const SITZ = { steckt: .15, stecktTief: .215 }, SCHNEIDE = V(0, .43, -.112), _p = V(), _e = V(); // so lange hält der Körper die Klinge fest; Punkt knapp hinter der Schneide
 const lad = (o, kl, vor) => ({ o: V(...o), q: K(kl, vor) }), OHNE = {};
 const SATZ = {
   axt: { bahn: BAHN, r: RUHE, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
   schwert: { bahn: BAHN_S, r: RUHE_S, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
+  messer: { bahn: BAHN_M, r: LOCKER([.188, -.172, -.425], [-.33, .85, -.42], 8), l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: LOCKER([.222, -.090, -.320], [-.10, .97, -.12], 10), ell: ELLBOGEN },
+  langschwert: { bahn: BAHN_L, r: { ...lad([.150, -.190, -.400], [-.26, .83, -.49], [-.30, -.55, -.78]), ab: LG }, renn: { ...lad([.195, -.285, -.310], [.10, .98, .16], [-.22, .16, -.96]), ab: LG }, deck: { ...lad([.150, -.170, -.430], [-.78, .60, -.18], [-.10, .15, -.98]), ab: LG }, lade: { ...lad([.170, .010, -.310], [.16, .74, .65], [-.10, .65, -.75]), ab: LG }, ell: V(.38, -.40, .10) },
   schild: { bahn: BAHN_T, r: lad([.255, -.285, -.40], [.10, .97, -.22], [-.90, .10, -.42]), l: lad([.262, -.305, -.40], [.10, .97, -.22], [-.90, .10, -.42]), renn: lad([.27, -.33, -.37], [.25, .95, -.15], [-.75, .15, -.64]), deck: lad([.075, -.205, -.46], ...TAFEL), ell: V(.44, -.34, -.16), biegt: .10 }, // der Schild ist am Unterarm festgeschnallt
   hellebarde: { bahn: BAHN_H, r: { ...lad([.245, -.375, -.185], [-.36, .62, -.70], [-.30, -.76, -.58]), ab: .33 }, renn: { ...lad([.250, -.400, -.200], [-.52, .74, -.42], [-.45, -.60, -.66]), ab: .34 }, deck: { ...lad([.255, -.205, -.470], [-.88, .46, -.08], [-.10, -.02, -1]), ab: .54 }, lade: { ...lad([.240, -.370, -.350], [.10, .99, .04], [0, .04, -1]), ab: .26 }, ladeTief: { ...lad([.220, -.275, .010], [-.14, .11, -.98], [-.10, -.98, -.11]), ab: .37 }, ell: V(.40, -.34, .16) },
 }, WIRD = { leicht: 'stark', rueck: 'stark', stich: 'stichTief' }; // was aus dem gehaltenen Hieb wird
@@ -179,10 +220,10 @@ export class Waffe {
     this.stelle(kam); return hat; }
   stelle(kam) { this.beuge = unterarm(this.o, this.q, this.satz.ell, this.ma, this.satz.biegt); this.m.compose(this.o, this.q, EINS); if (this.links) for (const M of [this.m, this.ma]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1; this.m.premultiply(kam.matrixWorld); this.ma.premultiply(kam.matrixWorld); }
 }
-/* Die Hellebarde führen beide Hände. Bewegt wird der Schaft, die Hände folgen ihm: die rechte hinten, die linke um gw weiter vorn */
+/* Hellebarde und langes Schwert führen beide Hände. Bewegt wird der Schaft, die Hände folgen ihm: die rechte zuerst, die linke um gw weiter vorn, beim Schwert dahinter */
 const ELL_L = V(.40, -.50, .04), auf = (o, k, v, aus) => { const y = k, z = v.clone().multiplyScalar(-1); z.addScaledVector(y, -z.dot(y)).normalize(); return aus.setFromRotationMatrix(_M.makeBasis(_x.crossVectors(y, z), y, z)); }, _M = new T.Matrix4(), _x = V();
 export class Stange extends Waffe {
-  constructor() { super(false, 'hellebarde'); this.weg = 1; for (const k of ['hl', 'al', 'hr', 'ar']) this[k] = new T.Matrix4(); }
+  constructor(ding = 'hellebarde') { super(false, ding); this.weg = 1; for (const k of ['hl', 'al', 'hr', 'ar']) this[k] = new T.Matrix4(); }
   stelle(kam) {
     this.m.compose(this.o, this.q, EINS).premultiply(kam.matrixWorld); const k = V(0, 1, 0).applyQuaternion(this.q), quer = this.deck * (this.t < 0 || this.art === 'stoss' ? 1 : 0), q = new T.Quaternion();
     auf(this.o, k, this.o.clone().sub(this.satz.ell), q); if (quer) q.slerp(auf(this.o, k, V(.15, .25, -.95), new T.Quaternion()), quer); unterarm(this.o, q, this.satz.ell, this.ar); this.hr.compose(this.o, q, EINS);

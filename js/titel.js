@@ -8,7 +8,7 @@ export const empfehle = werte => { for (const g of [FLUESSIG, SPIELBAR]) { const
 
 const TASTEN = [
   ['Gehen', [['W A S D', 'gehen, auch mit den Pfeiltasten'], ['Maus', 'umsehen'], ['Umschalt', 'rennen, kostet Ausdauer']]],
-  ['Kämpfen', [['Linke Maustaste', 'schlagen; gehalten: zum starken Schlag ausholen oder den Bogen spannen'], ['Rechte Maustaste', 'decken; dabei links klicken: wegstoßen'], ['Mausrad|Q', 'Waffe wechseln'], ['1|2|4|5', 'Axt, Bogen, Schwert, Hellebarde'], ['X', 'linke Hand: Schild oder zweite Axt']]],
+  ['Kämpfen', [['Linke Maustaste', 'schlagen; gehalten: zum starken Schlag ausholen oder den Bogen spannen'], ['Rechte Maustaste', 'decken; dabei links klicken: wegstoßen'], ['Mausrad|Q', 'Waffe wechseln'], ['1|2|4|5', 'Axt, Bogen, Schwert, Hellebarde'], ['7|8', 'langes Messer, langes Schwert'], ['X', 'linke Hand: Schild oder zweite Axt']]],
   ['Handeln', [['E', 'nehmen, öffnen, steigen, lesen, reden, spielen'], ['3', 'essen, heilt'], ['6', 'Wein trinken, mit Folgen']]],
   ['Nachsehen', [['I|Tab', 'Gepäck, dort auch speichern und Optionen'], ['K', 'Karte'], ['Esc', 'Maus loslassen, Pause'], ['U', 'Untertitel aus oder ein'], ['M', 'Ton aus oder ein'], ['V', 'Vollbild aus oder ein'], ['F', 'Bildrate anzeigen']]],
   ['Vorspann', [['Klick|Leertaste', 'nächstes Bild; gehalten: überspringen']]],

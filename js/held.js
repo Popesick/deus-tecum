@@ -2,14 +2,15 @@
 // Alle Stellschrauben stehen oben. Leben und Ausdauer sind Punkte, 100 am Anfang.
 export const ANFANG = { leben: 100, ausdauer: 100, trag: 40, sprint: 250 }; // Tragkraft in kg; so viele Meter rennt er im Festgewand, bis ihm die Luft ausgeht
 export const JE_STUFE = { leben: 10, ausdauer: 8, trag: 2 }, STUFEN = 20;
-export const bisNaechste = stufe => Math.round(100 * 1.2 ** (stufe - 1)); // so viel Seelenheil braucht der Aufstieg aus dieser Stufe: 100, 120, 144, 173 …
+export const bisNaechste = stufe => Math.round(100 * 1.5 ** (stufe - 1)); // so viel Seelenheil braucht der Aufstieg aus dieser Stufe: 100, 150, 225, 338 …
 /* Ausdauer in Punkten: vier starke oder acht leichte Schläge brauchen die 100 vom Anfang auf */
 export const KOSTET = { leicht: 12.5, stark: 25, stoss: 9, stossLinks: 5, block: 30, blockZwei: 24, parade: -12, bogen: 15, halten: 8,
-  schwertLeicht: 10, schwertStark: 21, schildStoss: 7, schildBlock: 14, schwung: 18, spalt: 34, stich: 13, stichTief: 26, druecken: 8, stangeBlock: 22 }; // block: ein abgefangener Hieb; bogen: einmal ganz spannen; halten: je Sekunde bei voll gespannter Sehne
+  schwertLeicht: 10, schwertStark: 21, schildStoss: 7, schildBlock: 14, schwung: 18, spalt: 34, stich: 13, stichTief: 26, druecken: 8, stangeBlock: 22,
+  messerLeicht: 6.5, messerStark: 15, langLeicht: 13, langStark: 27, langBlock: 17 }; // block: ein abgefangener Hieb; bogen: einmal ganz spannen; halten: je Sekunde bei voll gespannter Sehne
 export const ERHOLT = { pause: 1.3, leer: 2.1, stehen: 17, gehen: 12, deckung: .45, wieder: .22 }; // Sekunden bis zum Aufatmen, danach Punkte je Sekunde; nach völliger Erschöpfung rennt er erst wieder ab diesem Anteil
 export const MEHRLAST = 25; // so viele Kilo über dem Festgewand verdoppeln, was ein Meter Rennen kostet
 export const WARE = { gewand: { name: 'Festgewand', kg: 3 }, axt: { name: 'Axt', kg: 1.6 }, bogen: { name: 'Bogen', kg: .9 }, pfeil: { name: 'Pfeil', kg: .06 }, brot: { name: 'Brot', kg: .8, isst: { tief: 45, leben: 50 } }, braten: { name: 'Braten', kg: .7, isst: { tief: 70, leben: 80 } }, bier: { name: 'Krug Bier', kg: 1.1, isst: { tief: 15, leben: 25, ausdauer: 60 } }, wein: { name: 'Krug Wein', kg: 1.1, isst: { tief: 5, leben: 10, rausch: true } },
-  schwert: { name: 'Schwert', kg: 1.3 }, schild: { name: 'Schild', kg: 3.5 }, hellebarde: { name: 'Hellebarde', kg: 2.6 }, ruestung: { name: 'Leichte Rüstung', kg: 12 } };
+  schwert: { name: 'Schwert', kg: 1.3 }, schild: { name: 'Schild', kg: 3.5 }, hellebarde: { name: 'Hellebarde', kg: 2.6 }, messer: { name: 'Langes Messer', kg: .7 }, langschwert: { name: 'Langes Schwert', kg: 1.9 }, ruestung: { name: 'Leichte Rüstung', kg: 12 } };
 /* Wein: erst mehr Ausdauer, danach für ebenso lange weniger. Wer nachtrinkt, schiebt den Kater nur hinaus */
 export const WEIN = { sekunden: 300, mehr: 1.2, kater: 300, weniger: .8 };
 /* Rüstung wie um 1350: Steppwams, Kettenhemd, Plattenrock, Beckenhaube. So viel kommt vom Hieb noch an, und so viel davon sitzt tief */

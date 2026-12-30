@@ -5,7 +5,7 @@ import { RAEUME, RAUM, TUEREN, MOEBEL } from './raeume.js';
 import { WEHR } from './boeden.js';
 import { TORE, HAEUSER, BRUECKE, LEITER, START } from './plan.js';
 import { klemm, sanft, misch } from './zufall.js';
-const $ = i => document.getElementById(i), WARE = { schwert: 'Schwert', schild: 'Schild', hellebarde: 'Hellebarde', ruestung: 'Rüstung' };
+const $ = i => document.getElementById(i), WARE = { schwert: 'Schwert', schild: 'Schild', hellebarde: 'Hellebarde', messer: 'Langes Messer', langschwert: 'Langes Schwert', ruestung: 'Rüstung' };
 const FELD = { x: -60, z: -35, b: 208, h: 198 }, M = 6, Z = 3, NX = Math.ceil(FELD.b / Z), NZ = Math.ceil(FELD.h / Z); // Ausschnitt in Metern, Bildpunkte je Meter, Kantenlänge einer Nebelzelle
 const TINTE = '#3a2816', ROT = '#8c2f22', GRUND = '#e9dab4', HAUS = '#a98a5e', BLASS = '#5e4427';
 export const STOCK = [{ n: 'Ganze Burg' }, { n: 'Keller', y: .9 }, { n: 'Erdgeschoss', y: 5.3 }, { n: 'Mittelgeschoss', y: 10.05 }, { n: 'Obergeschoss', y: 14.7 }];

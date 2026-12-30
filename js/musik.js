@@ -13,7 +13,7 @@ export const ZEIT = { nach: 6, noch: 40, ein: 9, aus: 8, wind: [6, 13] };
 const STILLE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==', MERK = 'deus-tecum-musik';
 
 export class Musik {
-  /* lage(): { ort: 'titel' | 'vorspann' | 'spiel' | 'still', bald, darf, jagd, kampf, redet, pause, orgel, tot } */
+  /* lage(): { ort: 'titel' | 'vorspann' | 'spiel' | 'still', bald, darf, jagd, kampf, redet, pause, orgel, tafel, tot } */
   constructor(lage, ort = 'musik/') { this.lage = lage; this.ort = ort; this.c = null; this.art = 'still'; this.decks = new Map(); this.dran = null; this.ruhig = 99; this.kampfWar = 1e9; this.kampfNr = 0; this.leise = 1; this.folge = Math.random() * 4 | 0; this.v = .7; this.liegt = null; if (globalThis.Audio) { this.titel = new Audio(); this.titel.crossOrigin = 'anonymous'; this.titel.preload = 'auto'; this.titel.src = ort + 'titel.mp3'; } /* das Titellied kommt schon, während die Burg gebaut wird */ try { const v = parseFloat(localStorage.getItem(MERK)); if (v >= 0 && v <= 1) this.v = v; } catch { /* dann die übliche Lautstärke */ } }
   laut(v) { this.v = v; if (this.c) this.aus.gain.setTargetAtTime(v * v, this.c.currentTime, .04); try { localStorage.setItem(MERK, v); } catch { /* gilt nur bis zum Schließen */ } }
   /* Muss aus einem Klick oder Tastendruck kommen, vorher erlaubt der Browser keinen Ton */
@@ -59,8 +59,8 @@ export class Musik {
     if (!this.c) return; const L = this.lage(), art = this.passend(dt, L); this.kampfWar = this.art === 'kampf' ? 0 : this.kampfWar + dt; if (art !== this.art) this.wechsel(art, L);
     if (art === 'wind' && L.bald && !this.liegt) { this.liegt = 'kampf1'; this.hole('kampf1', STUECKE.kampf1.anlauf); } else if (art === 'erkunden' && !this.liegt && (!this.kampfStueck || this.kampfWar > ZEIT.noch)) { const e = this.einsatz; this.liegt = e.n; this.hole(e.n, e.ab); }
     const D = this.dran; if (D && !D.da) { if ((D.warte -= dt) <= 0) { D.da = true; this.an(D.n, D.ein, D.ab, D.pegel); } } else this.weiter();
-    /* Wer spricht, geht vor. Auch im Gepäck und in der Ohnmacht tritt die Musik zurück, und neben der Orgel schweigt sie fast */
-    this.leise = (L.pause ? .45 : 1) * (L.redet ? .5 : 1) * (L.orgel ? .06 : 1) * (L.tot ? .3 : 1); const n = this.c.currentTime; if (this.leise !== this.leiseWar) { this.leiseWar = this.leise; this.misch.gain.setTargetAtTime(this.leise, n, L.orgel ? .25 : .4); }
+    /* Wer spricht, geht vor. Auch im Gepäck und in der Ohnmacht tritt die Musik zurück, neben der Orgel und bei den Spielleuten in der Dürnitz schweigt sie fast */
+    this.leise = (L.pause ? .45 : 1) * (L.redet ? .5 : 1) * (L.orgel ? .06 : 1) * (1 - .92 * (L.tafel || 0)) * (L.tot ? .3 : 1); const n = this.c.currentTime; if (this.leise !== this.leiseWar) { this.leiseWar = this.leise; this.misch.gain.setTargetAtTime(this.leise, n, L.orgel ? .25 : L.tafel ? .8 : .4); }
     for (const d of this.decks.values()) { if (!d.geholt) continue; if (d.h > d.soll || (d.h < d.soll && !d.el.paused && d.el.readyState > 2)) d.h = d.soll > d.h ? Math.min(d.soll, d.h + dt / d.dauer) : Math.max(d.soll, d.h - dt / d.dauer); const v = d.h ** 1.6 * d.pegel; if (v !== d.v) { d.v = v; d.g.gain.setTargetAtTime(v, n, .03); }
       if (d.laeuft && !d.soll && !d.h) { d.laeuft = false; if (d.n === this.zurueck) { d.el.currentTime = 0; this.zurueck = null; } } const soll = d.laeuft && this.v > 0; if (!soll && !d.el.paused) d.el.pause(); else if (soll && d.el.paused && !d.el.ended && (d.bitte -= dt) <= 0) { d.bitte = 1; d.el.play().catch(() => {}); } } }
   /* Was man gerade hört, für die Tests */
