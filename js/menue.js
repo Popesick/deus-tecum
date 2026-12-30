@@ -43,7 +43,7 @@ export class Menue {
   zu() { if (!this.offen) return; if (this.offen === 'karte') this.karte.zeig(false); this.tun.optionenZu(); this.offen = null; $('menu').hidden = true; }
   /* Die aufgeschlagene Seite neu füllen */
   frisch() { const s = this.offen; if (s === 'karte') this.karte.zeig(true); else if (s) this[s](); this.leiste(); }
-  leiste() { const l = { karte: [['Mausrad', 'vergrößern'], ['Ziehen', 'verschieben']], inventar: this.griffe || [], kastl: this.held.steht(this.kann) === 'offen' ? [['E', 'Fähigkeit lernen']] : [] }[this.offen] || []; $('hinweise').replaceChildren(...[...l, ['A', 'D', 'blättern'], ['Esc', 'zurück ins Spiel']].map(h => el('span', {}, ...h.slice(0, -1).map(k => el('kbd', {}, k)), h.at(-1)))); }
+  leiste() { const l = { karte: this.karte.unten?.() ? [] : [['Mausrad', 'vergrößern'], ['Ziehen', 'verschieben']], inventar: this.griffe || [], kastl: this.held.steht(this.kann) === 'offen' ? [['E', 'Fähigkeit lernen']] : [] }[this.offen] || []; $('hinweise').replaceChildren(...[...l, ['A', 'D', 'blättern'], ['Esc', 'zurück ins Spiel']].map(h => el('span', {}, ...h.slice(0, -1).map(k => el('kbd', {}, k)), h.at(-1)))); }
 
   /* ---- Tasten ---- A und D blättern, Pfeile gehen zum nächsten Feld, E und X tun, was unten steht */
   taste(e) { const c = e.code, a = document.activeElement; if (e.ctrlKey || e.metaKey || e.altKey) return; if (c === 'KeyA' || c === 'KeyD') { if (!e.repeat) this.blaettere(c === 'KeyA' ? -1 : 1); return; } if ((c === 'KeyE' || c === 'KeyX') && !e.repeat) { if (this.offen === 'inventar') $('einzeln').querySelector(c === 'KeyE' ? '[data-e]' : '[data-x]')?.click(); else if (this.offen === 'kastl' && c === 'KeyE') $('lernen')?.click(); return; }

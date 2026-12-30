@@ -1,7 +1,7 @@
 // Ein Toter: der Burgwächter oder ein Bürger im Festkleid. Seine Haltung entsteht in jedem Bild neu: Die Füße stehen fest auf dem Boden, die Beine rechnen sich daraus, der Oberkörper hängt, schwankt und greift.
 // Stirbt er, übernimmt eine kleine Physik aus Punkten und Stäben, und er fällt, wie es gerade kommt.
 import * as T from '../lib/three.module.js';
-import { hoehe, geht, getrennt, schiebe, DINGE, ZOMBIEORT, GITTER } from './welt.js';
+import { hoehe, geht, getrennt, schiebe, dinge, ZOMBIEORT, GITTER } from './welt.js';
 import { Weg } from './weg.js'; import { verstellt, auflage } from './raeume.js';
 import { WEHR, zur } from './boeden.js';
 import { WAECHTER, kleiden } from './tracht.js';
@@ -161,7 +161,7 @@ export class Zombie {
     /* Treppauf wartet der Körper auf die Füße: Ist er dem vorderen Standbein weit voraus, wird er langsamer, sonst hinge er mit den Knien in den Stufen */
     { const s = Math.sin(this.dreh), c = Math.cos(this.dreh), auf = tempo > .05 ? hoehe(o.x + s * .35, o.z + c * .35, this.yo + .6, true) - this.yo : 0; this.steigt = klemm((auf - .12) / .05); if (this.steigt) { let v = -9; for (const f of this.seiten) if (f.t < 0) v = Math.max(v, (f.p.x - o.x) * s + (f.p.z - o.z) * c); if (v > -9) tempo *= misch(1, J ? sanft(-.5, -.18, v) : sanft(-.29, -.09, v), this.steigt); } }
     this.wendig = (this.wendig || 0) + (dreht - (this.wendig || 0)) * nah(dt, 6); this.dreh = winkel(this.dreh + this.wendig * dt); const zx = Math.sin(this.dreh) * tempo, zz = Math.cos(this.dreh) * tempo, kv = nah(dt, 5); this.vel.x += (zx - this.vel.x) * kv; this.vel.z += (zz - this.vel.z) * kv; this.sack *= Math.exp(-dt * 5); if (this.nach && (this.nach.t -= dt) < 0) { this.wurf.addScaledVector(this.nach.d, this.nach.w); this.fed.v.x -= 1.5; this.nach = null; } this.wurf.multiplyScalar(Math.exp(-dt * 6)); const X = o.x + (this.vel.x + this.wurf.x) * dt, Zz = o.z + (this.vel.z + this.wurf.z) * dt; const ax0 = o.x, az0 = o.z; if (this.platz) { /* an der Tafel: erst aufstehen und über die Bank zurücktreten, dann gilt wieder, was im Weg steht */ const S = this.platz, k = sanft(.8, .05, this.sitz); o.x = misch(S.x, S.ax, k); o.z = misch(S.z, S.az, k); this.wurf.set(0, 0, 0); if (this.sitz <= .02) this.platz = null; this.fuesse(dt); this.haltung(dt); return; } o.x = X; o.z = Zz; const y1 = hoehe(o.x, o.z, this.yo + .5, true); if (Math.abs(y1 - this.yo) > .6 || !schiebe(o, .28, y1 + .3)) { o.x = ax0; o.z = az0; } this.yo = hoehe(o.x, o.z, this.yo + .5, true);
-    for (const [x, z, r, h] of DINGE) { const ax = o.x - x, az = o.z - z, l = Math.hypot(ax, az), m = r + .30; if (l < m && l > 1e-4 && this.yo < hoehe(x, z) + h) { const w = l + Math.min(m - l, dt * 3.5), nx = x + ax / l * w, nz = z + az / l * w; /* sanft hinaus, nicht mit einem Satz */ if (geht(nx, nz, this.yo + .4)) { o.x = nx; o.z = nz; } } }
+    for (const [x, z, r, h] of dinge(this.yo)) { const ax = o.x - x, az = o.z - z, l = Math.hypot(ax, az), m = r + .30; if (l < m && l > 1e-4 && this.yo < hoehe(x, z) + h) { const w = l + Math.min(m - l, dt * 3.5), nx = x + ax / l * w, nz = z + az / l * w; /* sanft hinaus, nicht mit einem Satz */ if (geht(nx, nz, this.yo + .4)) { o.x = nx; o.z = nz; } } }
     this.fuesse(dt); this.haltung(dt);
   }
 

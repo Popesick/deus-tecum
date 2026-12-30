@@ -5,10 +5,10 @@ vec2 okt(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 p=n.xz;if(n.y<0.)p=(1.-abs(p
 vec3 oktV(vec2 u){u=u*2.-1.;vec3 n=vec3(u.x,1.-abs(u.x)-abs(u.y),u.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return normalize(n);}
 `;
 export { HIMMEL, DUNST } from './stimmung.js';
-import { DRINNEN } from './raeume.js';
+import { DRINNEN } from './raeume.js'; import { BRUNNEN, GRUND, KERKER } from './hoehle.js';
 /* innen(p): 1 in den Räumen und Mauern der inneren Burg. Dort zieht kein Nebel, und nichts ist nass */
 const z4 = v => v.toFixed(4), E4 = DRINNEN.flatMap(([l, s, q]) => s.flatMap(a => q.map(b => l.p(a, b)))), R4 = [0, 1].map(i => [Math.min(...E4.map(p => p[i])), Math.max(...E4.map(p => p[i]))]);
-export const INNEN = `float innen(vec3 p){vec2 m=vec2(p.x,-p.z);if(m.x<${z4(R4[0][0])}||m.x>${z4(R4[0][1])}||m.y<${z4(R4[1][0])}||m.y>${z4(R4[1][1])}||p.y<${z4(Math.min(...DRINNEN.map(d => d[3][0])))}||p.y>${z4(Math.max(...DRINNEN.map(d => d[3][1])))})return 0.;vec2 g;vec3 h;
+export const INNEN = `float innen(vec3 p){if(p.y<-20.)return 1.;vec2 m=vec2(p.x,-p.z);if(m.x<${z4(R4[0][0])}||m.x>${z4(R4[0][1])}||m.y<${z4(R4[1][0])}||m.y>${z4(R4[1][1])}||p.y<${z4(Math.min(...DRINNEN.map(d => d[3][0])))}||p.y>${z4(Math.max(...DRINNEN.map(d => d[3][1])))})return 0.;vec2 g;vec3 h;
 ${DRINNEN.map(([l, s, q, y]) => ` g=m-vec2(${z4(l.a[0])},${z4(l.a[1])});h=vec3(dot(g,vec2(${z4(l.u[0])},${z4(l.u[1])})),dot(g,vec2(${z4(l.n[0])},${z4(l.n[1])})),p.y);if(all(greaterThan(h,vec3(${z4(s[0])},${z4(q[0])},${z4(y[0])})))&&all(lessThan(h,vec3(${z4(s[1])},${z4(q[1])},${z4(y[1])}))))return 1.;`).join('\n')}
  return 0.;}`;
 export const LICHT = `
@@ -37,13 +37,18 @@ float sonnenS(vec3 p,vec3 n,float dreh){
  for(int k=0;k<nB;k++){float t=textureLod(tSonne,q.xy+M*VG[k*3]*.0075,0.).r;if(t<q.z){bl+=t;nb+=1.;}}
  float s=1.;if(uGuete<.5){s=0.;for(int k=0;k<4;k++)s+=step(q.z,textureLod(tSonne,q.xy+M*VG[k*3+1]*.0011,0.).r);s*=.25;}else if(nb>0.){float rad=clamp((q.z-bl/nb)*SONNE_TIEFE*.022/SONNE_BREITE,.0002,.0075);s=0.;for(int k=0;k<nP;k++)s+=step(q.z,textureLod(tSonne,q.xy+M*VG[(k*2+1)&15]*rad,0.).r);s/=float(nP);}
  vec2 wd=vec2(sin(uZeit*.9+p.z*.3),cos(uZeit*.7+p.x*.3))*.0009;if(s>0.)s*=laubS(vec3(q.xy+wd,q.z),dreh,.0024);if(s>0.)s*=wesenS(p,n,dreh);return s;}
-vec3 gi(vec3 p,vec3 n,out float lampe){vec3 u=(p+n*GISTOSS-uGIa)*uGIn;u=clamp(u,vec3(.02),vec3(.98));float z=u.z*.25;float e=.5/float(textureSize(tGI,0).z);z=clamp(z,e,.25-e);vec4 a=texture(tGI,vec3(u.xy,z)),x=texture(tGI,vec3(u.xy,z+.25)),y=texture(tGI,vec3(u.xy,z+.5)),w=texture(tGI,vec3(u.xy,z+.75));
+// Unter der Burg gibt es nur, was Kastls Laterne vom Fels zurückwirft, einen Rest Tageslicht unter dem Schacht und den Schein, der aus dem Schlund steigt, wenn dort jemand atmet
+uniform float uAtem;
+vec3 tief(vec3 p,vec3 n){vec3 l=uLat[0].xyz-p;float d2=dot(l,l);vec3 c=uWarm*uLatF[0].x*(.030+.022*max(0.,dot(n,l)/sqrt(d2+.01)))/(1.+.30*d2)*vec3(1.,1.15,1.6);
+ vec2 s=p.xz-vec2(${BRUNNEN.x.toFixed(2)},${BRUNNEN.z.toFixed(2)});float h=p.y-(${GRUND.toFixed(1)});c+=vec3(.030,.040,.060)*exp(-dot(s,s)*mix(.42,.9,klemm(h/6.)))*(.35+.65*max(n.y,0.));
+ vec2 k=(p.xz-vec2(${(BRUNNEN.x + KERKER.schlund.u).toFixed(2)},${(BRUNNEN.z + KERKER.schlund.v).toFixed(2)}))/vec2(${KERKER.schlund.ru.toFixed(1)},${KERKER.schlund.rv.toFixed(1)});float r=length(k),t=p.y-(${(GRUND + KERKER.y).toFixed(1)});c+=vec3(1.05,.20,.050)*uAtem*exp(-max(r-1.,0.)*1.25)*exp(-max(t,0.)*.125)*(.45+.55*max(-n.y,0.)+.35*max(0.,dot(normalize(vec3(-k.x,-.6,-k.y)+1e-4),n)))*step(-3.,t+40.);return c+vec3(.0011,.0013,.0018);}
+vec3 gi(vec3 p,vec3 n,out float lampe){if(p.y<-20.){lampe=0.;return tief(p,n);}vec3 u=(p+n*GISTOSS-uGIa)*uGIn;u=clamp(u,vec3(.02),vec3(.98));float z=u.z*.25;float e=.5/float(textureSize(tGI,0).z);z=clamp(z,e,.25-e);vec4 a=texture(tGI,vec3(u.xy,z)),x=texture(tGI,vec3(u.xy,z+.25)),y=texture(tGI,vec3(u.xy,z+.5)),w=texture(tGI,vec3(u.xy,z+.75));
  vec4 r=max(a*.12,a+x*n.x+y*n.y+w*n.z);lampe=r.a;return r.rgb*vec3(2.15,2.35,2.65);}
 float latS(int k,vec3 p,vec3 n){vec3 d=p+n*.05-uLat[k].xyz,a=abs(d);vec3 f,o=vec3(0,1,0);float nr;if(a.x>=a.y&&a.x>=a.z){f=vec3(sign(d.x),0,0);nr=d.x>0.?0.:1.;}else if(a.y>=a.z){f=vec3(0,sign(d.y),0);o=vec3(0,0,1);nr=d.y>0.?2.:3.;}else{f=vec3(0,0,sign(d.z));nr=d.z>0.?4.:5.;}
  float m=dot(d,f);vec3 r=cross(f,o);vec2 u=.5+.5*vec2(dot(d,r),dot(d,o))/(m*1.03);float t=12./(12.-.12)-(12.*.12/(12.-.12))/m;vec2 T=vec2(1./6.,1./float(LAMPEN)),b=(vec2(nr,float(k))+clamp(u,.004,.996))*T;float s=0.;vec2 h=T*.0045;t-=.0006;if(uGuete<.5)return .5*(texture(tLat,vec3(b+h*.6,t))+texture(tLat,vec3(b-h*.6,t)));
  s+=texture(tLat,vec3(b+vec2(h.x,h.y*.4),t))+texture(tLat,vec3(b+vec2(-h.x*.4,h.y),t))+texture(tLat,vec3(b-vec2(h.x,h.y*.4),t))+texture(tLat,vec3(b+vec2(h.x*.4,-h.y),t));return s*.25;}
 vec3 sondeEins(float k,vec3 r,float rau){vec2 u=okt(r);float l=rau*4.,a=floor(l),f=l-a;vec2 T=1./vec2(SONDEN,5.);u=clamp(u,.5/128.,1.-.5/128.);vec3 x=texture(tSonden,(vec2(k,a)+u)*T).rgb;if(f>.01)x=mix(x,texture(tSonden,(vec2(k,min(a+1.,4.))+u)*T).rgb,f);return x;}
-vec3 sonde(vec3 p,vec3 r,float rau){vec3 a=sondeEins(uSondK.x,r,rau);return uSondK.z<.01?a:mix(a,sondeEins(uSondK.y,r,rau),uSondK.z);} // die zwei nächsten Rundblicke wählt licht.js
+vec3 sonde(vec3 p,vec3 r,float rau){if(p.y<-20.)return tief(p,r)*.8;vec3 a=sondeEins(uSondK.x,r,rau);return uSondK.z<.01?a:mix(a,sondeEins(uSondK.y,r,rau),uSondK.z);} // die zwei nächsten Rundblicke wählt licht.js
 // Schatten der Toten: eine Karte mit vier Feldern, je eines für einen der Nächsten, aus Sicht des Feuers, das ihn am hellsten trifft
 uniform highp sampler2DShadow tWes;uniform mat4 mWesL[4];uniform vec4 uWesL;
 float wesenS(vec3 p,vec3 n,float dreh){return 1.;}

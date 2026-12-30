@@ -16,7 +16,7 @@ const vec3 WOLKE=${v3(H.wolke)},WOLKEHELL=${v3(H.wolkeHell)};
 export function himmel(x, y, z) { const h = Math.max(y, 0), l = Math.hypot(x, z) || 1, m = Math.hypot(SONNE[0], SONNE[2]), s = Math.max(0, (x * SONNE[0] + z * SONNE[2]) / l / m), w = s ** 3 * Math.exp(-h * 5.5) * .85, k = h ** .55; return [0, 1, 2].map(i => { const v = f(f(H.unten[i], H.oben[i], k), H.schein[i], w) * .5 + f(H.wolke[i], H.wolkeHell[i], w) * .5; return y < 0 ? v * .30 : v; }); }
 /* Dunst: überall etwas, dazu ein Nebelmeer im Tal, dessen Oberfläche tief unter der Burg liegt */
 export const DUNST = `
-vec3 dunst(vec3 f,vec3 o,vec3 p){vec3 r=p-o;float l=length(r);vec3 d=r/l;float t=l*.0030;
+vec3 dunst(vec3 f,vec3 o,vec3 p){if(o.y<-20.)return f;vec3 r=p-o;float l=length(r);vec3 d=r/l;float t=l*.0030;
  {float k=abs(d.y)<1e-3?1.:(1.-exp(-clamp(l*d.y/7.,-60.,60.)))/(l*d.y/7.);t+=.0060*exp(clamp(-(o.y+16.)/7.,-20.,9.))*l*clamp(k,0.,1e5);}
  return mix(f,dunstFarbe(d),1.-exp(-min(t,40.)));}
 `;

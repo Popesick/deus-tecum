@@ -3,7 +3,7 @@ import * as T from '../lib/three.module.js';
 import { PI, HIMMEL, DUNST, LICHT, INNEN } from './glsl.js';
 import { OHNE_SONNE, LAMPEN } from './stimmung.js';
 
-export const U = {}; // gemeinsame Uniforms, von allen Materialien geteilt
+export const U = { uAtem: { value: 0 } }; // gemeinsame Uniforms, von allen Materialien geteilt
 export const SONNE_BREITE = 58, SONNE_TIEFE = 260, SONDEN = 48; // nahe Schattenkarte in Metern; Zahl der Spiegelsonden
 
 const BREIT = `#define SONNE_BREITE ${SONNE_BREITE}.
@@ -179,13 +179,17 @@ void main(){
 #ifdef LEICHT
  licht+=vUm*ao*sao;glanz+=vUm*ao*sao*.05;
 #elif !defined(FERN)
- for(int k=0;k<LAMPEN;k++){vec3 l=uLat[k].xyz-vP;float d2=dot(l,l),r=uLat[k].w;if(d2>r*r)continue;float d=sqrt(d2);l/=d;float gr=.20/(d+.25),n=(dot(N,l)+gr)/(1.+gr),w=durch>0.?.4:0.;if(n<=0.&&w==0.)continue;float ab=klemm(1.-pow(d/r,4.));ab*=ab/(d2+.75);float s=latS(k,vP,N0)*wesenL(k,vP,N0);vec3 S=uWarm*uLatF[k].x*ab*s;n=max(n,0.);
+ for(int k=0;k<LAMPEN;k++){vec3 l=uLat[k].xyz-vP;float d2=dot(l,l),r=uLat[k].w;if(d2>r*r)continue;float d=sqrt(d2);l/=d;float gr=.20/(d+.25),n=(dot(N,l)+gr)/(1.+gr),w=durch>0.?.4:0.;if(n<=0.&&w==0.)continue;float ab=klemm(1.-pow(d/r,4.));ab*=ab/(d2+.75);
+#ifdef WAFFE
+  if(vP.y<-20.)ab*=.32; // die Laterne hängt gleich daneben, sonst überstrahlt der Schild die Höhle
+#endif
+  float s=latS(k,vP,N0)*wesenL(k,vP,N0);vec3 S=uWarm*uLatF[k].x*ab*s;n=max(n,0.);
   licht+=S*(n+w*.5);vec3 H=normalize(V+l);float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);glanz+=S*n*D_GGX(nh,max(a,.012))*V_S(nv,n,a)*(F0+(1.-F0)*pow(klemm(1.-vh),5.))*PI;}
  if(uIch.w>0.){vec3 l=uIch.xyz-vP;float d2=dot(l,l);if(d2<49.){float d=sqrt(d2);l/=d;float ab=klemm(1.-pow(d/7.,4.));ab*=ab/(d2+.8);vec3 S=uWarm*uIch.w*ab,H=normalize(V+l);float n=max(dot(N,l),0.),nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);licht+=S*(n*.85+.15*max(dot(N0,l),0.));glanz+=S*n*D_GGX(nh,max(a,.05))*V_S(nv,max(n,.001),a)*(F0+(1.-F0)*pow(klemm(1.-vh),5.))*PI;}} // die Laterne an Kastls Gürtel: so nah am Auge, dass man ihre Schatten nicht sähe
  float lam;vec3 G=gi(vP,N,lam);ao*=sao;licht+=(G+uWarm*lam*uLatF[0].y)*ao;
  vec3 rf=reflect(-V,N);rf=normalize(mix(rf,N,a*a));float lr=lam,frei=.8;vec3 sp=sonde(vP,rf,rau);if(uGuete>.5){vec3 Gr=gi(vP,rf,lr);frei=klemm(dot(Gr,vec3(.33))/(dot(sonde(vP,rf,1.),vec3(.33))+.02)*.85);}float so=klemm(pow(nv+ao,exp2(-16.*a-1.))-1.+ao);
 #if defined(MENSCH)||defined(WAFFE)
- {float l2,w=innen(vP);vec3 s1=sonde(vP,rf,1.),G1=gi(vP,rf,l2);G1+=uWarm*l2*uLatF[0].y;sp*=mix(vec3(1.),min(G1/(s1+.02),vec3(3.)),w);sp=mix(sp,vec3(dot(sp,vec3(.33,.5,.17)))*vec3(1.06,1.,.88),.9*w);sp+=uWarm*uIch.w*(.050+.060*klemm(.5-.5*rf.y));} // drinnen spiegelt das Eisen den Kerzenschein, nicht den Nachthimmel
+ {float l2,w=innen(vP);vec3 s1=sonde(vP,rf,1.),G1=gi(vP,rf,l2);G1+=uWarm*l2*uLatF[0].y;sp*=mix(vec3(1.),min(G1/(s1+.02),vec3(3.)),w);sp=mix(sp,vec3(dot(sp,vec3(.33,.5,.17)))*vec3(1.06,1.,.88),.9*w);sp+=uWarm*abs(uIch.w)*(.050+.060*klemm(.5-.5*rf.y));} // drinnen spiegelt das Eisen den Kerzenschein, nicht den Nachthimmel
 #endif
  vec2 e=dfg(nv,rau);sp*=mix(frei,1.,metall*.35);
 #if !defined(BLATT)&&!defined(WAFFE)
@@ -272,6 +276,32 @@ void stoff(){ vec4 t=texture(tF,vU),n=texture(tN,vU);vec4 g=R3(vP*.11),m=R3(vP*.
  farbe=mix(farbe,vec3(.24,.24,.19),smoothstep(.66,.74,k.b)*smoothstep(.55,.7,m.b)*.45*(1.-moosM));
  nassen(h,off,auf,g,m,1.);
 }`,
+  fels: `
+#ifdef SCHRIFT
+uniform sampler2D tS;
+#endif
+// Der Fels unter der Burg: gebankter Sandstein, unten staubiger Boden mit Geröll. vE: Verschattung, Kante, behauen, Lage. Alles aus der Lage im Raum, Texturkoordinaten gibt es nicht
+vec4 drei(sampler2D t,vec3 p,vec3 w){return texture(t,p.zy)*w.x+texture(t,p.xz)*w.y+texture(t,p.xy)*w.z;}
+void stoff(){vec3 w=pow(abs(N0),vec3(5.));w/=w.x+w.y+w.z;vec4 g=R3(vP*.093),m=R3(vP*.47),k=R3(vP*1.9),f=R3(vP*7.3);float glatt=vE.z,oben=smoothstep(.62,.86,N0.y+(m.g-.5)*.35);
+ vec3 q=vP*.62;vec4 t=drei(tF,q,w),n=drei(tN,q,w);float b=dot(t.rgb,vec3(.33))/.205;
+ float y=vP.y+.34*(g.r-.5)+.10*(m.b-.5),ba=texture(tR,vec3(.31,y*.55,.17)).r,fe=texture(tR,vec3(.7,y*2.9,.4)).g,fuge=smoothstep(.055,.0,abs(fract(y*1.15+.35*g.g)-.5))*(1.-oben);
+ vec3 c=mix(vec3(.150,.128,.100),vec3(.245,.205,.150),smoothstep(.25,.75,ba));c=mix(c,vec3(.215,.135,.080),smoothstep(.60,.80,g.b)*.65);c=mix(c,vec3(.115,.112,.108),smoothstep(.55,.75,m.r)*.5);
+ farbe=c*mix(1.,b,.75)*mix(.72,1.22,fe)*mix(.80,1.15,k.r);
+ float rie=0.;
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+ if(glatt>.02){vec3 a=abs(N0);vec2 u=a.y>.6?vP.xz:a.x>a.z?vP.zy:vP.xy;float px=max(length(dFdx(u)),length(dFdy(u))),fein=1.-smoothstep(.010,.05,px);vec2 z=floor(u/vec2(.9,.62));float s=fract(sin(dot(z,vec2(12.9898,78.233)))*43758.5453),r=(s-.5)*.9+(a.y>.6?1.57:.95),x=dot(u,vec2(cos(r),sin(r)))+.02*(k.g-.5);rie=(abs(fract(x*17.)-.5)*2.-.5)*fein*glatt*(1.-smoothstep(.55,.75,m.g)*.8);farbe=mix(farbe,mix(vec3(.150,.142,.130),vec3(.205,.190,.165),g.g)*mix(1.,b,.35)*mix(.85,1.1,k.r),glatt*.8);farbe*=1.+.22*rie;}
+#endif
+ vec3 staub=mix(vec3(.120,.098,.072),vec3(.200,.168,.122),m.r)*mix(.72,1.2,f.r)*mix(1.,b,.35);farbe=mix(farbe,staub,oben*mix(1.,.55,glatt));farbe=mix(farbe,vec3(.30,.27,.22)*mix(.7,1.1,f.g),oben*smoothstep(.70,.78,f.b*.6+k.b*.4)*.6);
+ farbe*=mix(1.,.55,fuge*(1.-glatt));float ka=(vE.y-.5)*2.;farbe*=1.+.28*ka;
+ float h=b*.011+(k.r-.5)*.030*(1.-glatt)+(f.r-.5)*.006-fuge*.012*(1.-glatt)+rie*.004;
+#ifdef SCHRIFT
+ vec2 su=vU+(k.rg-.5)*.006;float sr=texture(tS,su).r,sw=textureLod(tS,su,2.5).r,si=smoothstep(.25,.75,sr*mix(.75,1.15,f.g));h-=si*.011;farbe=mix(farbe*(1.+.22*sw*(1.-si)),farbe*vec3(.34,.32,.31),si*.92);
+#endif
+ N=beule(N0,h,1.);vec3 no=(n.xyz*2.-1.)*vec3(1.,1.,0.);vec3 ta=normalize(cross(N0,abs(N0.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.)));N=normalize(N+(ta*no.x+cross(N0,ta)*no.y)*.45*(1.-glatt*.6));
+ ao=vE.x*mix(.72,1.,klemm(b));rau=mix(.93,.80,k.b);}`,
+  seite: `
+// Eine beschriebene Pergamentseite. tF: das Bild, tN: wo die Tinte noch feucht ist
+void stoff(){vec4 t=texture(tF,vU),k=R3(vP*9.),f=R3(vP*31.);farbe=t.rgb*t.rgb*mix(.78,1.05,k.r);float n=texture(tN,vU).r;farbe=mix(farbe,farbe*.30,n);rau=mix(.82,.10,n);N=beule(N0,(k.g-.5)*.0016+(f.r-.5)*.0004+n*.0006,1.);ao=vD.y;}`,
   dach: `
 void stoff(){ vec4 t=texture(tF,vU),n=texture(tN,vU);vec4 g=R3(vP*.23),m=R3(vP*1.1);float ton=vE.y;vec3 b=t.rgb/vec3(.27,.202,.13);float gr=dot(b,vec3(.33));
  vec3 pal=mix(vec3(.12,.052,.036),vec3(.25,.105,.058),ton);pal=mix(pal,vec3(.085,.07,.062),smoothstep(.55,.95,vD.w)*.8);farbe=pal*mix(vec3(gr),b,.3)*mix(.6,1.35,g.r);
@@ -332,7 +362,7 @@ void stoff(){ vec2 u=vU;vec4 t=texture(tF,u*.55),n=texture(tN,u*.55),n2=texture(
   haut: `
 void stoff(){ vec4 t=texture(tF,vU*.55),n=texture(tN,vU*.55);vec4 m=R3(vec3(vU*.8,vD.w*5.));float tu=step(.4,vE.z);farbe=mix(t.rgb/vec3(.083,.027,.006)*vec3(.050,.030,.019),vec3(.085,.030,.026),tu)*mix(.7,1.3,m.r);farbe*=mix(.25,1.,vD.y);farbe=mix(farbe,farbe*1.9+.01,vD.x*.6);mat3 M=tbn(N0,vU);N=normalize(M*vec3((n.xy*2.-1.)*1.3,1.));rau=mix(.42,.7,n.b)+tu*.25;ao=mix(.25,1.,vD.y);}`,
   metall: `
-void stoff(){ vec4 t=texture(tF,vU*1.5),n=texture(tN,vU*1.5);vec4 m=R3(vP*2.1);float rost=smoothstep(.45,.7,m.r+vD.w*.15);farbe=mix(vec3(.11,.108,.105)*t.rgb*2.,vec3(.062,.036,.024),rost);metall=(1.-rost)*.85;rau=mix(.42,.8,rost)+.15*n.b;mat3 M=tbn(N0,vU);N=normalize(M*vec3((n.xy*2.-1.)*.8,1.));farbe*=1.+vD.x*.6;}`,
+void stoff(){ vec4 t=texture(tF,vU*1.5),n=texture(tN,vU*1.5);vec4 m=R3(vP*2.1);float rost=smoothstep(.45,.7,m.r+vD.w*.15);farbe=mix(vec3(.11,.108,.105)*t.rgb*2.,vec3(.062,.036,.024),rost);metall=(1.-rost)*.85;rau=mix(.42,.8,rost)+.15*n.b;if(vP.y<-20.){vec4 r=R3(vP*9.),s=R3(vP*31.);farbe*=mix(vec3(1.),mix(.30,1.05,r.g*.6+s.r*.4)*mix(vec3(1.),vec3(.80,.62,.55),r.b),rost);rau=mix(rau,.95,rost);}mat3 M=tbn(N0,vU);N=normalize(M*vec3((n.xy*2.-1.)*.8,1.));farbe*=1.+vD.x*.6;}`,
   glas: `
 // Bleiverglasung mit Rauten; dahinter Kerzenlicht, jede Scheibe sitzt etwas anders schief
 void stoff(){ vec2 u=vU*vec2(8.5,6.2);vec2 r=vec2(u.x+u.y,u.x-u.y);vec2 z=floor(r),f=fract(r)-.5;float blei=smoothstep(.40,.45,max(abs(f.x),abs(f.y)));vec4 w=R3(vec3(z*.137,vD.w*7.));mat3 M=tbn(N0,vU);vec2 k=(w.rg-.5)*.22+f*.10;N=normalize(M*vec3(k,1.));rau=mix(.06,.5,blei);
@@ -394,7 +424,7 @@ void stoff(){
  else if(s<=2){ // Rock und Hose: grobes Leinen, verblichen, unten und an den Rissen schmutzig
   vec2 u=vU*vec2(610.,560.)+(m.rg-.5)*3.;vec2 w=sin(u*3.14159);float fern=klemm(1.5-length(fwidth(u))),gw=w.x*w.y,fa=R3(vec3(floor(u.x)*.137,floor(u.y)*.011,.2)).r+R3(vec3(floor(u.x)*.013,floor(u.y)*.151,.7)).g-1.;
   vec4 st=R3(vec3(vR.x*13.,vR.y*2.1,vR.z*13.)+.4);float bl=klemm(g.g*.45+st.r*.45+k.r*.25-.10+smoothstep(1.25,1.5,vR.y)*.25);if(s==1){farbe=mix(vec3(.066,.013,.011),vec3(.108,.041,.031),bl);farbe=mix(farbe,vec3(.125,.088,.060),smoothstep(.60,.80,st.g*.55+k.b*.25+g.r*.25)*.55);
-    if(uTM.x>.5)farbe=festrock(bl,st.g,k,rau);
+    if(uTM.x>3.5)farbe=mix(uTA,uTB,smoothstep(.40,.62,st.g*.7+g.b*.3))*mix(.50,1.10,bl);else if(uTM.x>.5)farbe=festrock(bl,st.g,k,rau);
     else if(vR.z>.0&&vE.w<.5){vec2 q=vec2(vR.x/.200+.5,(vR.y-1.105)/.225);if(all(greaterThan(q,vec2(.0)))&&all(lessThan(q,vec2(1.)))){float a=smoothstep(.35,.65,texture(tL,vec2(mix(.180,.32,q.x),mix(.70,.965,q.y))).a);a*=smoothstep(.70,.40,k.g*.5+m.g*.5);farbe=mix(farbe,vec3(.36,.245,.085)*mix(.6,1.1,m.r),a*.85);}}}
   else farbe=uTM.x>.5?mix(uTA,uTB,step(.0,vR.x))*mix(.55,1.05,bl):mix(vec3(.060,.057,.052),vec3(.118,.105,.085),bl);
   farbe*=(1.+fa*.7*max(fern,.25))*(1.+gw*.28*fern);float unten=smoothstep(1.05,.45,vR.y+(m.r-.5)*.4),dr=klemm(vD.z*.45+unten*.70+smoothstep(.49,.62,st.b*.22+m.g*.38+k.g*.28+f.r*.12)*.55-.08);farbe=mix(farbe,vec3(.034,.027,.019)*mix(.6,1.6,k.r),dr*.80);farbe=mix(farbe,farbe*.45,smoothstep(.62,.70,f.g*.35+k.a*.65)*.6);
@@ -402,7 +432,7 @@ void stoff(){
   farbe*=mix(.28,1.1,off)*(1.+vD.x*.4);if(vE.w>.5)farbe*=.55;N=beule(N0,(k.r-.5)*.0040+(m.r-.5)*.012,1.);mat3 M=tbn(N,vU);N=normalize(N+M*vec3(cos(u.x*3.14159)*w.y*.30*fern,cos(u.y*3.14159)*w.x*.30*fern,0.));rau=mix(.93,.62,max(schnitt,bt*.6));durch=.06;}
  else if(s==3){float l=R3(vec3(vD.w*7.,vU.y*.4,vU.x*.5)).r;farbe=mix(vec3(.020,.016,.013),vec3(.105,.095,.080),smoothstep(.45,.8,vD.w*.7+l*.4))*mix(.55,1.15,vD.z)*uTM.z;rau=.42;ao=mix(.45,1.,vD.z);durch=.15;}
  else if(s==4){float r=smoothstep(.30,.62,m.r*.6+k.g*.4);farbe=mix(vec3(.13,.125,.12),mix(vec3(.10,.040,.018),vec3(.045,.022,.014),k.r),r);metall=1.-r;rau=mix(.42,.85,r)+(f.r-.5)*.15;N=beule(N0,k.r*.0022+f.g*.0006,1.);farbe*=1.+vD.x*.6;}
- else if(s==5){float r=length(vU-.5)*2.*3.14159;vec2 e=vU-.5;float w=atan(e.y,e.x),st=R3(vec3(w*1.3,r*.9,.4)).r,ad=smoothstep(.06,.0,abs(R3(vec3(e*9.,.7)).g-.5))*smoothstep(.45,1.1,r);farbe=mix(vec3(.40,.37,.27),vec3(.26,.055,.035),ad*.8+smoothstep(.9,1.5,r)*.5);float ir=smoothstep(.50,.42,r);farbe=mix(farbe,mix(vec3(.30,.36,.37),vec3(.42,.45,.42),st)*smoothstep(.56,.36,r)*1.0+vec3(.03),ir);farbe=mix(farbe,vec3(.12,.135,.135),smoothstep(.20,.12,r));rau=.07;ao=.85;glut=vec3(.040,.055,.050)*ir;}
+ else if(s==5){float r=length(vU-.5)*2.*3.14159;vec2 e=vU-.5;float w=atan(e.y,e.x),st=R3(vec3(w*1.3,r*.9,.4)).r,ad=smoothstep(.06,.0,abs(R3(vec3(e*9.,.7)).g-.5))*smoothstep(.45,1.1,r);farbe=mix(vec3(.40,.37,.27),vec3(.26,.055,.035),ad*.8+smoothstep(.9,1.5,r)*.5);float ir=smoothstep(.50,.42,r);farbe=mix(farbe,mix(vec3(.30,.36,.37),vec3(.42,.45,.42),st)*smoothstep(.56,.36,r)*1.0+vec3(.03),ir);farbe=mix(farbe,vec3(.12,.135,.135),smoothstep(.20,.12,r));rau=.07;ao=.85;glut=vec3(.040,.055,.050)*ir;if(uTM.x>3.5){farbe=mix(vec3(.50,.49,.44),vec3(.36,.35,.32),smoothstep(.5,.35,r))*mix(1.,.7,ad);glut=vec3(0.);}}
  else if(s==6){farbe=mix(vec3(.38,.30,.155),vec3(.15,.085,.035),smoothstep(.35,.75,k.r*.6+m.g*.4+vD.w*.25));farbe*=mix(.5,1.1,off);rau=.24;N=beule(N0,k.r*.0004,1.);ao=.75;}
  else if(s==7){farbe=vec3(.105,.075,.045)*mix(.6,1.3,R3(vec3(vR.xy*40.,vR.z*4.)).r);rau=.7;}
  else if(s==8){farbe=mix(vec3(.10,.070,.038),vec3(.235,.175,.100),off)*mix(.6,1.2,m.r);rau=.92;ao=mix(.4,1.,off);N=beule(N0,f.r*.0012,1.);}
@@ -411,6 +441,7 @@ void stoff(){
   else if(w==2){farbe=(vD.w<.45?vec3(.42,.38,.31):vD.w<.8?vec3(.26,.030,.035):vec3(.33,.22,.05))*mix(.35,1.1,off)*mix(1.,.55,smoothstep(.45,.7,m.g));farbe=mix(vec3(.24,.15,.03),farbe,smoothstep(.18,.32,vU.x));rau=.8;durch=.3;}
   else{farbe=uTB*mix(.45,1.1,off)*mix(.7,1.2,k.r)*(vD.w<.3?.6:1.);farbe=mix(farbe,vec3(.034,.027,.019),smoothstep(.5,.7,m.r)*.5);N=beule(N0,(k.r-.5)*.004,1.);rau=.9;durch=.05;}}
  else{farbe=mix(vec3(.21,.195,.165),vec3(.055,.045,.038),smoothstep(.45,.6,R3(vec3(vU.x*3.,vD.w*4.,.3)).r))*(.6+.6*abs(sin(vU.x*140.+vU.y*18.)));rau=.8;durch=.3;}
+ if(uTM.x>3.5&&s!=5){float st=klemm(.26+.55*N0.y+(m.g-.5)*1.2+(k.r-.5)*.6);farbe=mix(farbe,vec3(.250,.235,.200)*mix(.62,1.1,k.g)*mix(.55,1.,off),st*.74);rau=mix(rau,.95,st);metall*=1.-st;durch*=.5;} // Verschollene: der Staub von Jahrhunderten
  if(uWeg>0.)farbe=mix(vec3(.014,.012,.010),farbe,smoothstep(.0,.09,z+(1.-klemm(vR.y/1.7))*.12-uWeg*1.05+.02));
 }`,
   mensch: `
@@ -499,11 +530,11 @@ void stoff(){float a=vE.z,t=vE.y;vec4 g=R3(vP*.13),m=R3(vP*.71),k=R3(vP*3.3),f=R
   else if(a<.25){float R=.235;vec2 q=mat2(.7071,-.7071,.7071,.7071)*u/R;id=floor(q);vec2 z=fract(q)*R;e=min(z,R-z);d=min(e.x,e.y);vec4 w=R3(vec3(id*vec2(.141,.093),.4));c=mix(vec3(.205,.112,.078),vec3(.310,.188,.130),w.r);c=mix(c,vec3(.12,.075,.06),smoothstep(.6,.8,w.g)*.8);rau=mix(.55,.8,w.b);}
   else{float R=.27,r=floor(u.y/R),L=3.6+1.2*fract(r*.618),x=u.x/L+fract(r*.43)*5.;id=vec2(r,floor(x));vec2 q=vec2(fract(x)*L,fract(u.y/R)*R);e=min(q,vec2(L,R)-q);d=min(e.x,e.y);vec4 w=R3(vec3(id*vec2(.171,.37),.8));vec2 v=vec2(u.x*.62+w.r*3.,u.y*.62+w.g*3.);vec4 h=texture(tF,v.yx),n=texture(tN,v.yx);c=mix(vec3(.150,.098,.058),vec3(.250,.172,.105),w.r)*mix(vec3(1.),h.rgb/vec3(.145,.122,.095),.8);rau=mix(.42,.66,n.b);fu=vec3(.020,.014,.010);vec2 z=abs(q-vec2(.05,R*.25));z.x=min(z.x,abs(q.x-L+.05));z.y=min(z.y,abs(q.y-R*.75));c=mix(c,vec3(.03),smoothstep(.007,.004,length(z))*nahe);}
   float ri=smoothstep(.003,.0065+px,d+(f.r-.5)*.004);ri=mix(.86,ri,nahe);farbe=mix(fu,c,ri)*mix(.72,1.18,m.r)*mix(.8,1.12,k.g)*mix(.80,1.1,g.g);farbe*=mix(1.,.62,smoothstep(.55,.8,g.b*.6+m.b*.4));rau=mix(.95,rau+.12*(k.r-.5),ri);ao*=mix(.7,1.,ri);N=beule(N0,(ri*.0035+(k.g-.5)*.004+(f.g-.5)*.0012*nahe),1.);return;}
- if(a<.43){vec2 w=vU*vec2(420.,380.);float we=.5+.25*sin(w.x)*sin(w.y);we=mix(.5,we,smoothstep(.0016,.0004,px));if(t<.2){farbe=mix(vec3(.20,.150,.092),vec3(.29,.225,.145),m.r)*mix(.6,1.15,k.g);rau=.95;}
+ if(a<.43){vec2 w=vU*vec2(420.,380.);float we=.5+.25*sin(w.x)*sin(w.y);we=mix(.5,we,smoothstep(.0016,.0004,px));if(t<.2){farbe=mix(vec3(.20,.150,.092),vec3(.29,.225,.145),m.r)*mix(.6,1.15,k.g);rau=.95;if(t>.115&&t<.13){/* gedrehtes Seil: drei Litzen, vU längs und rundum */ float li=abs(sin(3.14159*(vU.y*31.8-vU.x*26.))),fa=.5+.5*sin(vU.x*900.+vU.y*1400.),fern=smoothstep(.022,.007,px);farbe*=mix(.8,mix(.30,1.12,sqrt(li))*mix(.86,1.08,fa),fern);N=beule(N0,(sqrt(li)*.0055+fa*.0006)*fern,1.);ao*=mix(1.,mix(.5,1.,li),fern);return;}}
   else if(t>.9){farbe=mix(vec3(.66,.63,.56),vec3(.74,.72,.66),k.r);float s=smoothstep(.075,.06,vD.x)*step(.001,vD.x);vec2 q=vec2(vU.x*9.,vD.x*40.);farbe=mix(farbe,vec3(.55,.36,.12),s*smoothstep(.25,.55,abs(sin(q.x*3.14159)*sin(q.y))));rau=.42;}
   else{farbe=mix(vec3(.50,.47,.40),vec3(.66,.63,.56),k.r)*mix(.80,1.08,m.g);float wein=smoothstep(.735,.775,R3(vP*3.1+.4).r*.86+f.g*.14)*step(.5,m.b);farbe=mix(farbe,vec3(.20,.055,.05),wein*.7*step(t,.6));rau=.92;}farbe*=mix(.85,1.15,we);N=beule(N0,(k.r-.5)*.010+(m.r-.5)*.02,1.);return;}
  if(a<.48){vec2 u=vU;farbe=mix(vec3(.56,.48,.33),vec3(.68,.61,.46),k.r)*mix(.8,1.1,m.g);float z=fract(u.y*13.),r=floor(u.y*13.),sp=step(.08,u.x)*step(u.x,.92)*step(.06,u.y)*step(u.y,.90),mi=smoothstep(.02,.05,abs(u.x-.5)),w=step(.30,R3(vec3(floor(u.x*9.+r*.7)*.21,r*.31,.2)).r),st=smoothstep(.38,.30,abs(z-.45))*step(.42,fract(sin(floor(u.x*95.)*12.9+r*78.2)*437.5)+.25*sin(u.x*300.));farbe=mix(farbe,vec3(.055,.035,.022),st*sp*mi*w*.85);farbe=mix(farbe,vec3(.42,.05,.03),step(r,11.)*step(11.,r)*step(u.x,.14)*sp*st);rau=.8;return;}
- if(a<.55){farbe=vec3(.0125,.0120,.0140)*mix(.7,1.5,k.r);rau=.93;N=beule(N0,(k.r-.5)*.010,1.);return;}
+ if(a<.55){farbe=mix(vec3(.0125,.0120,.0140),vec3(.060,.052,.070)*mix(.75,1.1,m.g),step(.9,t))*mix(.7,1.5,k.r);rau=.93;N=beule(N0,(k.r-.5)*.010,1.);return;}
  if(a>.62&&a<.65){ // Wandteppich, vU in Metern: Blumenwiese auf dunklem Grund, darin das Wappen der Brautleute
   vec2 u=vU,r=vec2(.90-abs(u.x),min(u.y,2.4-u.y));float e=min(r.x,r.y);vec3 gold=vec3(.50,.33,.11),c=mix(vec3(.016,.040,.036),vec3(.030,.062,.046),m.r);
   for(int i=0;i<2;i++){vec2 q=u/(i==0?.082:.125)+float(i)*.41,id=floor(q);vec2 z=fract(sin(vec2(dot(id,vec2(12.98,78.23)),dot(id,vec2(39.34,11.13))))*vec2(4375.5,2571.3));vec2 p=fract(q)-.5-(z-.5)*.42;float w=atan(p.y,p.x)+z.x*6.;if(i==0){c=mix(c,vec3(.075,.125,.050),smoothstep(.06,.0,length(p*vec2(1.,.55))-.17-.05*cos(w*3.)));continue;}

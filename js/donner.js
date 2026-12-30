@@ -3,7 +3,7 @@
 import * as T from '../lib/three.module.js';
 import { hoehe } from './welt.js';
 import { wand } from './bewohner.js';
-import { strahl } from './pfeile.js';
+import { strahl, fels } from './pfeile.js'; import { DECKEL } from './hoehle.js';
 import { KRANZ, KUGEL } from './rosenkranz.js';
 import { DONNER, Kruege } from './krug.js';
 import { Knall, Lunte } from './pulver.js';
@@ -23,7 +23,7 @@ export class Donner {
   /* Ein Lauf geht los */
   schiesst({ nr }) {
     const { kam, held, ich: I } = this, K = this.kampf.rosenkranz, klang = this.klang(), auge = kam.position, M = K.muendung(), w = Math.random() * 6.283, r = Math.sqrt(Math.random()) * K.streu, d = V(Math.cos(w) * r, Math.sin(w) * r, -1).normalize().applyQuaternion(kam.quaternion), vor = V(0, 0, -1).applyQuaternion(kam.quaternion);
-    const W = strahl(this.netze, auge, d, KRANZ.weit), weit = Math.min(KRANZ.weit, W ? W.t : KRANZ.weit); let best = null; for (const z of this.wesen()) { if (!z.lebt || V().subVectors(z.P[z.nr.bauch], auge).dot(d) < -.6) continue; const t = z.treffen(auge, d, weit + .05, .11, .1); if (t && (!best || t.w < best[1].w)) best = [z, t]; }
+    const W = auge.y < DECKEL ? fels(auge, d, KRANZ.weit) : strahl(this.netze, auge, d, KRANZ.weit), weit = Math.min(KRANZ.weit, W ? W.t : KRANZ.weit); let best = null; for (const z of this.wesen()) { if (!z.lebt || V().subVectors(z.P[z.nr.bauch], auge).dot(d) < -.6) continue; const t = z.treffen(auge, d, weit + .05, .11, .1); if (t && (!best || t.w < best[1].w)) best = [z, t]; }
     (this.feuer.find(f => !f.netz.visible) || this.feuer.reduce((a, b) => a.u.uT.value > b.u.uT.value ? a : b)).los(M, .15, vor); this.pulver.blitz = Math.max(this.pulver.blitz, .55); this.funken()?.los(M, vor.clone().multiplyScalar(1.5)); klang?.schuss(M); this.meute()?.bewohner.laerm(I, KRANZ.laerm, 5); const f = 1 - .3 * K.z; this.wucht(.03, 2.3 * f, (Math.random() - .5) * .8, .5 * f, -2.3 * f);
     if (best) { const [z, t] = best, H = KUGEL(); H.schaden *= held.haerte('rosenkranz'); z.vomSpieler = true; z.womit = 'kugel'; z.kopfschuss = /kopf|hals|kiefer|auge/.test(z.K[t.k].name); const eisen = z.getroffen(t, auge, H); this.uebt('rosenkranz'); const tr = this.tropfen(); tr?.los(t.p, vor.clone().add(V(0, .3, 0)), 1.7, 1.9); tr?.los(t.p, vor.clone().negate().add(V(0, .5, 0)), 1.2, 1.2); if (eisen) { klang?.prallt(t.p, eisen, true); this.funken()?.los(t.p, vor.clone().negate().add(V(0, .4, 0))); } else klang?.hieb(t.p, true, true, !z.lebt); }
     else if (W) { const p = auge.clone().addScaledVector(d, W.t - .04); this.funken()?.los(p, d.clone().multiplyScalar(-.6).add(V(0, .6, 0))); this.tropfen()?.los(p, d.clone().multiplyScalar(-1).add(V(0, .3, 0)), 1.1, 3, STAUB); klang?.bogen('stein', p); }

@@ -26,7 +26,7 @@ Farben, Fensterreihen, Laubengänge, die überdachte Hoftreppe und der Ziehbrunn
 | Stimmen von Ludwig, Amalia, Emmeram, Sixt und Jobst (`stimmen/`) | künstlich, vom Autor mit dem Sprachmodell [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) in [VoiceStudio](https://github.com/debpalash/voicestudio) erzeugt | eigenes Werk, Modell unter Apache 2.0 |
 | Titellied, vier ruhige Stücke und zwei Kampfstücke (`musik/`) | vom Autor dieses Spiels mit [Suno](https://suno.com) erzeugt | eigenes Material, Rechte auch zur kommerziellen Nutzung vorhanden |
 | Titelbild, das Bildnis daraus im Menü und fünfzehn Bilder des Vorspanns (`vorspann/`) | vom Autor dieses Spiels mit KI erzeugt | eigenes Material |
-| Bilder der Gegenstände und Zeichnungen auf den Auftragsblättern (`symbole/`) | aufgenommen im Spiel mit `werkzeuge/symbole.mjs`; `blatt_burg.webp` nach einem Bild des Vorspanns | eigene Arbeit |
+| Bilder der Gegenstände und Zeichnungen auf den Auftragsblättern (`symbole/`) | aufgenommen im Spiel mit `werkzeuge/symbole.mjs`; `blatt_burg.webp` nach einem Bild des Vorspanns, `blatt_brunnen.webp` nach einem Bild aus dem Spiel | eigene Arbeit |
 | Wieherndes Pferd (`vorspann/wiehern.mp3`) | [Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg) von Hü, entrauscht | gemeinfrei |
 | Schrift der Menüs: Grenze Gotisch (`schrift/`) | [Omnibus-Type](https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL Open Font License 1.1, siehe `schrift/OFL.txt` |
 | Stimme des Zombies; Luftzug der Axt | [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) und [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) von artisticdude | CC0 |
