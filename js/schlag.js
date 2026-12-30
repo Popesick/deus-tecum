@@ -163,7 +163,7 @@ const LG = -.125, BAHN_L = {
     S_(.880, [.120, -.300, -.340], [-.20, .46, -.86], [-.20, -.84, -.46], LG),
     [1.18]] },
   stoss: { treff: .095, ende: .50, frei: .36, zisch: .02, weich: [2, 1, 5], p: [ // mit der Parierstange voran
-    [0], S_(.095, [.130, -.130, -.560], [-.80, .58, -.14], [-.10, .10, -.99], LG), S_(.180, [.130, -.135, -.545], [-.80, .58, -.14], [-.10, .10, -.99], LG), [.50]] },
+    [0], S_(.095, [.050, -.105, -.625], [.60, .78, -.18], [-.30, .10, -.95], LG), S_(.180, [.050, -.110, -.610], [.60, .78, -.18], [-.30, .10, -.95], LG), [.50]] },
 };
 const SITZ = { steckt: .15, stecktTief: .215 }, SCHNEIDE = V(0, .43, -.112), _p = V(), _e = V(); // so lange hält der Körper die Klinge fest; Punkt knapp hinter der Schneide
 const lad = (o, kl, vor) => ({ o: V(...o), q: K(kl, vor) }), OHNE = {};
@@ -171,10 +171,10 @@ const SATZ = {
   axt: { bahn: BAHN, r: RUHE, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
   schwert: { bahn: BAHN_S, r: RUHE_S, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
   messer: { bahn: BAHN_M, r: LOCKER([.188, -.172, -.425], [-.33, .85, -.42], 8), l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: LOCKER([.222, -.090, -.320], [-.10, .97, -.12], 10), ell: ELLBOGEN },
-  langschwert: { bahn: BAHN_L, r: { ...lad([.150, -.190, -.400], [-.26, .83, -.49], [-.30, -.55, -.78]), ab: LG }, renn: { ...lad([.195, -.285, -.310], [.10, .98, .16], [-.22, .16, -.96]), ab: LG }, deck: { ...lad([.150, -.170, -.430], [-.78, .60, -.18], [-.10, .15, -.98]), ab: LG }, lade: { ...lad([.170, .010, -.310], [.16, .74, .65], [-.10, .65, -.75]), ab: LG }, ell: V(.38, -.40, .10) },
+  langschwert: { bahn: BAHN_L, /* so weit vorn, dass beide Hände im Bild sind */ r: { ...lad([.105, -.136, -.520], [-.26, .80, -.54], [-.30, -.55, -.78]), ab: LG }, renn: { ...lad([.170, -.160, -.420], [.10, .93, .35], [-.22, .16, -.96]), ab: LG }, deck: { ...lad([.045, -.118, -.520], [.44, .83, -.34], [-.50, .20, -.84]), ab: LG }, lade: { ...lad([.170, .010, -.310], [.16, .74, .65], [-.10, .65, -.75]), ab: LG }, ell: V(.38, -.40, .10) },
   hammer: { bahn: BAHN_K, r: RUHE, l: RUHEL, renn: RENN, deck: { o: DO, q: DQ }, lade: { o: LO, q: LQ }, ell: ELLBOGEN },
   schild: { bahn: BAHN_T, r: lad([.255, -.285, -.40], [.10, .97, -.22], [-.90, .10, -.42]), l: lad([.262, -.305, -.40], [.10, .97, -.22], [-.90, .10, -.42]), renn: lad([.27, -.33, -.37], [.25, .95, -.15], [-.75, .15, -.64]), deck: lad([.075, -.205, -.46], ...TAFEL), ell: V(.44, -.34, -.16), biegt: .10 }, // der Schild ist am Unterarm festgeschnallt
-  hellebarde: { bahn: BAHN_H, r: { ...lad([.245, -.375, -.185], [-.36, .62, -.70], [-.30, -.76, -.58]), ab: .33 }, renn: { ...lad([.250, -.400, -.200], [-.52, .74, -.42], [-.45, -.60, -.66]), ab: .34 }, deck: { ...lad([.255, -.205, -.470], [-.88, .46, -.08], [-.10, -.02, -1]), ab: .54 }, lade: { ...lad([.240, -.370, -.350], [.10, .99, .04], [0, .04, -1]), ab: .26 }, ladeTief: { ...lad([.220, -.275, .010], [-.14, .11, -.98], [-.10, -.98, -.11]), ab: .37 }, ell: V(.40, -.34, .16) },
+  hellebarde: { bahn: BAHN_H, r: { ...lad([.205, -.250, -.420], [-.35, .64, -.685], [-.30, -.76, -.58]), ab: .24 }, renn: { ...lad([.225, -.265, -.410], [-.52, .74, -.42], [-.45, -.60, -.66]), ab: .26 }, deck: { ...lad([.255, -.205, -.470], [-.88, .46, -.08], [-.10, -.02, -1]), ab: .54 }, lade: { ...lad([.240, -.370, -.350], [.10, .99, .04], [0, .04, -1]), ab: .26 }, ladeTief: { ...lad([.220, -.275, .010], [-.14, .11, -.98], [-.10, -.98, -.11]), ab: .37 }, ell: V(.40, -.34, .16) },
 }, WIRD = { leicht: 'stark', rueck: 'stark', stich: 'stichTief' }; // was aus dem gehaltenen Hieb wird
 const BINDET = { leicht: .6, stark: .6, stoss: 0, steckt: .22, stecktTief: .32, rueck: .42, stich: .4, stichTief: .4 }, FOLGT = { rueck: .4, stich: .5, stichTief: .5, leicht: .5, stark: .5, stoss: .5, steckt: .10, stecktTief: .20 }; // so lange ist diese Hand für die Deckung nicht zu haben, und so lange muss die andere warten
 export const lageAus = K;

@@ -4,7 +4,7 @@
 import * as T from '../lib/three.module.js';
 import { Netz, flaeche, dreh, block } from './netz.js';
 import { klemm, sanft, misch } from './zufall.js';
-import { unterarm, lageAus } from './schlag.js'; import { WIRKT } from './held.js';
+import { unterarm, lageAus } from './schlag.js'; import { SCHAFT } from './hand.js'; import { WIRKT } from './held.js';
 const V = (...a) => new T.Vector3(...a), E = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ')), EINS = V(1, 1, 1);
 /* laeufe: so viele Schuss hintereinander. takt: Sekunden, bis der nächste Lauf oben steht. laden: Sekunden je Lauf. lose: so viele Ladungen trägt er bei sich, am Anfang und höchstens. weit: Reichweite in Metern. laerm: so weit hört man es. streu: Streuung, aus der Hüfte und gezielt */
 export const KRANZ = { laeufe: 6, takt: .52, laden: 1.35, lose: 12, voll: 24, weit: 42, laerm: 24, streu: [.020, .005] };
@@ -45,6 +45,7 @@ export const rosenkranzBauen = () => ({ kranz: { stahl: kranzNetz() }, gestell: 
 /* Lage des Kranzes und der Schnur im Modellraum, für ein Stück, das irgendwo liegt */
 export const KRANZORT = ACHSE, SCHNURORT = [-.044, .060, -.022];
 
+const ROLLT = .25; // so weit kommt die linke Hand von der Seite unter den Schaft
 const ELL_R = V(.36, -.46, .04), ELL_L = V(.38, -.50, -.02), HUEFTE = [V(.118, -.205, -.375), E(.055, .085, -.05)], ZIEL = [V(.012, -.150, -.345), E(.045, .012, 0)], LADEN = [V(.060, -.225, -.330), E(.62, .34, .30)], RENNT = [V(.15, -.27, -.32), E(-.42, .62, .18)];
 export class Kranz {
   constructor(held = null) { this.held = held; this.da = false; this.weg = 1; this.neu(); for (const k of ['b', 'k', 'p', 'hl', 'al', 'hr', 'ar']) this[k] = new T.Matrix4(); }
@@ -64,9 +65,9 @@ export class Kranz {
     this.weg += ((an && this.da ? 0 : 1) - this.weg) * nah(an ? 6 : 10); this.z += ((this.zielt && !this.laedt ? 1 : 0) - this.z) * nah(9); this.lad += ((this.laedt ? 1 : 0) - this.lad) * nah(this.laedt ? 7 : 9); this.renn += (((tempo > 4.2 || this.gesenkt) && !this.zielt && !this.laedt && this.heiss <= 0 ? 1 : 0) - this.renn) * nah(7); this.ruck *= Math.exp(-dt * 8.5); this.dreht += (this.soll - this.dreht) * nah(this.heiss > KRANZ.takt - .10 ? 0 : 15);
     const f = this.z, l = this.lad, g = klemm(tempo / 2.3) * (1 - .7 * f), rk = this.ruck * (1 - .35 * f), o = HUEFTE[0].clone().lerp(ZIEL[0], f).lerp(LADEN[0], l).lerp(RENNT[0], this.renn), q = HUEFTE[1].clone().slerp(ZIEL[1], f).slerp(LADEN[1], l).slerp(RENNT[1], this.renn); o.x += Math.sin(gang) * .010 * g + w.lagX * .13; o.y += -Math.abs(Math.cos(gang)) * .011 * g + .005 * g + Math.sin(zeit * 1.4) * .0026 * (1 - .6 * f) + w.lagY * .11 - this.weg * .50 + .030 * rk; o.z += .085 * rk; const stopft = l * Math.sin(Math.PI * klemm(1 - this.lade / this.jeLauf)); o.y -= .012 * stopft;
     q.premultiply(E(w.lagY * .5 + .34 * rk - .5 * this.weg, w.lagX * .7 - .03 * rk, Math.sin(gang + .5) * .012 * g)); const B = this.b.compose(o, q, EINS), dir = v => v.applyQuaternion(q); this.k.makeRotationZ(-this.dreht).setPosition(...ACHSE).premultiply(B);
-    /* Rechte Hand am Griff. Die linke hält vorn den Schaft; beim Laden holt sie Pulver und Kugel */
+    /* Rechte Hand am Griff. Die linke trägt vorn den Schaft, den Handrücken nach unten, die Finger rechts und den Daumen links an den Läufen; beim Laden holt sie Pulver und Kugel */
     const or = V(0, -.028, -.012).applyMatrix4(B), qr = lageAus(dir(V(0, .955, -.30)).toArray(), dir(V(-.12, -.25, -.96)).toArray()); this.hr.compose(or, qr, EINS); unterarm(or, qr, ELL_R, this.ar);
-    const sp = v => V(-v.x, v.y, v.z), vorn = V(-.002, -.004, misch(-.225, -.375, stopft)).applyMatrix4(B), holt = l * (1 - stopft), ol = sp(vorn).lerp(V(.20, -.42, -.26), holt * .85), ql = lageAus(sp(dir(V(0, 0, -1))).toArray(), sp(dir(V(.66, -.75, 0))).toArray()).slerp(E(.6, -.4, .5), holt * .5); this.hl.compose(ol, ql, EINS); unterarm(ol, ql, ELL_L, this.al); for (const M of [this.hl, this.al]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1;
+    const sp = v => V(-v.x, v.y, v.z), vorn = V(0, .0015, misch(-.225, -.375, stopft)).applyMatrix4(B), holt = l * (1 - stopft), ql = lageAus(sp(dir(V(0, 0, -1))).toArray(), sp(dir(V(Math.cos(ROLLT), Math.sin(ROLLT), 0))).toArray()), ol = sp(vorn).sub(V(SCHAFT[0], 0, SCHAFT[1]).applyQuaternion(ql)).lerp(V(.20, -.42, -.26), holt * .85); ql.slerp(E(.6, -.4, .5), holt * .5); this.hl.compose(ol, ql, EINS); unterarm(ol, ql, ELL_L, this.al); for (const M of [this.hl, this.al]) for (const i of [1, 2, 4, 8, 12]) M.elements[i] *= -1;
     /* Die Schnur pendelt */
     const P = this.pend, n = Math.max(1, Math.ceil(dt * 90)); for (let i = 0; i < n && dt; i++) { const e = dt / n; P.vx += (-P.x * 60 - P.vx * 2.4 + w.lagX * 26 + Math.sin(gang) * 5 * g) * e; P.vz += (-P.z * 60 - P.vz * 2.4 + rk * 30 + Math.cos(gang * 2) * 3 * g) * e; P.x += P.vx * e; P.z += P.vz * e; }
     for (const M of [this.b, this.k, this.hl, this.al, this.hr, this.ar]) M.premultiply(kam.matrixWorld); const ha = V(...SCHNURORT).applyMatrix4(this.b), k = kam.matrixWorld.elements, dreh = Math.atan2(k[8], k[10]); this.p.compose(ha, new T.Quaternion().setFromEuler(new T.Euler(klemm(P.z, -.9, .9), dreh, klemm(P.x, -.9, .9), 'YXZ')), EINS); }

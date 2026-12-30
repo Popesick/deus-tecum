@@ -45,7 +45,7 @@ export class Kampf {
   wechsleLinks() { const w = this.linksWahl; if (w.length < 2 || !EINHAND.includes(this.was)) return null; this.l.abbrechen(); this.links = w[(w.indexOf(this.l.soll) + 1) % w.length]; this.ordnen(); return this.links; }
   nimm(sofort) { this.aexte++; if (this.was !== 'axt') this.frei(); this.was = this.nah = 'axt'; this.ordnen(sofort); }
   greife(ding) { this.hat[ding] = true; if (ding === 'schild') { this.links = 'schild'; this.ordnen(); } else { this.ordnen(); this.waehle(ding); } }
-  lege(ding) { if (!this.hat[ding]) return false; this.frei(); this.hat[ding] = false; if (this.was === ding) { this.was = ''; const n = ['langschwert', 'schwert', 'axt', 'hammer', 'hellebarde', 'messer', 'bogen'].find(w => this.besitzt(w)) || 'axt'; if (!this.waehle(n)) this.was = n; } this.ordnen(); return true; }
+  lege(ding) { if (!this.besitzt(ding)) return false; this.frei(); if (ding === 'axt') this.aexte--; else if (ding === 'bogen') this.bogen.da = false; else this.hat[ding] = false; if (this.was === ding && !this.besitzt(ding)) { this.was = ''; const n = ['langschwert', 'schwert', 'axt', 'hammer', 'hellebarde', 'messer', 'bogen', 'rosenkranz'].find(w => this.besitzt(w)) || 'axt'; if (!this.waehle(n)) this.was = n; } this.ordnen(); return true; }
   /* ---- Werfen und nachladen ---- */
   wirf() { if (!this.kruege || this.wurf.an || this.steigt || this.bruch > 0) return false; this.kruege--; this.frei(); this.wurf.beginne(); return true; }
   nachladen() { return this.was === 'rosenkranz' && !this.wurf.an && this.rosenkranz.nachladen(); }
@@ -79,7 +79,7 @@ export class Kampf {
     this.bogen.schritt(dt, this.kam, this.ich.gang, tempo, zeit, this.mitBogen && !this.steigt, this.r); this.rosenkranz.schritt(dt, this.kam, this.ich.gang, tempo, zeit, this.mitKranz && !this.steigt, this.r); this.wurf.schritt(dt, this.kam, this.leer && this.stange.weg > .8 && this.unten(this.bogen) && this.unten(this.rosenkranz)); return hat; }
   bremse() { return this.was === 'bogen' ? 1 - .5 * Math.min(1, this.bogen.zug * 1.8) : this.was === 'rosenkranz' ? (this.rosenkranz.laedt ? .75 : 1 - .45 * this.rosenkranz.z) : this.bruch > 0 ? .5 : this.schild.decken ? .55 : this.laedt ? .72 : 1; }
   /* Für den Spielstand */
-  packen() { return { ...Object.fromEntries(Object.entries(this.hat).map(([k, v]) => [k, +v])), links: this.links, nah: this.nah, kranz: this.hat.rosenkranz ? this.rosenkranz.packen() : undefined, kruege: this.kruege }; }
+  packen() { return { ...Object.fromEntries(Object.entries(this.hat).map(([k, v]) => [k, +v])), links: this.links, nah: this.nah, kranz: this.rosenkranz.packen() /* auch wenn er irgendwo liegt */, kruege: this.kruege }; }
   auspacken(was, aexte, d = {}) { this.frei(); this.decken(false); this.bruch = 0; this.aexte = aexte; for (const k in this.hat) this.hat[k] = !!d[k]; this.rosenkranz.auspacken(d.kranz); this.rosenkranz.weg = 1; this.kruege = Math.max(0, d.kruege | 0); this.wurf.neu(); this.links = d.links === 'axt' ? 'axt' : 'schild'; this.nah = EINHAND.includes(d.nah) ? d.nah : 'axt'; this.was = this.besitzt(was) ? was : this.waffen[0] || 'axt'; if (EINHAND.includes(this.was)) this.nah = this.was; this.ordnen(); for (const w of this.alle) { w.ding = w.soll; w.weg = 1; w.t = -1; w.art = 'leicht'; w.fest = null; } }
 }
 /* Steht der Gegner höchstens weit Meter vor mir, in einem Kegel um die Blickrichtung? */

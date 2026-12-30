@@ -30,7 +30,7 @@ Ein Spiel in Egoperspektive auf der Burg Trausnitz in Landshut, im November 1475
 - **Rüstung:** wie um 1350, also die Zeit zwischen Kettenhemd und Plattenharnisch: Steppwams, Kettenhemd, Plattenrock und Beckenhaube, 12 kg. Sie nimmt Hieben zwei Fünftel der Wucht, dafür rennt man nicht mehr so weit
 - **Essen und Wein:** Auf den Tafeln und in den Küchenräumen stehen Brot, Braten, Bier und Wein zum Mitnehmen. Wein gibt fünf Minuten lang ein Fünftel mehr Ausdauer, danach fünf Minuten lang ein Fünftel weniger: der Kater
 - **Karte:** Sie zeigt nur, was man schon gesehen hat, draußen und in jedem Stockwerk. Verschlossene Türen stehen darauf, sobald man davorstand, und wenn man den Schlüssel hat, auch das. Soll die Burg sauber werden, zeigt sie auch die letzten fünf Toten jedes Gebiets, in den beiden großen schon das letzte Viertel; beim Auftrag stehen dann die Räume dazu, vorher die Zahl je Stockwerk. Sind in der ganzen inneren Burg nur noch zwei übrig, stehen sie in jedem Fall darauf, und zwar in jedem Stockwerk: Wer woanders steckt, ist blass eingezeichnet, mit Raum und Stockwerk daneben. Von den Höhlen unter dem Brunnen gibt es keine Karte
-- **Vorräte und Speichern:** Vorräte kommen ins Inventar und werden bei Bedarf gegessen oder getrunken, Waffen und Rüstung lassen sich ablegen und bleiben dort liegen. Das Spiel speichert an wichtigen Stellen von selbst, dazu gibt es einen eigenen Stand. Beide liegen nur im Browser auf diesem Rechner
+- **Vorräte und Speichern:** Vorräte kommen ins Inventar und werden bei Bedarf gegessen oder getrunken, alles außer Gewand, Schlüsseln, Laterne und Seil lässt sich ablegen, bleibt dort liegen und kann mit `E` wieder aufgehoben werden. Das Spiel speichert an wichtigen Stellen von selbst, dazu gibt es einen eigenen Stand. Beide liegen nur im Browser auf diesem Rechner
 - **Dialoge:** Kastl, die Leibwache und der Hof sprechen mit den Zeilen aus dem Dialogbuch, mit Untertiteln und meist schon mit eigener Stimme. Mit `E` redet man mit den Leuten auf dem Söller und liest Zettel. Das Brunnenhaus ist verschlossen, bis man den Schlüssel hat
 - **Gegner:** der Wächter in der Gasse und fünf Hochzeitsgäste in Festkleidung, die nach und nach auf den Wehrgang kommen und sich übers Geländer stoßen lassen
 - **Die Hatz:** Hinter dem Hungerturm steht eine Menge am Feuerkorb. Kommt man zu nah, drehen sich alle Köpfe, und bis zu 15 Tote jagen einen durch den großen Hof und über die Brücke. Das Fallgitter hängt an einem Seil, und das muss man selbst kappen
@@ -157,10 +157,11 @@ Die Umrisse sind amtliche Daten, alles Sichtbare daran entsteht beim Laden im Re
 | `js/titel.js` | Titelbild mit Menü, Optionen, Steuerung, Rückfragen und Leistungstest |
 | `js/vorspann.js`, `vorspann/` | Kapitel 1 als Bilderfolge: Reihenfolge, Text, Bewegung, Hufschlag und Knall |
 | `js/musik.js`, `musik/` | welches Stück wann läuft, Übergänge, Einsatzstellen der Kampfmusik, Lautstärken |
-| `js/vollbild.js` | Vollbild mit Schalter und Taste, und was Escape darin tut |
+| `js/vollbild.js` | Vollbild mit Schalter und Taste, was Escape darin tut, und wie es zurückkommt, wenn der Browser es damit beendet |
 | `js/hand.js`, `form.js` | Hand, Ärmel und Axt; weiche Körper aus Abstandsfunktionen |
 | `js/kampf.js`, `schlag.js` | die Regeln: Schaden, Kraft, Decken, Parade; und wie sich die Hände mit den Äxten bewegen |
 | `js/held.js` | Leben, Ausdauer, Last, Gepäck, Seelenheil, Stufen, Fähigkeiten und Waffenübung: alle Stellschrauben und Regeln |
+| `js/abgelegt.js`, `liegt.js` | was Kastl abgelegt hat: Liste und Regeln, und wie es am Boden aussieht |
 | `js/anzeige.js` | Anzeigen unten links |
 | `js/menue.js` | das Menü: Aufträge, Inventar, Kastl und Optionen; die Karte zeichnet `js/karte.js` |
 | `symbole/` | Bilder der Gegenstände, aufgenommen mit `werkzeuge/symbole.mjs`, und die Zeichnungen auf den Auftragsblättern |
@@ -217,6 +218,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/held.mjs`: Ausdauer, Last, Sprint, Aufstieg, Fähigkeiten, Waffenübung, Wein und Rüstung, ohne Browser
 - `test/menue.mjs [Ordner]`: die fünf Seiten des Menüs mit Tasten und Maus, Filtern und Sortieren, passt alles ins Fenster (`TEIL=1`); jede Fähigkeit einmal mit und einmal ohne (`TEIL=2`)
 - `test/waffen.mjs`: Rüstraum und Tafel: aufnehmen, führen und ablegen, Schild und Hellebarde, enge Gänge, Rüstung, Wein und Kater, Karte, alte Spielstände
+- `test/ablegen.mjs`: jede Waffe, Pfeile, Krüge und Essen ablegen und aufheben, im Inventar, im Spielstand und unter der Burg
 - `test/stand.mjs`: Speichern und Laden an verschiedenen Stellen des Spiels, dazu Anzeigen und Bogen
 - `test/worte.mjs`: ob die Zeilen am richtigen Ort kommen, sich nicht drängeln und sich lesen und bereden lässt, was da ist
 - `test/haus.mjs`: die Räume: Wege zwischen allen Räumen, Türen breit genug, Möbel nicht im Weg, Plätze der Toten frei
@@ -228,7 +230,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/letzte.mjs [Ordner]`: die letzten Toten der Burg: Kreuze auf der Karte, an jedem ist auch jemand, und der Herzog antwortet, wenn man zu früh kommt
 - `test/schluessel.mjs [Ordner]`: vom Bericht beim Herzog bis zur offenen Kellertür, und auf dem Söller bewegt nur den Mund, wer spricht
 - `test/orgel.mjs`: die Orgel weckt die Betenden, und sie finden herauf
-- `test/vollbild.mjs`: Vollbild mit Schalter und Taste, Maus und Pause dabei
+- `test/vollbild.mjs`: Vollbild mit Schalter und Taste, Maus und Pause dabei, und wenn Escape es beendet
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/gaenge.mjs [Ordner]`: was vom vergessenen Gang abzweigt: alles zu Fuß, Funde und Bittschrift, jeder Satz an seinem Ort, Verfolger durch alle Türen, ältere Spielstände, die Karte des Kellers
 - `test/werkstatt.mjs`: das Kapitel um Meister Jörg am Stück: Bretter, Streit, Bank, Probierstand, Rosenkranz, Krüge, Hammer, Seil und Schlüssel, alte und neue Spielstände

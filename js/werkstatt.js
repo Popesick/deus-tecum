@@ -9,7 +9,7 @@ import { tuerSchritt, tuerLage } from './tuer.js';
 import { wand } from './bewohner.js';
 import { person, PERSONEN, menschenLaden } from './mensch.js';
 import { nagelbrett, tuerschein, decktuch, buechse } from './werkbau.js';
-import { Knall } from './pulver.js'; import { KRANZORT } from './rosenkranz.js';
+import { Knall } from './pulver.js'; import { KRANZORT } from './rosenkranz.js'; import { liegen } from './abgelegt.js';
 import { KELLERSTAUB as STAUB } from './leben.js';
 import { klemm, sanft, misch } from './zufall.js';
 
@@ -40,7 +40,9 @@ export class Werkstatt {
   raumVon(I) { const r = imRaum(I.x, -I.z, I.y + .3)?.n; return r || (Math.abs(I.y - KE) < 1 && weit(I, TUERORT) < 1.6 ? 'stollen2' : r); }
   hat(id) { const S = this.sprecher; return S.hat(id) && S.jetzt?.id !== id; } // gesagt und verklungen
   /* zu, zielt, sitzt, probe, schuss, frei */
-  get lage() { if (!WERKTUER.soll) return 'zu'; if (this.hat('K5_ROS_11')) return 'frei'; if (this.kampf.hat.rosenkranz) return 'schuss'; if (this.hat('K5_JOE_24') && !this.sitz) return 'probe'; return this.sprecher.hat('K5_JOE_17') ? 'sitzt' : 'zielt'; }
+  /* Hat er es schon bekommen, auch wenn es gerade irgendwo liegt? */
+  hatte(ding) { return !!this.kampf.hat[ding] || liegen(ding) > 0; }
+  get lage() { if (!WERKTUER.soll) return 'zu'; if (this.hat('K5_ROS_11')) return 'frei'; if (this.hatte('rosenkranz')) return 'schuss'; if (this.hat('K5_JOE_24') && !this.sitz) return 'probe'; return this.sprecher.hat('K5_JOE_17') ? 'sitzt' : 'zielt'; }
 
   /* ---- Bauen ---- teil(Netz) baut ein Netz ins Bild und gibt seine Teile zurück */
   laden(szene, teil) {
@@ -59,13 +61,13 @@ export class Werkstatt {
 
   /* ---- Vor jedem Bild ---- sicht: Ist der Keller gerade zu sehen? */
   stellen(dt, sicht) {
-    const B = this.teile, X = WERKTUER, M = this.m ||= new T.Matrix4(); if (!B.tuer) return; const hier = sicht && weit(this.ich, TUERORT) < 26; this.zeig(B.tuer, sicht); this.zeig(B.schein, hier && !X.auf); this.zeig(B.tuch, hier && !this.tuch && !this.kampf.hat.rosenkranz); this.zeig(B.haufen, hier && (!!this.tuch || !!this.kampf.hat.rosenkranz)); this.zeig(B.rosenkranz, hier && !!this.tuch && !this.kampf.hat.rosenkranz); this.zeig(B.hammer, hier && !this.kampf.hat.hammer);
+    const B = this.teile, X = WERKTUER, M = this.m ||= new T.Matrix4(); if (!B.tuer) return; const hier = sicht && weit(this.ich, TUERORT) < 26; this.zeig(B.tuer, sicht); this.zeig(B.schein, hier && !X.auf); const kranz = this.hatte('rosenkranz'); this.zeig(B.tuch, hier && !this.tuch && !kranz); this.zeig(B.haufen, hier && (!!this.tuch || kranz)); this.zeig(B.rosenkranz, hier && !!this.tuch && !kranz); this.zeig(B.hammer, hier && !this.hatte('hammer'));
     if (X.auf !== this.tuerWar) { this.tuerWar = X.auf; tuerLage(M, X); this.lege(B.tuer, M); if (weit(this.ich, X) < 16 && (!X.auf || X.auf === X.soll || Math.abs(X.auf - (this.tuerLicht ?? 0)) > .12)) { this.tuerLicht = X.auf; this.neuesLicht(X.x, X.z, 8); } }
     const G = RAUM.stollen2.l, a = V(G.u[0], 0, -G.u[1]), quer = V(G.n[0], 0, -G.n[1]); /* Bretter: Ein Ruck reißt das eine Ende los, dann kippt es herunter und bleibt liegen */
     for (const [i, [h0, h1, s, q, w]] of BRETTER.entries()) { const l = B.bretter[i], t = this.brett[i]; this.zeig(l, hier); if (!hier || l.t === t) continue; l.t = t; const an = ort('stollen2', 11.43, 0, (h0 + h1) / 2), kipp = Math.atan2(h1 - h0, 1.42), x0 = quer.clone().multiplyScalar(Math.cos(kipp)).addScaledVector(OBEN, Math.sin(kipp)), z0 = a.clone().negate(), B0 = new T.Matrix4().makeBasis(x0, V().crossVectors(z0, x0), z0); if (t < 0) { this.lege(l, B0.setPosition(an)); continue; }
       const q0 = new T.Quaternion().setFromRotationMatrix(B0), x1 = quer.clone().multiplyScalar(Math.cos(w)).addScaledVector(a, Math.sin(w)), q1 = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x1, V().crossVectors(OBEN, x1), OBEN)), f = klemm(t / .75), los = sanft(0, .25, f), u = klemm((f - .12) / .88), fall = u * u, p = an.clone().lerp(ort('stollen2', s, q, 0), sanft(0, 1, u)); p.y = misch(an.y, KE + .02 + .012 * i, fall) + .10 * los * (1 - f); this.lege(l, M.compose(p, q0.slerp(q1, sanft(.05, .95, f)), EINS)); }
-    /* Seine Büchse: in den Händen, oder sie lehnt hinter der Schanze */
-    const m = this.joerg; this.zeig(B.buechse, hier && !!m?.da); if (hier && m) { const Y = m.wS.clone().normalize(), X1 = OBEN.clone().multiplyScalar(-1).addScaledVector(Y, Y.y).normalize(), g = m.wP.clone().addScaledVector(Y, -(1 - m.w.tr) * m.gross), H = this.m2 ||= new T.Matrix4(); H.makeBasis(X1, Y, V().crossVectors(X1, Y)); if (this.lehnt < 1) this.hand = { p: g, q: new T.Quaternion().setFromRotationMatrix(H) }; if (!this.lehnt) this.lege(B.buechse, M.copy(H).setPosition(g)); else { const y = V(0, .93, 0).addScaledVector(UQ, -.36).normalize(), x = UQ.clone().addScaledVector(y, -UQ.dot(y)).normalize(), Q = new T.Quaternion().setFromRotationMatrix(H.makeBasis(x, y, V().crossVectors(x, y))), p = W(10.45, 5.52, .47), h = this.hand || { p, q: Q }, k = sanft(0, 1, this.lehnt); this.lege(B.buechse, M.compose(h.p.clone().lerp(p, k), h.q.clone().slerp(Q, k), EINS)); } }
+    /* Seine Büchse: in den Händen, oder sie lehnt von hinten an der Schanze, den Kolben auf dem Boden und den Lauf an der Oberkante */
+    const m = this.joerg; this.zeig(B.buechse, hier && !!m?.da); if (hier && m) { const Y = m.wS.clone().normalize(), X1 = OBEN.clone().multiplyScalar(-1).addScaledVector(Y, Y.y).normalize(), g = m.wP.clone().addScaledVector(Y, -(1 - m.w.tr) * m.gross), H = this.m2 ||= new T.Matrix4(); H.makeBasis(X1, Y, V().crossVectors(X1, Y)); if (this.lehnt < 1) this.hand = { p: g, q: new T.Quaternion().setFromRotationMatrix(H) }; if (!this.lehnt) this.lege(B.buechse, M.copy(H).setPosition(g)); else { const y = V(0, .933, 0).addScaledVector(UQ, -.36).normalize(), x = UQ.clone().addScaledVector(y, -UQ.dot(y)).normalize(), Q = new T.Quaternion().setFromRotationMatrix(H.makeBasis(x, y, V().crossVectors(x, y))), p = W(10.35, 4.826, .430), h = this.hand || { p, q: Q }, k = sanft(0, 1, this.lehnt); this.lege(B.buechse, M.compose(h.p.clone().lerp(p, k), h.q.clone().slerp(Q, k), EINS)); } }
     this.knall?.schritt(dt); }
 
   /* ---- Was geschieht ---- */
@@ -124,7 +126,7 @@ export class Werkstatt {
     if (S.hat('K5_WER_06') && this.kampf.kruege < VORRAT.kruege && vor(TRUHE, 1.7, .4)) return this.krugzeit > 0 ? { text: '*Jörg stopft noch neue Donnerkrüge' } : { text: 'Donnerkrüge nehmen', tu: () => { this.krugzeit = VORRAT.neu; this.gibt('krug', VORRAT.kruege); } };
     if (beiM && !S.redet && !this.feind) { const g = this.gespraech(); return { text: 'Mit Meister Jörg reden', tu: () => { const da = () => I.aus < 0 && weit(m.o, I) < 8; if (S.sag(g.ids, { oft: !!g.oft, solange: da }) && g.gibt) this.offen = [...this.offen.filter(o => o.was !== g.gibt.was), g.gibt]; } }; } return null; }
   /* Was er zu sagen hat, eins nach dem anderen */
-  gespraech() { const S = this.sprecher, neu = id => !S.hat(id); if (this.sauber() && neu('K5_SCH_04')) return { ids: ['K5_SCH_01', .5, 'K5_SCH_02', 'K5_SCH_03', .4, 'K5_SCH_04'], gibt: { nach: 'K5_SCH_02', was: 'seil' } }; if (neu('K5_WER_10') || !this.kampf.hat.hammer) return { ids: ['K5_WER_10', 'K5_WER_11'], oft: !neu('K5_WER_10'), gibt: { nach: 'K5_WER_10', was: 'hammer' } }; if (neu('K5_WER_06')) return { ids: bis('K5_WER', 4, 6), gibt: { nach: 'K5_WER_06', was: 'krug', zahl: VORRAT.kruege } }; if (this.schuesse >= 6 && neu('K5_WER_03')) return { ids: bis('K5_WER', 1, 3) }; if (S.hat('K5_WER_03') && neu('K5_WER_14')) return { ids: ['K5_WER_14'] }; return { ids: ['N_WST_07'], oft: true }; }
+  gespraech() { const S = this.sprecher, neu = id => !S.hat(id); if (this.sauber() && neu('K5_SCH_04')) return { ids: ['K5_SCH_01', .5, 'K5_SCH_02', 'K5_SCH_03', .4, 'K5_SCH_04'], gibt: { nach: 'K5_SCH_02', was: 'seil' } }; if (neu('K5_WER_10') || !this.hatte('hammer')) return { ids: ['K5_WER_10', 'K5_WER_11'], oft: !neu('K5_WER_10'), gibt: { nach: 'K5_WER_10', was: 'hammer' } }; if (neu('K5_WER_06')) return { ids: bis('K5_WER', 4, 6), gibt: { nach: 'K5_WER_06', was: 'krug', zahl: VORRAT.kruege } }; if (this.schuesse >= 6 && neu('K5_WER_03')) return { ids: bis('K5_WER', 1, 3) }; if (S.hat('K5_WER_03') && neu('K5_WER_14')) return { ids: ['K5_WER_14'] }; return { ids: ['N_WST_07'], oft: true }; }
 
   vonVorn() { this.sitz = null; this.senkt = 0; this.sturz = -1; this.halt = undefined; this.lade = 0; this.feind = null; this.brachte = false; }
   packen() { return { klopft: +this.geklopft, bretter: WERKTUER.bretter, auf: WERKTUER.soll, tuch: this.tuch, schuesse: this.schuesse, mahnte: +this.mahnte, offen: this.offen }; }
