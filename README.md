@@ -230,6 +230,7 @@ Nach Änderungen am Plan: `node werkzeuge/gelaende.mjs` (10 Sekunden), wenn Wege
 - `test/letzte.mjs [Ordner]`: die letzten Toten der Burg: Kreuze auf der Karte, an jedem ist auch jemand, und der Herzog antwortet, wenn man zu früh kommt
 - `test/schluessel.mjs [Ordner]`: vom Bericht beim Herzog bis zur offenen Kellertür, und auf dem Söller bewegt nur den Mund, wer spricht
 - `test/orgel.mjs`: die Orgel weckt die Betenden, und sie finden herauf
+- `test/grafik.mjs`: Shader ohne gemischte Zahlen (daran scheitert Direct3D unter Windows), und die Meldung, wenn die Grafikkarte aufgibt oder fehlt
 - `test/vollbild.mjs`: Vollbild mit Schalter und Taste, Maus und Pause dabei, und wenn Escape es beendet
 - `test/keller.mjs`: der Keller von der verschlossenen Tür bis ans Ende des Ganges: Wendeltreppe zu Fuß, Lunte und Knall, Fass, Faden, Springteufel, Schriftstücke, alte und neue Spielstände
 - `test/gaenge.mjs [Ordner]`: was vom vergessenen Gang abzweigt: alles zu Fuß, Funde und Bittschrift, jeder Satz an seinem Ort, Verfolger durch alle Türen, ältere Spielstände, die Karte des Kellers
